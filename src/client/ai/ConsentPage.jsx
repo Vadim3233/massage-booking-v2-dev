@@ -44,6 +44,8 @@ export default function ConsentPage({ client = supabase }) {
       ? await client.auth.oauth.approveAuthorization(authorizationId, { skipBrowserRedirect: true })
       : await client.auth.oauth.denyAuthorization(authorizationId, { skipBrowserRedirect: true })
     if (failure || !data?.redirect_url) { setBusy(false); setError('That did not work. Please go back to your assistant and connect again.'); return }
+    // The address the sign-in server answers with is checked too, not only the one it showed before.
+    if (!assistantDestination(data.redirect_url).known) { setBusy(false); setError('That did not work. Please go back to your assistant and connect again.'); return }
     window.location.assign(data.redirect_url)
   }
 
@@ -66,7 +68,7 @@ export default function ConsentPage({ client = supabase }) {
       </> : !details ? <p role="status">Loading…</p> : !destination.known ? <>
         <h1 tabIndex={-1} ref={heading}>This assistant <em>can't connect</em></h1>
         <p role="alert" className="lede">It would send your sign-in to {destination.host || 'an unknown address'}, which isn't an assistant VadMassage works with. To keep your account safe, nothing has been shared.</p>
-        <p className="fine">VadMassage works with Claude, ChatGPT and Google Gemini. If you expected this to work, please message Vadim. <a href="/book-with-ai">See how to connect</a>.</p>
+        <p className="fine">VadMassage works with Claude and ChatGPT. If you expected this to work, please message Vadim. <a href="/book-with-ai">See how to connect</a>.</p>
       </> : <>
         <h1 tabIndex={-1} ref={heading}>Allow <em>{name}</em>?</h1>
         <p className="lede">{name} wants to book appointments for you, as {auth.session.user.email}. It will be able to:</p>

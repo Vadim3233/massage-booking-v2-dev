@@ -630,7 +630,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** `20260923184500_command_audit_outbox.sql`, PR #8 (ADR-018), PR #71 (`20261111100000_explicit_table_grants.sql`, ADR-075). See `docs/SAFETY_NET.md`.
 
 ### Security limits (holding times, AI sign-in, protected pages)
-- **What it does:** One internet connection (or one signed-in account) can hold at most 4 times at once, so a script cannot block the whole calendar. The AI-assistant consent page only offers Allow to Claude, ChatGPT, Google Gemini or an assistant on the client's own computer, and says where the client goes back to. The Admin, account, consent and password pages cannot be framed by another site.
+- **What it does:** One internet connection (or one AI assistant's account) can hold at most 4 times at once, so a script cannot block the whole calendar. The AI-assistant consent page only offers Allow to Claude, ChatGPT or an assistant on the client's own computer, and says where the client goes back to. The Admin, account, consent and password pages cannot be framed by another site.
 - **Why:** Found in the 29 Nov 2026 security check: anyone could hold every free time with made-up browser keys, and a fake "assistant" could trick a client into handing over their sign-in.
 - **Built in:** PR (this one), migration `20261230100000_security_hold_limits.sql`, ADR-118. Replaces the stale PRs #90 (consent part) and #95.
 - **For a general therapist app:** the hold limit (4) could be a setting; the list of known assistants would need updating as new ones appear.

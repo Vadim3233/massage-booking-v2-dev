@@ -18,12 +18,12 @@ export const ASSISTANT_STEPS = [
 ]
 
 // Where an assistant sends the client back to after Allow. Anyone can register an assistant and give it any name, so the name proves
-// nothing; the address it returns to does. Only these are offered Allow (ADR-118): Claude, ChatGPT, Google Gemini, and an assistant
-// running on the client's own computer (its address is on that computer, so nobody else can receive the sign-in).
+// nothing; the address it returns to does. Only these are offered Allow (ADR-118): Claude, ChatGPT, and an assistant running on the
+// client's own computer (its address is on that computer, so nobody else can receive the sign-in). Google Gemini is left out on purpose:
+// its return address is a Google relay whose path names the receiving Google project, which anyone can create.
 const KNOWN_ASSISTANTS = [
   { name: 'Claude', hosts: ['claude.ai', 'claude.com'] },
   { name: 'ChatGPT', hosts: ['chatgpt.com', 'chat.openai.com'] },
-  { name: 'Google Gemini', pattern: /^oauth-redirect(-[a-z0-9]+)?\.googleusercontent\.com$/ },
 ]
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]']
 

@@ -3,7 +3,7 @@
 -- 1. A script could block the whole calendar. Holding a time (create_booking_hold, create_offer_hold) needs no sign-in, and its only
 --    identity is the "browser key", which the browser makes up itself. A script could invent a new key for every free time and hold
 --    them all, 20 minutes at a time, again and again: real clients would see "no times free". Now each internet connection (IP
---    address) can hold at most 4 times at once (a signed-in client account: 4 for the account, wherever it is). A browser's own
+--    address) can hold at most 4 times at once (an AI assistant: 4 for the client's account, wherever it is). A browser's own
 --    earlier hold is still let go first, so choosing another time always works. The address is never stored as it is, only as a
 --    one-way fingerprint, and only on the hold.
 --    If Supabase ever stops passing the address, holding works exactly as before (nothing is refused).
@@ -17,9 +17,10 @@ alter table public.booking_holds add column if not exists holder_ip_hash text;
 create index if not exists booking_holds_active_ip_idx on public.booking_holds (holder_ip_hash, expires_at)
   where status = 'active' and holder_ip_hash is not null;
 
--- Who is holding, as a one-way fingerprint: a signed-in client account by its account (so an AI assistant, which calls from a shared
--- server, is not limited by that server's address), anyone else (visitors and guest sessions, which cost nothing to make) by their
--- internet address. Null when neither is known (database tests, the server's own calls): then nothing is limited.
+-- Who is holding, as a one-way fingerprint. An AI assistant (a sign-in made through the OAuth server, whose token carries a client_id)
+-- calls from a shared server, so it is counted by the client's account. Everyone else (visitors, guest sessions, ordinary accounts, which
+-- can all be made in numbers) is counted by internet address; an IPv6 address by its /64 block, which is what one home or one server
+-- gets. Null when no address is known (database tests): then nothing is limited.
 -- Cloudflare's own header comes first: Supabase sits behind Cloudflare, which sets it and overwrites any value a browser sends.
 create or replace function public.request_ip_hash()
 returns text
@@ -30,8 +31,10 @@ as $$
 declare
   v_headers jsonb;
   v_ip text;
+  v_inet inet;
 begin
-  if auth.uid() is not null and not coalesce((auth.jwt()->>'is_anonymous')::boolean, false) then
+  if auth.uid() is not null and not coalesce((auth.jwt()->>'is_anonymous')::boolean, false)
+     and coalesce(auth.jwt()->>'client_id', '') <> '' then
     return encode(sha256(convert_to('vm-hold:user:' || auth.uid()::text, 'UTF8')), 'hex');
   end if;
   begin
@@ -45,7 +48,14 @@ begin
     v_ip := nullif(btrim(split_part(coalesce(v_headers->>'x-forwarded-for', ''), ',', 1)), '');
   end if;
   if v_ip is null then return null; end if;
-  return encode(sha256(convert_to('vm-hold:' || lower(v_ip), 'UTF8')), 'hex');
+  begin
+    v_inet := v_ip::inet;
+    if family(v_inet) = 6 then v_inet := network(set_masklen(v_inet, 64)); end if;
+    v_ip := host(v_inet);
+  exception when others then
+    v_ip := lower(v_ip);
+  end;
+  return encode(sha256(convert_to('vm-hold:' || v_ip, 'UTF8')), 'hex');
 end;
 $$;
 
@@ -298,4 +308,10 @@ end;
 $$;
 
 -- Tables made later start without them too.
-alter default privileges in schema public revoke truncate, references, trigger on tables from anon, authenticated;
+do $$
+begin
+  execute 'alter default privileges in schema public revoke truncate, references, trigger'
+    || case when current_setting('server_version_num')::integer >= 170000 then ', maintain' else '' end
+    || ' on tables from anon, authenticated';
+end;
+$$;
