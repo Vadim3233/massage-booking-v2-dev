@@ -14,20 +14,21 @@ export const SIGN_OFF = 'Warm wishes,\nVadim'
 
 const paymentOf = booking => Array.isArray(booking.booking_payments) ? booking.booking_payments[0] : booking.booking_payments
 
-// How the money stands, in plain words.
+// How the money stands, in a few plain words, with the amount when there is something to pay ("To pay: £193.00 by bank transfer").
+// The standard message puts it in bold after a 💷.
 export function paymentWords(booking) {
   const payment = paymentOf(booking)
   if (!payment) return ''
+  const amount = money(Number(payment.amount_gbp ?? booking.total_gbp) || 0)
   const cash = payment.method === 'cash'
-  const words = {
-    paid: 'paid',
-    approved: cash ? 'cash, due at the appointment' : 'approved',
-    awaiting_approval: 'cash, waiting for my approval',
-    awaiting_transfer: 'bank transfer – awaiting payment',
-    awaiting_verification: 'bank transfer – sent, I am checking it',
-    refunded: 'refunded',
-  }[payment.status]
-  return words ? `Payment: ${words}` : ''
+  return {
+    paid: 'Paid, thank you',
+    approved: cash ? `Cash at your appointment: ${amount}` : 'Payment approved',
+    awaiting_approval: `Cash at your appointment: ${amount} (waiting for my OK)`,
+    awaiting_transfer: `To pay: ${amount} by bank transfer`,
+    awaiting_verification: "Bank transfer sent, I'm checking it",
+    refunded: 'Refunded',
+  }[payment.status] || ''
 }
 
 // Whether a bank transfer is still to be made, so the payment details go with the message.
@@ -50,7 +51,9 @@ function treatments(booking) {
 // {name} is the client's first name ("Hi Sarah!"); with no first name saved it is left out with the space before it ("Hi!"), and a line is never
 // dropped for it alone.
 export const SHARE_BLANKS = ['name', 'date', 'time', 'address', 'treatment', 'payment', 'cancellation', 'bank details', 'calendar']
-export const STANDARD_SHARE_MESSAGE = 'Hi {name}! Thank you so much for booking with me, I\'m looking forward to seeing you.\n\n*Massage booking – {date}, {time}*\n{address}\n{treatment}\n{payment}\n{cancellation}\n\nAdd it to your calendar: {calendar}\n\nIf anything changes or you have any questions, just message me here. See you soon!\n\nWarm wishes,\nVadim'
+// Short groups with small icons, so it reads at a glance on a phone (Vadim's choice, ADR-119): when, where and what; then the money, with the bank
+// details and the Wise line under it only while a transfer is due; then the free-cancellation line, the calendar link and the sign-off.
+export const STANDARD_SHARE_MESSAGE = 'Hi {name}! Thank you so much for booking with me, I\'m looking forward to seeing you.\n\n📅 *{date}, {time}*\n📍 {address}\n💆 {treatment}\n\n💷 *{payment}*\n{bank details}\n\n{cancellation}\n\n🗓 Add it to your calendar: {calendar}\n\nAny questions, just message me here. See you soon!\n\nWarm wishes,\nVadim'
 export const SHARE_MESSAGE_LIMIT = 1000
 const BLANK = /\{(name|date|time|address|treatment|payment|bank details|cancellation|calendar)\}/g
 
@@ -62,15 +65,15 @@ export function shareMessageProblem(text) {
   return ''
 }
 
+// The details to pay to, short (the {payment} line above already says how much and that it is a bank transfer), with the Wise line when a
+// link is saved. Nothing unless a transfer is still due.
 function bankLines(booking, bank) {
   if (!transferDue(booking) || !bank?.configured) return ''
   const payment = paymentOf(booking)
-  const lines = ['Please pay by bank transfer to:', `Name: ${bank.accountName}`]
-  if (bank.bankName) lines.push(`Bank: ${bank.bankName}`)
-  lines.push(`Sort code: ${bank.sortCode}`, `Account number: ${bank.accountNumber}`, `Reference: ${payment.payment_reference || booking.booking_reference}`)
-  if (bank.note) lines.push(bank.note)
+  const lines = [`Name: ${bank.accountName}`, `Sort code: ${bank.sortCode}`, `Account: ${bank.accountNumber}`, `Reference: ${payment.payment_reference || booking.booking_reference}`]
   const wise = wiseLines(bank.wiseLink)
-  if (wise.length) lines.push('', ...wise)
+  if (wise.length) lines.push(wise[0])
+  if (bank.note) lines.push(bank.note)
   return lines.join('\n')
 }
 

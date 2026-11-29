@@ -25,36 +25,40 @@ describe('the booking details the Admin sends a client', () => {
     expect(shareText(booking({ booking_payments: { method: 'bank_transfer', status: 'paid' } }), bank).split('\n')).toEqual([
       'Hi Andreas! Thank you so much for booking with me, I\'m looking forward to seeing you.',
       '',
-      '*Massage booking – Thu 29 Oct, 17:30–19:30*',
-      '55 Altenburg Gardens, London SW11 1JH',
-      'Deep tissue: One 2-hour session for 1 person – *£120.00*',
-      'Payment: paid',
+      '📅 *Thu 29 Oct, 17:30–19:30*',
+      '📍 55 Altenburg Gardens, London SW11 1JH',
+      '💆 Deep tissue: One 2-hour session for 1 person – *£120.00*',
       '',
-      'If anything changes or you have any questions, just message me here. See you soon!',
+      '💷 *Paid, thank you*',
+      '',
+      'Any questions, just message me here. See you soon!',
       '',
       'Warm wishes,',
       'Vadim',
     ])
   })
-  it('keeps the bank details out of the standard message, which is warm and signed', () => {
-    const text = shareText(booking(), bank)
-    expect(text).toContain('Payment: bank transfer – awaiting payment')
-    expect(text).not.toContain('Please pay')
+  it('puts the bank details and the Wise line in the standard message while a transfer is due, and nothing once paid', () => {
+    const text = shareText(booking(), { ...bank, wiseLink: 'https://wise.com/pay/me/vadims119' })
+    expect(text).toContain('💷 *To pay: £120.00 by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n\n')
+    expect(shareText(booking({ booking_payments: { method: 'bank_transfer', status: 'paid' } }), bank)).not.toContain('Sort code')
+    expect(shareText(booking({ booking_payments: { method: 'cash', status: 'approved' } }), bank)).not.toContain('Sort code')
+    expect(shareText(booking(), bank)).not.toContain('Wise')
     expect(text.startsWith('Hi Andreas! Thank you')).toBe(true)
     expect(text.endsWith('Warm wishes,\nVadim')).toBe(true)
   })
   it('adds the bank details the client already sees, with the reference, while a transfer is still due, when the wording has the blank', () => {
     const text = shareText(booking(), bank, '{payment}\n\n{bank details}')
-    expect(text).toContain('Payment: bank transfer – awaiting payment')
-    expect(text).toContain('Please pay by bank transfer to:\nName: V Massage\nBank: WISE\nSort code: 00-00-00\nAccount number: 00000000\nReference: VM-1234')
+    expect(text).toContain('To pay: £120.00 by bank transfer')
+    expect(text).toContain('Name: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234')
     // No bank details are made up when none are set.
     expect(shareText(booking(), { configured: false }, '{bank details}')).toBe('')
   })
   it('names two sessions with their lengths, and says cash plainly', () => {
     const two = booking({ treatment_duration_minutes: 90, total_gbp: 135, booking_sessions: [{ position: 2, service_name_snapshot: 'Sports', duration_minutes: 30 }, { position: 1, service_name_snapshot: 'Deep tissue', duration_minutes: 60 }],
       booking_payments: { method: 'cash', status: 'approved' } })
-    expect(shareText(two, bank)).toContain('Deep tissue + Sports: Two sessions for 2 people, one after the other (60 min + 30 min) – 1 hour 30 minutes in total – *£135.00*\nPayment: cash, due at the appointment')
-    expect(paymentWords(booking({ booking_payments: { method: 'cash', status: 'awaiting_approval' } }))).toBe('Payment: cash, waiting for my approval')
+    expect(shareText(two, bank)).toContain('Deep tissue + Sports: Two sessions for 2 people, one after the other (60 min + 30 min) – 1 hour 30 minutes in total – *£135.00*\n\n💷 *Cash at your appointment: £135.00*')
+    expect(paymentWords(booking({ booking_payments: { method: 'cash', status: 'awaiting_approval' } }))).toBe('Cash at your appointment: £120.00 (waiting for my OK)')
+    expect(paymentWords(booking({ booking_payments: { method: 'bank_transfer', status: 'awaiting_transfer', amount_gbp: 20 } }))).toBe('To pay: £20.00 by bank transfer')
   })
   it('never says the notes, the client\'s own phone or email, or the booking\'s id', () => {
     const text = shareText(booking(), bank)
@@ -72,8 +76,8 @@ describe('the booking details the Admin sends a client', () => {
   it('fills the Admin\'s own wording, leaving out a line whose blank has nothing to say', () => {
     const wording = 'Hi! See you {date} at {time}.\n\n{address}\n{treatment}\n{payment}\n\n{bank details}\n\nThanks, V'
     expect(shareText(booking({ booking_payments: { method: 'cash', status: 'approved' }, address_snapshot: '' }), bank, wording))
-      .toBe('Hi! See you Thu 29 Oct at 17:30–19:30.\n\nDeep tissue: One 2-hour session for 1 person – *£120.00*\nPayment: cash, due at the appointment\n\nThanks, V')
-    expect(shareText(booking(), bank, wording)).toContain('Payment: bank transfer – awaiting payment\n\nPlease pay by bank transfer to:\nName: V Massage')
+      .toBe('Hi! See you Thu 29 Oct at 17:30–19:30.\n\nDeep tissue: One 2-hour session for 1 person – *£120.00*\nCash at your appointment: £120.00\n\nThanks, V')
+    expect(shareText(booking(), bank, wording)).toContain('To pay: £120.00 by bank transfer\n\nName: V Massage')
     // Empty wording is the standard one, which reads exactly as before there was a choice.
     expect(shareText(booking(), bank, '  ')).toBe(shareText(booking(), bank))
     expect(fillShareMessage(STANDARD_SHARE_MESSAGE, shareValues(booking(), bank))).toBe(shareText(booking(), bank))
@@ -119,8 +123,8 @@ describe('the add-to-calendar link', () => {
   it('links to the booking\'s calendar page on this site, after the cancellation line in the standard message', () => {
     expect(calendarLink(booking(), origin)).toBe('https://book.example.test/calendar/0b1c2d3e-0000-4000-8000-000000000001')
     const lines = shareText(booking(), bank, undefined, null, origin).split('\n')
-    expect(lines).toContain('Add it to your calendar: https://book.example.test/calendar/0b1c2d3e-0000-4000-8000-000000000001')
-    expect(lines.indexOf('Add it to your calendar: https://book.example.test/calendar/0b1c2d3e-0000-4000-8000-000000000001')).toBeLessThan(lines.indexOf('Warm wishes,'))
+    expect(lines).toContain('🗓 Add it to your calendar: https://book.example.test/calendar/0b1c2d3e-0000-4000-8000-000000000001')
+    expect(lines.indexOf('🗓 Add it to your calendar: https://book.example.test/calendar/0b1c2d3e-0000-4000-8000-000000000001')).toBeLessThan(lines.indexOf('Warm wishes,'))
   })
   it('leaves the whole line out when there is no link to give, and can be used in the Admin\'s own wording', () => {
     expect(calendarLink(booking({ id: undefined }), origin)).toBe('')
@@ -145,8 +149,8 @@ describe('the cancellation line', () => {
   })
   it('comes after the payment line in the standard message, and can be used in the Admin\'s own wording', () => {
     const lines = shareText(booking({ booking_payments: { method: 'cash', status: 'approved' } }), bank, undefined, terms()).split('\n')
-    const at = lines.indexOf('Payment: cash, due at the appointment')
-    expect(lines.slice(at, at + 2)).toEqual(['Payment: cash, due at the appointment', 'Free to cancel or move until Wed 28 Oct, 17:30. After that, the full price may be charged.'])
+    const at = lines.indexOf('💷 *Cash at your appointment: £120.00*')
+    expect(lines.slice(at, at + 3)).toEqual(['💷 *Cash at your appointment: £120.00*', '', 'Free to cancel or move until Wed 28 Oct, 17:30. After that, the full price may be charged.'])
     expect(shareMessageProblem('Terms: {cancellation}')).toBe('')
     expect(SHARE_BLANKS).toContain('cancellation')
     expect(shareText(booking(), bank, 'Terms: {cancellation}', terms({ ended: true }))).toBe('Terms: The free cancellation period has ended.')
@@ -220,9 +224,10 @@ describe('the Wise link in WhatsApp messages', () => {
   const wiseBank = { ...bank, wiseLink: 'https://wise.com/pay/me/vadims119' }
   const due = booking({ booking_payments: { method: 'bank_transfer', status: 'awaiting_transfer', payment_reference: 'VDM-1', amount_gbp: 90 }, date: '2020-01-01' })
   it('goes under the reference in a reminder, the combined reminder and the share message', () => {
-    for (const text of [reminderText(due, wiseBank), combinedReminderText([due], wiseBank, 'Sam'), shareText(due, wiseBank, '{bank details}')]) {
+    for (const text of [reminderText(due, wiseBank), combinedReminderText([due], wiseBank, 'Sam')]) {
       expect(text).toContain('Reference: VDM-1\n\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n(please add the reference above)')
     }
+    expect(shareText(due, wiseBank, '{bank details}')).toContain('Reference: VDM-1\nHave Wise? Pay here: https://wise.com/pay/me/vadims119')
   })
   it('is left out when no link is saved', () => {
     for (const text of [reminderText(due, bank), combinedReminderText([due], bank, 'Sam'), shareText(due, bank, '{bank details}')]) expect(text).not.toContain('Wise?')
