@@ -46,6 +46,30 @@ describe('the booking details the Admin sends a client', () => {
     expect(text.startsWith('Hi Andreas! Thank you')).toBe(true)
     expect(text.endsWith('Warm wishes,\nVadim')).toBe(true)
   })
+  it('asks only for an extra still to pay on a paid booking, with the bank details', () => {
+    const extra = booking({ booking_payments: { method: 'bank_transfer', status: 'paid', payment_reference: 'VM-1234', amount_gbp: 120 }, balance_due_gbp: 45 })
+    const text = shareText(extra, bank)
+    expect(text).toContain('💷 *Still to pay: £45.00 for the extra, by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234')
+    expect(text).not.toContain('Paid, thank you')
+    // Cash paid with an extra owed by transfer too.
+    expect(paymentWords(booking({ booking_payments: { method: 'cash', status: 'paid' }, balance_due_gbp: 30 }))).toBe('Still to pay: £30.00 for the extra, by bank transfer')
+  })
+  it('tells a client outside the areas not to pay yet, with no bank details, until the booking is confirmed', () => {
+    const outside = booking({ booking_status: 'awaiting_transfer', area_check: 'outside' })
+    const text = shareText(outside, { ...bank, wiseLink: 'https://wise.com/pay/me/vadims119' })
+    expect(text).toContain("💷 *Nothing to pay yet, I'll check I can come to you first*\n\n")
+    expect(text).not.toContain('Sort code')
+    expect(text).not.toContain('Wise')
+    expect(shareText(booking({ area_check: 'outside' }), bank)).toContain('💷 *To pay: £120.00 by bank transfer*\nName: V Massage')
+  })
+  it('leaves out the money line and its bank details whole when there is no payment, with no stray stars or empty lines', () => {
+    const text = shareText(booking({ booking_payments: null }), bank)
+    expect(text).not.toContain('💷')
+    expect(text).not.toContain('**')
+    expect(text).not.toMatch(/\n{3,}/)
+    expect(text).toContain('💆 Deep tissue: One 2-hour session for 1 person – *£120.00*\n\nAny questions')
+    expect(shareText(booking({ booking_payments: { method: 'bank_transfer', status: 'rejected' } }), bank)).not.toContain('💷')
+  })
   it('adds the bank details the client already sees, with the reference, while a transfer is still due, when the wording has the blank', () => {
     const text = shareText(booking(), bank, '{payment}\n\n{bank details}')
     expect(text).toContain('To pay: £120.00 by bank transfer')

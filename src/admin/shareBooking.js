@@ -19,6 +19,10 @@ const paymentOf = booking => Array.isArray(booking.booking_payments) ? booking.b
 export function paymentWords(booking) {
   const payment = paymentOf(booking)
   if (!payment) return ''
+  // Outside the areas (or no postcode) and not confirmed yet: the client was told not to pay until Vadim has checked he can come.
+  if (areaPending(booking)) return "Nothing to pay yet, I'll check I can come to you first"
+  // Paid, with an extra still to pay by transfer (extra time, or a change that cost more): only the extra is asked for.
+  if (extraDue(booking)) return `Still to pay: ${money(booking.balance_due_gbp)} for the extra, by bank transfer`
   const amount = money(Number(payment.amount_gbp ?? booking.total_gbp) || 0)
   const cash = payment.method === 'cash'
   return {
@@ -31,10 +35,13 @@ export function paymentWords(booking) {
   }[payment.status] || ''
 }
 
-// Whether a bank transfer is still to be made, so the payment details go with the message.
+// A booking outside the areas (or with no postcode) that Vadim has not confirmed yet: the client is told not to pay yet (as on their own pages).
+const areaPending = booking => Boolean(booking.area_check) && booking.booking_status === 'awaiting_transfer'
+// Whether a bank transfer is still to be made, so the payment details go with the message: the booking's own transfer (not while an address
+// is still being checked), or an extra still to pay on a paid booking.
 export const transferDue = booking => {
   const payment = paymentOf(booking)
-  return payment?.method === 'bank_transfer' && payment.status === 'awaiting_transfer'
+  return (payment?.method === 'bank_transfer' && payment.status === 'awaiting_transfer' && !areaPending(booking)) || extraDue(booking)
 }
 
 // The treatment, then the same sentence the client saw when booking: who, how long and the price ("Deep tissue: One 2-hour session for
