@@ -2,11 +2,15 @@
 
 // The connector's address: this site with /mcp.
 export const connectorUrl = (origin = window.location.origin) => `${origin}/mcp`
+// The page that shows a client how to connect, and the WhatsApp message Vadim sends with it (More › Book with AI).
+export const bookWithAiLink = (origin = window.location.origin) => `${origin}/book-with-ai`
+export const bookWithAiMessage = link => `Hi! You can now book, move or cancel your massage with me through your own AI assistant (Claude or ChatGPT). It always checks with you before it changes anything. Here's how to connect it: ${link}\n\nWarm wishes, Vadim`
 
 export const WHAT_IT_CAN_DO = [
   'See treatments, prices and my free times',
   'See your saved addresses and your bookings',
   'Book an appointment for you, or for you and one other person, after you say yes',
+  'Move or cancel a booking, after it shows you any late fee and you say yes',
   'Tell me when you have sent a bank transfer',
   'Add your appointment to your calendar and connect Telegram updates',
 ]
@@ -41,4 +45,4 @@ export function assistantDestination(redirectUri) {
   return { host: url.protocol === 'http:' || url.protocol === 'https:' ? host : `${url.protocol}//${host}`, known: false }
 }
 
-export const EXAMPLE_ASKS = ['Book me with Vadim next Tuesday evening, 60 minutes.', 'Same as last time, sometime next week.', 'Book a couples massage for me and Sam, 90 minutes each, this weekend.', "I've paid for my booking."]
+export const EXAMPLE_ASKS = ['Book me with Vadim next Tuesday evening, 60 minutes.', 'Same as last time, sometime next week.', 'Book a couples massage for me and Sam, 90 minutes each, this weekend.', "I've paid for my booking.", 'Move my Friday booking to Saturday morning.']

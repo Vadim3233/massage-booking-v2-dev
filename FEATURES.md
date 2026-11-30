@@ -596,10 +596,22 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 10. Booking through a client's own AI assistant
 
 ### AI assistant connector
-- **What it does:** A client can add VadMassage to their own AI assistant (Claude, ChatGPT or any assistant that supports MCP), sign in with their usual account, and ask it to see free times, get a price, book (1 or 2 people), pay by transfer or cash, and see their bookings. Every action runs through the same rules as the website, and the assistant must get a clear yes before booking. A help page is at `/book-with-ai`.
+- **What it does:** A client can add VadMassage to their own AI assistant (Claude or ChatGPT; since ADR-118 sign-in is allowed only for these and assistants on the client's own computer), sign in with their usual account, and ask it to see free times, get a price, book (1 or 2 people), pay by transfer or cash, and see their bookings. Every action runs through the same rules as the website, and the assistant must get a clear yes before booking. A help page is at `/book-with-ai`.
 - **Why:** Clients increasingly ask their AI to do things for them.
 - **Built in:** PR #89, `20261119100000_ai_assistant_bookings.sql` (ADR-083). Existing clients only for now.
 - **For a general app:** connector name, who may use it (existing clients only or anyone), maximum people.
+
+### Booking guide, Yes / No card, move and cancel through the assistant
+- **What it does:** The connector now teaches the client's assistant how to book the way Vadim would (a built-in guide, "How to book with Vadim": start from the usual booking, only real free times and prices, area minimums, first visit by bank transfer, no health details, what to say after booking). The client can also move or cancel a booking through their assistant. Before anything changes, the client always says yes: in apps that can show one (Claude on paid plans, since 24 Nov 2026), a Yes / No card with the day, time, address, total or late fee; everywhere else, the assistant first gets a preview and a one-time code and may only use the code after the client says yes. Late fees, gift-voucher rules and refunds are the app's own; the card says them plainly. In Alerts and the booking History, a move or cancel made this way reads "Moved / Cancelled through their AI assistant" (Client · via AI).
+- **Why:** New MCP features (Skills over MCP, elicitation cards, version 2026-07-28) let a connector ship its own instructions and ask the person before risky steps. Booking apps like Fresha, Booksy and Square let clients move and cancel themselves with an "are you sure?" step; this gives the same through the client's own AI.
+- **Built in:** PR (this one), `20261229100000_ai_assistant_changes.sql` (ADR-117). Works with old and new assistants alike.
+- **For a general app:** the guide's wording (therapist's name, tone, rules), whether move/cancel through an assistant is allowed, and whether late cancels are allowed there.
+
+### More › Book with AI (share the link)
+- **What it does:** An admin page under More › What clients read with the client link (/book-with-ai), a Copy link button, a "Send on WhatsApp" button with a short ready-made message signed "Warm wishes, Vadim", Open the page, and the connector address (/mcp) with its own Copy button for anyone who asks. A note reminds that it is for clients with an account and a saved address, and that the admin account can't be used to try it.
+- **Why:** Vadim had no place in the app to find the link to send clients. Same pattern as the gift voucher link (copy, WhatsApp, open).
+- **Built in:** same PR as above, no SQL.
+- **For a general app:** the WhatsApp message wording.
 
 ---
 

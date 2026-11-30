@@ -13,6 +13,8 @@ export default function ConsentPage({ client = supabase }) {
   const [details, setDetails] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Vadim's own admin account can't book as a client, so an assistant signed in with it could do nothing.
+  const [adminFor, setAdminFor] = useState(null)
   const heading = useRef(null)
   // A guest's session is not an account, so it has to sign in first.
   const signedIn = Boolean(auth.session?.user && !auth.session.user.is_anonymous)
@@ -35,7 +37,15 @@ export default function ConsentPage({ client = supabase }) {
     })
     return () => { live = false }
   }, [client, signedIn, authorizationId])
-  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [signedIn, details])
+  useEffect(() => {
+    if (!signedIn) return undefined
+    let live = true
+    const userId = auth.session.user.id
+    Promise.resolve(client.rpc('is_booking_admin')).then(result => { if (live && result?.data === true && !result?.error) setAdminFor(userId) }).catch(() => {})
+    return () => { live = false }
+  }, [client, signedIn, auth.session?.user?.id])
+  const isAdmin = signedIn && adminFor === auth.session?.user?.id
+  useEffect(() => { heading.current?.focus({ preventScroll: true }) }, [signedIn, details, isAdmin])
 
   async function decide(allow) {
     if (busy) return
@@ -62,6 +72,10 @@ export default function ConsentPage({ client = supabase }) {
         <h1 tabIndex={-1} ref={heading}>Sign in to <em>connect</em></h1>
         <p className="lede">Sign in with your VadMassage account, then allow your assistant to book for you.</p>
         <AuthPanel client={client} startOpen redirectTo={window.location.href} heading="Sign in" level={2} />
+      </> : isAdmin ? <>
+        <h1 tabIndex={-1} ref={heading}>This is the <em>admin</em> account</h1>
+        <p role="alert" className="lede">You're signed in as {auth.session.user.email}, the admin account, which can't book as a client. Sign out, then sign in with a client account.</p>
+        <button className="btn--primary btn--lg btn--block" onClick={() => client.auth.signOut()}>Sign out</button>
       </> : error ? <>
         <h1 tabIndex={-1} ref={heading}>Something went <em>wrong</em></h1>
         <p role="alert" className="lede">{error}</p>
@@ -74,7 +88,7 @@ export default function ConsentPage({ client = supabase }) {
         <p className="lede">{name} wants to book appointments for you, as {auth.session.user.email}. It will be able to:</p>
         <ul className="consent-list">{WHAT_IT_CAN_DO.map(line => <li key={line}>{line}</li>)}</ul>
         <p className="fine">After you choose, you go back to {destination.label}.</p>
-        <p className="fine">It always asks you before it books. It can't see other clients, take payments, or change or cancel bookings. You can disconnect it any time on the <a href="/book-with-ai">Book with AI</a> page.</p>
+        <p className="fine">It always asks you before it books, moves or cancels, and shows you any late fee first. It can't see other clients or take payments. You can disconnect it any time on the <a href="/book-with-ai">Book with AI</a> page.</p>
         <div className="action-bar">
           <button className="btn--primary btn--lg btn--block" disabled={busy} onClick={() => decide(true)}>{busy ? 'Please wait…' : 'Allow'}</button>
         </div>

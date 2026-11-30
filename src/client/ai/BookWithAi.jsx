@@ -36,7 +36,7 @@ export default function BookWithAi({ client = supabase }) {
     <header className="brand"><a className="brand-link" href="/"><b className="brand-mark" aria-hidden="true">VM</b>VadMassage</a><a className="brand-aside" href="/">Book in the app</a></header>
     <main className="booking-main">
       <h1 tabIndex={-1}>Book with your <em>AI assistant</em></h1>
-      <p className="lede">If you use Claude, ChatGPT or another AI assistant, you can ask it to book with me. It signs in with your VadMassage account, so you need an account and a saved address first.</p>
+      <p className="lede">If you use Claude or ChatGPT, you can ask it to book with me. It signs in with your VadMassage account, so you need an account and a saved address first.</p>
       <section className="panel ai-connect">
         <h2>1. Copy this address</h2>
         <div className="ai-address"><code>{address}</code><button type="button" className="btn--tonal btn--small" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button></div>
@@ -45,14 +45,14 @@ export default function BookWithAi({ client = supabase }) {
       <section className="panel ai-connect">
         <h2>2. Add it to your assistant</h2>
         {ASSISTANT_STEPS.map(item => <div key={item.name}><h3>{item.name}</h3><ol>{item.steps.map(step => <li key={step}>{step}</li>)}</ol></div>)}
-        <p className="fine">Other assistants that support MCP connectors work the same way: add a connector with this address, then sign in.</p>
+        <p className="fine">For your safety, sign-in works with Claude and ChatGPT, and with an assistant running on your own computer. Others can be added later.</p>
       </section>
       <section className="panel ai-connect">
         <h2>3. Just ask</h2>
         <ul>{EXAMPLE_ASKS.map(line => <li key={line}>“{line}”</li>)}</ul>
         <p className="fine">Your assistant can:</p>
         <ul className="consent-list">{WHAT_IT_CAN_DO.map(line => <li key={line}>{line}</li>)}</ul>
-        <p className="fine">It always asks you before it books, and it never takes a payment. New addresses, bookings for three or more people, extras, and changing or cancelling are done in <a href="/account">your account</a>. Please don't share health details through your assistant: I ask about those myself.</p>
+        <p className="fine">It always asks you before it books, moves or cancels, and it never takes a payment. Some apps show you a Yes / No button for this. New addresses, bookings for three or more people, extras, gift vouchers and changing the treatment are done in <a href="/account">your account</a>. Please don't share health details through your assistant: I ask about those myself.</p>
       </section>
       {signedIn && <section className="panel ai-connect">
         <h2>Connected assistants</h2>
