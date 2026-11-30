@@ -49,7 +49,7 @@ describe('Admin New Booking adapter against local Supabase', () => {
   // The Admin always comes first (20261231100000_admin_over_holds.sql): a time a client is holding is booked, and their hold is let go, so
   // they are told the time was taken when they press Reserve. Done on another day, so the day used below stays as it was.
   it('books over a time a client is holding on the booking page, and lets their hold go', async () => {
-    const other = shiftDate(f.date, 3)
+    const other = shiftDate(f.date, 4)
     await unwrap(f.admin.from('working_hours_overrides').upsert({ date: other, available: true, start_minutes: 600, end_minutes: 1320, start_mode: 'flexible', fixed_start_minutes: null }))
     const key = f.key()
     try {
