@@ -66,6 +66,6 @@ describe('a time a client has open on the booking page', () => {
     expect(heldNote(day(held), 1110, 60)).toContain('You can still book this time')
   })
   it('lists several', () => {
-    expect(heldNote(day({ held: [{ start: 600, end: 660 }, { start: 1140, end: 1200 }] }))).toBe('A client has 10:00–11:00 and 19:00–20:00 open on the booking page right now. You can still book any time, those included.')
+    expect(heldNote(day({ held: [{ start: 600, end: 660 }, { start: 1140, end: 1200 }] }))).toBe('Clients have 10:00–11:00 and 19:00–20:00 open on the booking page right now. You can still book any time, those included.')
   })
 })

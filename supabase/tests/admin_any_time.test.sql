@@ -143,7 +143,7 @@ select lives_ok($$select public.admin_create_booking(pg_temp.request(20, 1020, t
 select lives_ok($$select public.admin_create_booking(pg_temp.request(21, 600, true), gen_random_uuid())$$, 'A day off can be booked on purpose');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(21, 600), gen_random_uuid())$$, 'PT409', 'This time is no longer available. Choose another time.', 'Not without saying so');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 900, true), gen_random_uuid())$$, 'An unusual time elsewhere that day is not paused while a client is booking');
-select is((select status from public.booking_holds where date = pg_temp.day(25)), 'released', 'The client''s time no longer fits after it (a run of appointments), so their hold is let go');
+select is((select status from public.booking_holds where date = pg_temp.day(25)), 'active', 'A hold it does not overlap is left alone (finalize checks it again when they press Reserve)');
 select pg_temp.working(29, true, 0, 1440);
 select * from public.create_booking_hold(pg_temp.day(29), 600, 60, 'any-time-test-hold-0002');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(29, 630, true), gen_random_uuid())$$, 'Even right over a time a client is holding');
@@ -151,7 +151,7 @@ select is((select status from public.booking_holds where date = pg_temp.day(29))
 select pg_temp.working(28, true, 0, 1440);
 select * from public.create_booking_hold(pg_temp.day(28), 600, 60, 'any-time-test-hold-0003');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(28, 1080, true), gen_random_uuid())$$, 'An unusual time far from the held one');
-select is((select status from public.booking_holds where date = pg_temp.day(28)), 'released', 'Still lets the hold go when the held time is no longer a usual one');
+select is((select status from public.booking_holds where date = pg_temp.day(28)), 'active', 'Far from the held time, the hold is kept');
 update public.booking_holds set expires_at = clock_timestamp() - interval '1 minute', status = 'active' where date = pg_temp.day(25);
 select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 570, true), gen_random_uuid())$$, 'An expired hold makes no difference either');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 660, true), gen_random_uuid())$$, 'And unusual times keep working');

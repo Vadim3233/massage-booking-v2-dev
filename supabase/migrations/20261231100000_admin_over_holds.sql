@@ -9,8 +9,7 @@
 --   * a held time counts as free, and the usual times are worked out as if nothing were held;
 --   * nothing is paused while a client is booking;
 --   * "Show all times" lists the held times apart ('held', with until when), so the screen can say so;
---   * once the Admin's change is saved, any hold it has overtaken (overlapping, or no longer one of the usual times) is let go. That
---     client is never double booked: when they press Reserve they read "Sorry, that time has just been taken. Please choose another;
+--   * once the Admin's change is saved, any hold it overlaps is let go. That client is never double booked: when they press Reserve they read "Sorry, that time has just been taken. Please choose another;
 --     your details are saved." (finalize_client_booking already checked the time again; nothing has been paid at that point).
 -- Real appointments still block the Admin, exactly as before. The booking page, the client's own changes, the AI connector and
 -- special-price offers are unchanged: they still count every hold.
@@ -300,12 +299,12 @@ as $$
 $$;
 revoke all on function public.admin_booking_clash(date, integer, integer, uuid) from public, anon, authenticated;
 
--- After the Admin books, moves or changes an appointment on a day, a client holding a time that day may no longer be able to have it:
--- it overlaps the appointment, or (on the booking page's rules) it is no longer one of the usual times, for example too close for the
--- travel. Their booking would be refused when they press Reserve anyway (finalize_client_booking checks again); letting the hold go
--- now frees the time for others sooner, and the client is told "that time has just been taken" with their details kept.
--- A hold from a special-price offer link is let go only when it overlaps an appointment (the offer's own rules decide the rest).
--- Letting one hold go can change which times are usual for another (a run of appointments), so it repeats until nothing changes.
+-- After the Admin books, moves or changes an appointment on a day, a client holding a time that overlaps it can no longer have it. Letting
+-- their hold go now frees nothing for anyone else (the time is booked) but makes the outcome certain: when they press Reserve,
+-- finalize_client_booking refuses with 23P01 and the page says "Sorry, that time has just been taken", with their details kept.
+-- Only overlapping holds are let go. A hold the change makes merely "unusual" (too close for travel, or out of a run of appointments) is
+-- left alone: finalize checks it again anyway, and on a run (chain) day letting one hold go can change which times are usual for
+-- another, so releasing more could take a time from a client who could still have booked it (found by the fresh audit).
 -- The caller already holds the day's lock (42420, the date), as every booking and hold writer does.
 create or replace function public.release_overtaken_holds(p_date date, p_now timestamptz)
 returns integer
@@ -314,27 +313,15 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_round integer := 0;
   v_count integer;
-  v_total integer := 0;
 begin
   if p_date is null then return 0; end if;
-  loop
-    v_round := v_round + 1;
-    update public.booking_holds h
-       set status = 'released', expires_at = least(h.expires_at, p_now)
-     where h.date = p_date and h.status = 'active' and h.expires_at > p_now
-       and (
-         public.admin_booking_clash(h.date, h.start_minutes, h.treatment_duration_minutes)
-         or (h.slot_offer_id is null and not exists (
-               select 1 from public.compute_booking_availability_core(h.date, h.treatment_duration_minutes, p_now, h.travel_buffer_minutes, h.id, null, true) a
-                where a.start_minutes = h.start_minutes))
-       );
-    get diagnostics v_count = row_count;
-    v_total := v_total + v_count;
-    exit when v_count = 0 or v_round >= 10;
-  end loop;
-  return v_total;
+  update public.booking_holds h
+     set status = 'released', expires_at = least(h.expires_at, p_now)
+   where h.date = p_date and h.status = 'active' and h.expires_at > p_now
+     and public.admin_booking_clash(h.date, h.start_minutes, h.treatment_duration_minutes);
+  get diagnostics v_count = row_count;
+  return v_count;
 end;
 $$;
 revoke all on function public.release_overtaken_holds(date, timestamptz) from public, anon, authenticated;
@@ -661,7 +648,7 @@ begin
       case when v_payment_status='paid' then v_paid_at end,case when v_payment='bank_received' then v_now end,case when v_payment='bank_received' then auth.uid() end);
   insert into public.command_requests(scope,idempotency_key,source_channel,actor_type,actor_id,command_type,request_fingerprint,status,result_reference,completed_at)
     values(v_scope,p_request_id::text,'admin','admin',auth.uid()::text,'admin_create_booking',v_fingerprint,'succeeded',v_booking_id::text,v_now) returning * into v_command;
-  -- A client holding a time this appointment has taken (or made impossible) is let go now; they are told when they press Reserve.
+  -- A client holding a time this appointment overlaps is let go now; they are told when they press Reserve.
   perform public.release_overtaken_holds(v_date,v_now);
   insert into public.event_outbox(event_type,aggregate_type,aggregate_id,source_command_id,deduplication_key,payload)
     values('booking.created','booking',v_booking_id,v_command.id,'booking.created:' || v_booking_id::text,

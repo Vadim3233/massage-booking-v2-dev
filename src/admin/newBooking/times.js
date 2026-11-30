@@ -13,9 +13,10 @@ export function heldNote(day, start = null, duration = 0) {
   if (!held.length) return ''
   const ranges = held.map(item => `${range(item.start, item.end)}${item.until ? ` (until ${clock(item.until)})` : ''}`).join(' and ')
   const chosen = start !== null && held.some(item => start < item.end && item.start < start + duration)
+  const who = held.length > 1 ? 'Clients have' : 'A client has'
   return chosen
-    ? `A client has ${ranges} open on the booking page right now. You can still book this time: it becomes yours, and they will be asked to choose another.`
-    : `A client has ${ranges} open on the booking page right now. You can still book any time, ${held.length > 1 ? 'those' : 'that one'} included.`
+    ? `${who} ${ranges} open on the booking page right now. You can still book this time: it becomes yours, and they will be asked to choose another.`
+    : `${who} ${ranges} open on the booking page right now. You can still book any time, ${held.length > 1 ? 'those' : 'that one'} included.`
 }
 
 // What is in the way of a start time, in plain words, or '' if nothing is. `day` is what the database says about that day

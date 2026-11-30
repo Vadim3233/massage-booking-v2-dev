@@ -109,11 +109,18 @@ set local role authenticated;
 select lives_ok($$select pg_temp.finish(h, 'holds-test-browser-000000003') from t_hold3 h$$, 'And that client books it as normal');
 reset role;
 
--- A hold the Admin's booking leaves too little travel time for is let go too.
+-- A hold the Admin's booking leaves too little travel time for is kept (only overlaps are let go): the client is refused at Reserve instead.
 create temporary table t_hold4 as select * from public.create_booking_hold(pg_temp.day(13), 870, 60, 'holds-test-browser-000000004');
+grant select on t_hold4 to authenticated;
 select pg_temp.as_admin();
 select lives_ok($$select public.admin_create_booking(pg_temp.request(13, 960, true), gen_random_uuid())$$, 'The Admin books 16:00, 30 minutes after the held 14:30 ends');
-select is((select status from public.booking_holds where client_key = 'holds-test-browser-000000004'), 'released', 'The held time no longer leaves an hour of travel, so it is let go');
+select is((select status from public.booking_holds where client_key = 'holds-test-browser-000000004'), 'active', 'The hold is not let go: it does not overlap');
+select pg_temp.as_client();
+set local role authenticated;
+select throws_ok($$select pg_temp.finish(h, 'holds-test-browser-000000004') from t_hold4 h$$, '23P01', 'Time slot is no longer available',
+  'But that client is refused at Reserve, since the time no longer leaves an hour of travel: never a booking without travel time');
+reset role;
+select pg_temp.as_admin();
 
 -- ---------------------------------------------------------------------------------------------
 -- Moving and editing a booking: the same.
@@ -132,6 +139,17 @@ select lives_ok($$select public.admin_edit_booking((select booking_id from t_per
      from public.booking_sessions s where s.booking_id = (select booking_id from t_perry)),
   pg_temp.day(16), 900, true, false)$$, 'Editing a booking onto a held time works as well');
 select is((select status from public.booking_holds where client_key = 'holds-test-browser-000000007'), 'released', 'and lets that hold go');
+
+-- The audit's case: on a run (chain) day, letting one hold go must not take another client's time that still fits.
+insert into public.working_hours_overrides(date, available, start_minutes, end_minutes, start_mode) values (pg_temp.day(17), true, 540, 1260, 'flexible');
+insert into public.bookings(booking_reference, client_id, service_area_id, date, start_minutes, treatment_duration_minutes, booking_status, source_channel,
+  address_line_1_snapshot, city_snapshot, postcode_snapshot, service_area_name_snapshot, service_subtotal_gbp, total_gbp)
+values ('HOLD-K', '00000000-0000-4000-8000-00000000e202', '00000000-0000-4000-8000-00000000e401', pg_temp.day(17), 720, 60, 'confirmed', 'test', '1 Test Street', 'London', 'SW3 1AA', 'Holds area', 90, 90);
+select * from public.create_booking_hold(pg_temp.day(17), 840, 60, 'holds-test-browser-000000008');
+select * from public.create_booking_hold(pg_temp.day(17), 960, 60, 'holds-test-browser-000000009');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(17, 540, true), gen_random_uuid())$$, 'The Admin books 09:00-11:30 that day');
+select is((select array_agg(status order by start_minutes) from public.booking_holds where date = pg_temp.day(17)), array['active', 'active'],
+  'Neither hold overlaps it, so neither is let go');
 
 -- A real appointment still stops the Admin, as before.
 select throws_ok($$select public.admin_create_booking(pg_temp.request(10, 900, true), gen_random_uuid())$$, 'PT409',
