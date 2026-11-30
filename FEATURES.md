@@ -596,7 +596,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 10. Booking through a client's own AI assistant
 
 ### AI assistant connector
-- **What it does:** A client can add VadMassage to their own AI assistant (Claude, ChatGPT or any assistant that supports MCP), sign in with their usual account, and ask it to see free times, get a price, book (1 or 2 people), pay by transfer or cash, and see their bookings. Every action runs through the same rules as the website, and the assistant must get a clear yes before booking. A help page is at `/book-with-ai`.
+- **What it does:** A client can add VadMassage to their own AI assistant (Claude or ChatGPT; since ADR-118 sign-in is allowed only for these and assistants on the client's own computer), sign in with their usual account, and ask it to see free times, get a price, book (1 or 2 people), pay by transfer or cash, and see their bookings. Every action runs through the same rules as the website, and the assistant must get a clear yes before booking. A help page is at `/book-with-ai`.
 - **Why:** Clients increasingly ask their AI to do things for them.
 - **Built in:** PR #89, `20261119100000_ai_assistant_bookings.sql` (ADR-083). Existing clients only for now.
 - **For a general app:** connector name, who may use it (existing clients only or anyone), maximum people.
