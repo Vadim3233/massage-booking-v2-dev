@@ -607,6 +607,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR (this one), `20261229100000_ai_assistant_changes.sql` (ADR-117). Works with old and new assistants alike.
 - **For a general app:** the guide's wording (therapist's name, tone, rules), whether move/cancel through an assistant is allowed, and whether late cancels are allowed there.
 
+### More › Book with AI (share the link)
+- **What it does:** An admin page under More › What clients read with the client link (/book-with-ai), a Copy link button, a "Send on WhatsApp" button with a short ready-made message signed "Warm wishes, Vadim", Open the page, and the connector address (/mcp) with its own Copy button for anyone who asks. A note reminds that it is for clients with an account and a saved address, and that the admin account can't be used to try it.
+- **Why:** Vadim had no place in the app to find the link to send clients. Same pattern as the gift voucher link (copy, WhatsApp, open).
+- **Built in:** same PR as above, no SQL.
+- **For a general app:** the WhatsApp message wording.
+
 ---
 
 ## 11. Look and feel

@@ -2,6 +2,9 @@
 
 // The connector's address: this site with /mcp.
 export const connectorUrl = (origin = window.location.origin) => `${origin}/mcp`
+// The page that shows a client how to connect, and the WhatsApp message Vadim sends with it (More › Book with AI).
+export const bookWithAiLink = (origin = window.location.origin) => `${origin}/book-with-ai`
+export const bookWithAiMessage = link => `Hi! You can now book, move or cancel your massage with me through your own AI assistant (Claude or ChatGPT). It always checks with you before it changes anything. Here's how to connect it: ${link}\n\nWarm wishes, Vadim`
 
 export const WHAT_IT_CAN_DO = [
   'See treatments, prices and my free times',
