@@ -132,29 +132,17 @@ test('a time that overlaps another appointment cannot be chosen, and says what i
   await expect(confirm(page)).toBeEnabled()
 })
 
-test('a client who starts booking while the time is being chosen: the move is refused in plain words, nothing moves, and the times are asked for again', async ({ page }) => {
+test('a client who starts booking while the time is being chosen never stops the move', async ({ page }) => {
   await reschedule(page)
   await showAll(page)
   await chip(page, '17:30').click()
-  // A client begins booking that day (14:00 is what the booking page offers once 12:00 is taken). A hold lasts a few minutes.
+  // A client begins booking that day (14:00 is what the booking page offers once 12:00 is taken). The Admin always comes first.
   const key = f.key()
   const hold = await f.publicApi.hold(f.date, 840, 60, key)
   await confirm(page).click()
-  await expect(action(page).getByRole('alert')).toHaveText('A client is in the middle of booking that day. Try again in a few minutes.')
-  await expect(action(page)).toBeVisible()
-  expect(await row()).toEqual({ date: f.date, start_minutes: 720, booking_status: 'confirmed' })
-  // The times shown are asked for again, so they now say the unusual ones are paused.
-  await expect(allTimes(page)).toContainText('A client is in the middle of booking this day, so times outside the usual ones are paused for a few minutes.')
-  await expect(chip(page, '19:00')).toHaveAttribute('aria-disabled', 'true')
-  // Once the client has finished or left, the move goes through.
-  await f.publicApi.release(hold, key)
-  await allTimes(page).getByRole('button', { name: 'Hide all times', exact: true }).click()
-  await allTimes(page).getByRole('button', { name: 'Show all times', exact: true }).click()
-  await expect(chip(page, '17:30')).not.toHaveAttribute('aria-disabled', 'true')
-  await chip(page, '17:30').click()
-  await confirm(page).click()
   await expect(details(page).getByText('Booking moved.')).toBeVisible()
   expect((await row()).start_minutes).toBe(1050)
+  await f.publicApi.release(hold, key).catch(() => {})
 })
 
 for (const width of [320, 390]) {

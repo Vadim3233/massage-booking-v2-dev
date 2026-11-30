@@ -289,14 +289,14 @@ test('the day it happened is limited to the last year, and today lists exactly t
   }
 })
 
-test('while a client is part-way through booking today it says so, and lists their held time as theirs', async ({ page }) => {
+test('while a client is part-way through booking today nothing waits, and their held time is not listed as an appointment', async ({ page }) => {
   await unwrap(f.admin.from('booking_holds').insert({ date: today(), start_minutes: 1380, treatment_duration_minutes: 60, travel_buffer_minutes: 60, status: 'active',
     expires_at: new Date(Date.now() + 10 * 60000).toISOString(), client_key: f.key() }))
   await newBooking(page)
   await toggle(page).check()
   await page.getByLabel('Day it happened').fill(today())
-  await expect(past(page).getByText('A client is in the middle of booking this day. Try again in a few minutes.')).toBeVisible()
-  await expect(past(page)).toContainText('(a client is booking)')
+  await expect(past(page).locator('.slots button').first()).toBeVisible()
+  await expect(past(page)).not.toContainText('A client is in the middle of booking')
   await expect(past(page)).not.toContainText('an appointment')
 })
 
