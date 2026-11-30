@@ -108,6 +108,8 @@
 .anb-time-note p { margin: 0; }
 .anb-time-note ul { margin: 4px 0 0; padding-left: 18px; }
 .anb-time-note--refused { border-left-color: var(--danger-line); background: var(--danger-soft); }
+/* A time a client has open on the booking page: said above "Show all times", where the usual times are too. */
+.anb-alltimes > .anb-time-note--held { margin: 0 0 10px; }
 
 /* Choosing the dates of a repeat on a calendar: a month at a time, each day a button big enough to tap. */
 .anb-dates { margin: 12px 0; }

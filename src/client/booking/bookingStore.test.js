@@ -312,3 +312,43 @@ describe('provisional payment state', () => {
     expect(f.store.getSnapshot().step).toBe(7)
   })
 })
+
+describe('a time is held only while the client is on the page (30 Nov 2026)', () => {
+  it('lets the hold go when the page closes, and keeps the time and step to hold again', () => {
+    const { store, api, storage } = fixture(); api.releaseOnLeave = vi.fn()
+    store.navigate(5)
+    expect(store.leave()).toBe(true)
+    expect(api.releaseOnLeave).toHaveBeenCalledWith({ hold_id: 'hold', hold_token: 'token', expires_at: '2026-10-01T10:10:00Z' }, 'opaque-key')
+    expect(store.getSnapshot().draft).toMatchObject({ hold: null, rehold: { date: '2026-10-01', start: 600, step: 5 } })
+    expect(JSON.parse(storage.getItem(draftKey)).draft.rehold).toEqual({ date: '2026-10-01', start: 600, step: 5 })
+  })
+  it('does nothing once the booking is under way or made, or with no time held', () => {
+    const { store, api } = fixture(); api.releaseOnLeave = vi.fn()
+    store.edit({ hold: null })
+    expect(store.leave()).toBe(false)
+    expect(api.releaseOnLeave).not.toHaveBeenCalled()
+  })
+  it('holds the same time again on the way back, and returns to the same step', async () => {
+    const { store, api } = fixture(); api.releaseOnLeave = vi.fn()
+    store.navigate(5); store.leave()
+    api.hold.mockResolvedValueOnce({ hold_id: 'hold-2', hold_token: 'token-2', expires_at: '2026-10-01T10:20:00Z' })
+    await store.resume()
+    expect(api.hold).toHaveBeenCalledWith('2026-10-01', 600, 120, 'opaque-key')
+    expect(store.getSnapshot().draft).toMatchObject({ start: 600, rehold: null, hold: { hold_id: 'hold-2', extension_used: false } })
+    expect(store.getSnapshot().step).toBe(5)
+  })
+  it('on reload too: a new page holds the time again by itself', async () => {
+    const first = fixture(); first.api.releaseOnLeave = vi.fn(); first.store.leave()
+    first.api.hold.mockResolvedValueOnce({ hold_id: 'hold-3', hold_token: 'token-3', expires_at: '2026-10-01T10:20:00Z' })
+    const reloaded = createBookingStore({ api: first.api, storage: first.storage, clientKey: 'opaque-key', uuid: first.uuid, now: first.now })
+    await vi.waitFor(() => expect(reloaded.getSnapshot().draft.hold?.hold_id).toBe('hold-3'))
+  })
+  it('says plainly when the time was taken meanwhile, and keeps the details', async () => {
+    const { store, api } = fixture(); api.releaseOnLeave = vi.fn()
+    store.edit({ note: 'Keep this' }); store.navigate(5); store.leave()
+    api.hold.mockRejectedValueOnce(Object.assign(new Error('Requested time is no longer available'), { code: '23P01' }))
+    expect(await store.resume()).toBe(false)
+    expect(store.getSnapshot()).toMatchObject({ step: 3, error: 'Sorry, the time you chose was taken while you were away. Please choose another; your details are saved.' })
+    expect(store.getSnapshot().draft).toMatchObject({ hold: null, start: null, rehold: null, note: 'Keep this' })
+  })
+})

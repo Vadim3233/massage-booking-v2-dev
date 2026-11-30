@@ -152,15 +152,13 @@ select is((select booking_status from public.bookings where id = '00000000-0000-
 -- A client who is part-way through booking
 -- ---------------------------------------------------------------------------------------------
 select * from public.create_booking_hold(pg_temp.day(33), 600, 60, 'move-any-time-hold-0001');
-select is((pg_temp.slot(33, 630, '00000000-0000-4000-8000-00000000d104')->>'clash')::boolean, true, 'A time a client is in the middle of booking overlaps, whichever booking is being moved');
-select is((public.admin_booking_times(pg_temp.day(33), 60, '00000000-0000-4000-8000-00000000d104')->>'client_booking')::boolean, true, 'The list says a client is booking that day');
-select throws_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 630, true)$$, 'PT409', 'That time overlaps another appointment, so it is not available. Choose another time.', 'Not over the time they are holding');
-select throws_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 900, true)$$, 'PT409', 'A client is in the middle of booking that day. Try again in a few minutes.',
-  'And not elsewhere that day either: it could take their held time away');
-select lives_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 720)$$, 'A usual time is still fine while a client is booking, as before');
-update public.booking_holds set expires_at = clock_timestamp() - interval '1 minute' where date = pg_temp.day(33);
-select is((public.admin_booking_times(pg_temp.day(33), 60, '00000000-0000-4000-8000-00000000d104')->>'client_booking')::boolean, false, 'Once the hold has expired no client is booking');
-select lives_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 900, true)$$, 'And unusual times work again');
+-- Since 20261231100000_admin_over_holds.sql the Admin always comes first: a held time is only a note, and moving onto it lets the hold go.
+select is((pg_temp.slot(33, 630, '00000000-0000-4000-8000-00000000d104')->>'clash')::boolean, false, 'A time a client is in the middle of booking does not overlap for the Admin');
+select is((public.admin_booking_times(pg_temp.day(33), 60, '00000000-0000-4000-8000-00000000d104')->>'client_booking')::boolean, false, 'Nothing is paused while a client is booking');
+select is((public.admin_booking_times(pg_temp.day(33), 60, '00000000-0000-4000-8000-00000000d104')->'held'->0->>'start')::integer, 600, 'The held time is listed apart');
+select lives_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 630, true)$$, 'A booking can be moved right over the time they are holding');
+select is((select status from public.booking_holds where client_key = 'move-any-time-hold-0001'), 'released', 'And their hold is let go');
+select lives_ok($$select pg_temp.move('00000000-0000-4000-8000-00000000d104', 33, 900, true)$$, 'And unusual times work as ever');
 
 -- ---------------------------------------------------------------------------------------------
 -- The list of times can leave out the booking being moved

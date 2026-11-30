@@ -3,17 +3,29 @@ import { time } from '../calendarPresentation.js'
 const range = (from, to) => `${time(from)}–${time(to)}`
 const minutes = count => `${count} ${count === 1 ? 'minute' : 'minutes'}`
 
-export const CLIENT_BOOKING_NOTE = 'A client is in the middle of booking this day. Try again in a few minutes.'
+// Until when a client's hold lasts, in London time ("14:56").
+const clock = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+
+// Times clients have open on the booking page right now (admin_booking_times 'held'). They never stop the Admin (20261231100000_admin_over_holds.sql):
+// this only says so. `start` is the time she has chosen that day, if any: the note then says whether it is one of them.
+export function heldNote(day, start = null, duration = 0) {
+  const held = day?.held || []
+  if (!held.length) return ''
+  const ranges = held.map(item => `${range(item.start, item.end)}${item.until ? ` (until ${clock(item.until)})` : ''}`).join(' and ')
+  const chosen = start !== null && held.some(item => start < item.end && item.start < start + duration)
+  return chosen
+    ? `A client has ${ranges} open on the booking page right now. You can still book this time: it becomes yours, and they will be asked to choose another.`
+    : `A client has ${ranges} open on the booking page right now. You can still book any time, ${held.length > 1 ? 'those' : 'that one'} included.`
+}
 
 // What is in the way of a start time, in plain words, or '' if nothing is. `day` is what the database says about that day
-// (admin_booking_times): her working hours, what is booked, what is blocked, and the gap she normally keeps.
+// (admin_booking_times): her working hours, what is booked, what is blocked, and the gap she normally keeps. A time a client is holding is
+// not booked (it is listed apart, as 'held') and never in the way.
 export function clashNote(start, duration, day) {
   const end = start + duration
   const hit = day.booked.find(item => start < item.end && item.start < end)
   if (!hit) return ''
-  return hit.kind === 'hold'
-    ? `Another client is in the middle of booking ${range(hit.start, hit.end)}.`
-    : `Clashes with the ${range(hit.start, hit.end)} appointment${hit.label ? ` for ${hit.label}` : ''}.`
+  return `Clashes with the ${range(hit.start, hit.end)} appointment${hit.label ? ` for ${hit.label}` : ''}.`
 }
 
 // Why a time that does not clash is still not one of the usual times: what she is setting aside by choosing it.
