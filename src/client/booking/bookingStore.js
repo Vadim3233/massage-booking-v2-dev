@@ -3,6 +3,7 @@ import { finalizeParams, quoteParams } from './bookingApi.js'
 import { friendlyError } from './friendlyError.js'
 
 const holdReleasedMessage = 'Your selected time was released. Please choose an available time to continue.'
+const takenWhileAwayMessage = 'Sorry, the time you chose was taken while you were away. Please choose another; your details are saved.'
 
 // Only what changes the price: the area, the treatment, the lengths and the extras. A name or a preference does not.
 const priceInputs = (draft) => JSON.stringify([draft.areaId, draft.serviceId, draft.sessions.map((session) => session.duration_minutes), [...draft.enhancementIds].sort()])
@@ -52,8 +53,48 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
     publish({ quote: null, quoteError: '' })
     return refreshQuote()
   }
+  // Vadim's rule (30 Nov 2026): a time is held only while the client is on the page. When the page is closed, reloaded or left for another
+  // site, the hold is let go at once (best effort: if the message is lost, it still ends after its 20 minutes). The time and the step are
+  // kept, so a client who comes back (a reload, the back button) quietly gets the same time held again if it is free. The page calls resume()
+  // itself, and not when it was opened from an offer or gift link, which starts the booking afresh (forget() drops the old time).
+  function leave() {
+    const { draft } = state
+    if (draft.pending || draft.bookingId || !activeHold(draft, now())) return false
+    api.releaseOnLeave?.(draft.hold, clientKey)
+    try { save({ ...draft, hold: null, rehold: { date: draft.date, start: draft.start, step: state.step, hold: draft.hold } }) } catch { /* storage full: the hold still ends */ }
+    return true
+  }
+  function forget() {
+    if (!state.draft.rehold) return
+    try { save({ ...state.draft, rehold: null, start: state.draft.hold ? state.draft.start : null }) } catch { /* nothing held either way */ }
+  }
+  function resume() {
+    const { draft } = state
+    const back = draft.rehold
+    if (!back || draft.hold || draft.pending || draft.bookingId) return Promise.resolve(false)
+    return run(async () => {
+      try {
+        // The release sent as the page closed may arrive late. Releasing the old hold first, and waiting, means it can never land on the
+        // new one (create_booking_hold would otherwise answer a quick return with the very same hold).
+        if (back.hold) await api.release(back.hold, clientKey).catch(() => {})
+        const hold = draft.offer ? await api.offerHold(draft.offer.code, clientKey) : await api.hold(back.date, back.start, durationOf(draft), clientKey)
+        const held = { ...state.draft, date: back.date, start: back.start, hold: { ...hold, extension_used: false }, rehold: null }
+        save(held)
+        publish({ step: allowedStep(held, back.step, now()) })
+        return true
+      } catch (error) {
+        const taken = error?.code === '23P01' || /no longer available|not available/i.test(error?.message || '')
+        save({ ...state.draft, hold: null, start: null, rehold: null })
+        publish({ step: allowedStep(state.draft, 3, now()), error: taken ? takenWhileAwayMessage : friendlyError(error) })
+        return false
+      }
+    })
+  }
   expireHold()
   return {
+    leave,
+    resume,
+    forget,
     subscribe: (listener) => { listeners.add(listener); return () => listeners.delete(listener) },
     getSnapshot: () => state,
     setError: (error) => publish({ error }),
@@ -123,7 +164,7 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
     changeSelection(patch) { return run(async () => {
       if (state.draft.pending || state.draft.bookingId) return
       if (state.draft.hold) await api.release(state.draft.hold, clientKey)
-      save({ ...state.draft, ...patch, hold: null, start: null })
+      save({ ...state.draft, ...patch, hold: null, start: null, rehold: null })
       publish({ quote: null })
       return true
     }) },
@@ -132,7 +173,7 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
       if (state.draft.pending || state.draft.bookingId) return
       const hold = await api.hold(date, start, durationOf(state.draft), clientKey)
       // create_booking_hold atomically replaces any previous hold for this key.
-      save({ ...state.draft, date, start, hold: { ...hold, extension_used: hold.hold_id === state.draft.hold?.hold_id && state.draft.hold.extension_used } })
+      save({ ...state.draft, date, start, rehold: null, hold: { ...hold, extension_used: hold.hold_id === state.draft.hold?.hold_id && state.draft.hold.extension_used } })
       return true
     }) },
     // A special-price offer's link was opened. A booking already under way for something else is let go of (its typed details are kept),

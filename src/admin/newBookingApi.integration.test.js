@@ -46,15 +46,20 @@ describe('Admin New Booking adapter against local Supabase', () => {
     await expect(api.createClient({ ...details, email: details.email.toUpperCase() }, crypto.randomUUID())).rejects.toBeDefined()
   })
 
-  it('rejects stale slots occupied by a real public hold without creating a booking', async () => {
-    const slots = await api.availability(f.date, 60)
-    const start = slots[0].start_minutes
+  // The Admin always comes first (20261231100000_admin_over_holds.sql): a time a client is holding is booked, and their hold is let go, so
+  // they are told the time was taken when they press Reserve. Done on another day, so the day used below stays as it was.
+  it('books over a time a client is holding on the booking page, and lets their hold go', async () => {
+    const other = shiftDate(f.date, 4)
+    await unwrap(f.admin.from('working_hours_overrides').upsert({ date: other, available: true, start_minutes: 600, end_minutes: 1320, start_mode: 'flexible', fixed_start_minutes: null }))
     const key = f.key()
-    const hold = await f.publicApi.hold(f.date, start, 60, key)
-    const before = await unwrap(f.admin.from('bookings').select('id').eq('client_id', f.recipient.id))
-    await expect(api.create(bookingRequest({ ...draft, start }), crypto.randomUUID())).rejects.toBeDefined()
-    expect(await unwrap(f.admin.from('bookings').select('id').eq('client_id', f.recipient.id))).toEqual(before)
-    await f.publicApi.release(hold, key)
+    try {
+      const start = (await api.availability(other, 60))[0].start_minutes
+      const hold = await f.publicApi.hold(other, start, 60, key)
+      expect((await api.availability(other, 60)).map(row => row.start_minutes)).toContain(start)
+      const created = await api.create(bookingRequest({ ...draft, date: other, start }), crypto.randomUUID())
+      expect(created).toMatchObject({ booking_status: 'confirmed' })
+      expect(await unwrap(f.admin.from('booking_holds').select('status').eq('id', hold.hold_id).single())).toEqual({ status: 'released' })
+    } finally { await f.admin.from('working_hours_overrides').delete().eq('date', other) }
   })
 
   it.each([
@@ -119,19 +124,20 @@ describe('Admin New Booking adapter against local Supabase', () => {
     } finally { await f.admin.from('working_hours_overrides').delete().eq('date', other) }
   })
 
-  // A client's held time is only confirmed if it is still a usual time when they press Confirm; an unusual booking elsewhere could take that away.
-  it('makes an unusual time wait while a client is part-way through booking that day, and works again when they are done', async () => {
+  // Nothing waits while a client is part-way through booking that day: their time is only a note for the Admin (20261231100000_admin_over_holds.sql).
+  it('books an unusual time while a client is part-way through booking that day, and names their time in a note', async () => {
     const other = shiftDate(f.date, 2)
     await unwrap(f.admin.from('working_hours_overrides').upsert({ date: other, available: true, start_minutes: 600, end_minutes: 1320, start_mode: 'flexible', fixed_start_minutes: null }))
     const key = f.key()
     try {
       const start = (await api.availability(other, 60))[0].start_minutes
       const hold = await f.publicApi.hold(other, start, 60, key)
-      expect((await api.times(other, 60)).client_booking).toBe(true)
-      await expect(api.create(bookingRequest({ ...draft, date: other, start: 1080, anyTime: true }), crypto.randomUUID())).rejects.toThrow('A client is in the middle of booking that day. Try again in a few minutes.')
-      await f.publicApi.release(hold, key)
-      expect((await api.times(other, 60)).client_booking).toBe(false)
+      const day = await api.times(other, 60)
+      expect(day.client_booking).toBe(false)
+      expect(day.held).toEqual([expect.objectContaining({ start, end: start + 60 })])
+      expect(day.booked).toEqual([])
       await api.create(bookingRequest({ ...draft, date: other, start: 1080, anyTime: true }), crypto.randomUUID())
+      await f.publicApi.release(hold, key)
     } finally { await f.admin.from('working_hours_overrides').delete().eq('date', other) }
   })
 

@@ -178,23 +178,19 @@ select lives_ok($$select public.admin_create_booking(pg_temp.request(-5, 600, tr
 insert into public.calendar_blocks(kind, date, start_minutes, end_minutes, title) values ('personal_event', pg_temp.day(-7), 600, 660, 'Dentist');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(-7, 600, true), gen_random_uuid())$$, 'and so can a time that was blocked');
 select throws_ok($$select public.admin_create_series(pg_temp.request(-9, 600, true), null, gen_random_uuid())$$, '22023', 'A repeat cannot start with an appointment that has already happened', 'A repeating booking is never started in the past');
--- Today. A client who is part-way through booking holds a time: recording a past appointment today waits, as unusual times do.
+-- Today. A client who is part-way through booking holds a time: since 20261231100000_admin_over_holds.sql recording a past appointment does not wait.
 insert into public.booking_holds(id, date, start_minutes, treatment_duration_minutes, status, expires_at, client_key)
 values ('00000000-0000-4000-8000-00000000d931', pg_temp.day(0), pg_temp.hold_start(), 60, 'active', clock_timestamp() + interval '10 minutes', 'past-bookings-test-hold-0001');
-select throws_ok($$select public.admin_create_booking(pg_temp.request(0, pg_temp.cur(), true), gen_random_uuid())$$, 'PT409', 'A client is in the middle of booking that day. Try again in a few minutes.',
-  'While a client is booking that day it waits a few minutes');
-select is((public.admin_past_booking_times(pg_temp.day(0), 60)->>'client_booking')::boolean, true, 'and the list of that day says a client is booking');
-select results_eq($$select (b->>'start')::integer, (b->>'end')::integer, b->>'label', b->>'kind' from jsonb_array_elements(public.admin_past_booking_times(pg_temp.day(0), 60)->'booked') b where (b->>'start')::integer = pg_temp.hold_start()$$,
-  $$values (pg_temp.hold_start(), pg_temp.hold_start() + 60, null::text, 'hold'::text)$$, 'and lists the time held for them, as a hold with no name');
-update public.booking_holds set expires_at = clock_timestamp() - interval '1 minute' where id = '00000000-0000-4000-8000-00000000d931';
-select is((public.admin_past_booking_times(pg_temp.day(0), 60)->>'client_booking')::boolean, false, 'Once the hold has expired the list no longer says so');
+select is((public.admin_past_booking_times(pg_temp.day(0), 60)->>'client_booking')::boolean, false, 'Nothing waits while a client is booking that day');
+select is((select count(*)::integer from jsonb_array_elements(public.admin_past_booking_times(pg_temp.day(0), 60)->'booked') b where (b->>'start')::integer = pg_temp.hold_start()), 0,
+  'and the time held for them is not listed as booked');
 -- What has begun can be recorded and what has not cannot, whatever the hour: the half hour that has just begun goes through, the next one is refused.
 -- (The database sits on UTC and London is an hour ahead in summer, so a check that forgot the time zone would be wrong for an hour or more of every day.)
 select case when pg_temp.cur() + 30 <= 1380
   then throws_ok($$select public.admin_create_booking(pg_temp.request(0, pg_temp.cur() + 30, true), gen_random_uuid())$$, '22023',
     'That time has not happened yet. Turn off "It has already happened" to book it.', 'The next half hour has not begun, so it cannot be recorded as past')
   else skip(1, 'after 23:00 there is no later half hour that fits in the day') end;
-select lives_ok($$select public.admin_create_booking(pg_temp.request(0, pg_temp.cur(), true), gen_random_uuid())$$, 'The half hour that has just begun can be recorded (once the hold has expired)');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(0, pg_temp.cur(), true), gen_random_uuid())$$, 'The half hour that has just begun can be recorded, even while a client is booking');
 select ok((select p.paid_at <= clock_timestamp() and p.paid_at >= clock_timestamp() - interval '2 days' from public.booking_payments p join public.bookings b on b.id = p.booking_id
   where b.date = pg_temp.day(0) and p.status = 'paid'), 'One paid and recorded for earlier today is dated at its own time, never in the future');
 

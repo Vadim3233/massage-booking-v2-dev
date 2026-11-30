@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clashNote, unusualNotes } from './times.js'
+import { clashNote, heldNote, unusualNotes } from './times.js'
 
 // A working day, 14:30 to 17:30, with Amelia booked 14:30 to 15:30.
 const day = (patch = {}) => ({
@@ -12,9 +12,6 @@ describe('what is in the way of a time', () => {
   it('names the appointment a time would overlap', () => {
     expect(clashNote(900, 60, day())).toBe('Clashes with the 14:30–15:30 appointment for Amelia Hart.')
     expect(clashNote(840, 60, day())).toBe('Clashes with the 14:30–15:30 appointment for Amelia Hart.')
-  })
-  it('says a client is booking when it is a time held for one', () => {
-    expect(clashNote(600, 60, day({ booked: [{ start: 600, end: 660, label: null, kind: 'hold' }] }))).toBe('Another client is in the middle of booking 10:00–11:00.')
   })
   it('says nothing when the time is free, even right beside an appointment', () => {
     expect(clashNote(930, 60, day())).toBe('')
@@ -51,5 +48,24 @@ describe('why a free time is still unusual', () => {
   it('still says something when nothing is wrong except that it is not a usual time', () => {
     expect(unusualNotes(1020, 30, day({ working: { open: true, start: 870, end: 1200 } }))).toEqual(['The booking page only offers times just before your first appointment or just after your last one.'])
     expect(unusualNotes(900, 60, day({ booked: [] }))).toEqual(['Not your usual start time for this day.'])
+  })
+})
+
+describe('a time a client has open on the booking page', () => {
+  const held = { held: [{ start: 1140, end: 1290, until: '2026-11-30T14:56:39Z' }] }
+  it('says nothing when no client is booking', () => {
+    expect(heldNote(day())).toBe('')
+    expect(heldNote(day({ held: [] }), 1140, 150)).toBe('')
+  })
+  it('says which time is open and until when, and that she can still book', () => {
+    expect(heldNote(day(held))).toBe('A client has 19:00–21:30 (until 14:56) open on the booking page right now. You can still book any time, that one included.')
+    expect(heldNote(day(held), 870, 150)).toBe('A client has 19:00–21:30 (until 14:56) open on the booking page right now. You can still book any time, that one included.')
+  })
+  it('says what happens when the time she chose is the one they have open', () => {
+    expect(heldNote(day(held), 1140, 150)).toBe('A client has 19:00–21:30 (until 14:56) open on the booking page right now. You can still book this time: it becomes yours, and they will be asked to choose another.')
+    expect(heldNote(day(held), 1110, 60)).toContain('You can still book this time')
+  })
+  it('lists several', () => {
+    expect(heldNote(day({ held: [{ start: 600, end: 660 }, { start: 1140, end: 1200 }] }))).toBe('Clients have 10:00–11:00 and 19:00–20:00 open on the booking page right now. You can still book any time, those included.')
   })
 })

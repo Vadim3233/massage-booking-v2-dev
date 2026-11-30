@@ -76,6 +76,21 @@ export function createBookingApi(client) {
     release: (hold, key) => one(client.rpc('release_booking_hold', {
       p_hold_id: hold.hold_id, p_hold_token: hold.hold_token, p_client_key: key,
     })),
+    // Letting a hold go as the page closes: a plain request marked keepalive, so the browser still sends it while the page goes away.
+    // It answers nothing (the page is gone); a hold whose message is lost ends after its 20 minutes as before.
+    releaseOnLeave: (hold, key) => {
+      const url = client?.rest?.url
+      const apikey = client?.supabaseKey
+      if (!url || !apikey || !hold?.hold_id || typeof fetch !== 'function') return false
+      try {
+        fetch(`${url}/rpc/release_booking_hold`, {
+          method: 'POST', keepalive: true,
+          headers: { apikey, Authorization: `Bearer ${apikey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_hold_id: hold.hold_id, p_hold_token: hold.hold_token, p_client_key: key }),
+        }).catch(() => {})
+        return true
+      } catch { return false }
+    },
     extend: (hold, key) => one(client.rpc('extend_booking_hold', {
       p_hold_id: hold.hold_id, p_hold_token: hold.hold_token, p_client_key: key,
     })),

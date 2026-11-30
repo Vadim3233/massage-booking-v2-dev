@@ -38,6 +38,19 @@ const fallbackBank = paymentConfig(import.meta.env)
 export default function BookingFlow() {
   const [store] = useState(() => createBookingStore({ api, storage: sessionStorage, clientKey: browserClientKey(localStorage) }))
   const { draft, step, busy, error, quote, quoteError, result } = useSyncExternalStore(store.subscribe, store.getSnapshot)
+  // The time is held only while the client is on the page: let go when it closes or they go elsewhere, held again if they come back
+  // (but not when they came back through an offer or gift link: that starts the booking afresh).
+  useEffect(() => {
+    if (offerCodeFromPath(window.location.pathname) || giftCodeFromSearch(window.location.search)) store.forget()
+    else store.resume()
+  }, [store])
+  useEffect(() => {
+    const leave = () => store.leave()
+    const back = event => { if (event.persisted) store.resume() }
+    window.addEventListener('pagehide', leave)
+    window.addEventListener('pageshow', back)
+    return () => { window.removeEventListener('pagehide', leave); window.removeEventListener('pageshow', back) }
+  }, [store])
   const navigate = useBookingHistory(store, step)
   const auth = useClientAuth(supabase)
   const [loadedCatalogue, setCatalogue] = useState(null)

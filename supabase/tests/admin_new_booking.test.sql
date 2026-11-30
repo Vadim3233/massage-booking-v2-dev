@@ -164,7 +164,9 @@ insert into public.calendar_blocks(kind,date,start_minutes,end_minutes,title)
  values('blocked',(clock_timestamp() at time zone 'Europe/London')::date+17,600,660,'Test block');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(17),gen_random_uuid())$$,'PT409','This time is no longer available. Choose another time.','Calendar block respected');
 select * from public.create_booking_hold((clock_timestamp() at time zone 'Europe/London')::date+18,600,60,'admin-new-booking-test-hold');
-select throws_ok($$select public.admin_create_booking(pg_temp.request(18),gen_random_uuid())$$,'PT409','This time is no longer available. Choose another time.','Active client hold respected');
+-- Since 20261231100000_admin_over_holds.sql the Admin always comes first: a time a client is holding does not stop her, and their hold is let go.
+select lives_ok($$select public.admin_create_booking(pg_temp.request(18),gen_random_uuid())$$,'An active client hold does not stop the Admin');
+select is((select status from public.booking_holds where client_key='admin-new-booking-test-hold'),'released','The client''s hold is let go, so they are told the time was taken when they press Reserve');
 
 create temporary table t_receipt as select b.id,b.updated_at as booking_version,p.updated_at as payment_version
  from public.bookings b join public.booking_payments p on p.booking_id=b.id

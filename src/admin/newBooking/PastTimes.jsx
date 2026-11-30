@@ -3,11 +3,11 @@ import { timeLabel } from '../../client/booking/bookingDraft.js'
 import { groupSlots } from '../../client/booking/timeOfDay.js'
 import { shiftDate, time, today } from '../calendarPresentation.js'
 import { dayInWords } from './presentation.js'
-import { clashNote, CLIENT_BOOKING_NOTE } from './times.js'
+import { clashNote } from './times.js'
 
 const message = error => (error?.code === 'PGRST202' || /schema cache/i.test(error?.message || '') ? 'Recording an appointment that has already happened is not ready yet.' : error?.message || 'Something went wrong. Please retry.')
 const span = item => `${time(item.start)}–${time(item.end)}`
-const whoIs = item => (item.kind === 'hold' ? '(a client is booking)' : item.label || 'an appointment')
+const whoIs = item => item.label || 'an appointment'
 
 // "It has already happened": the day it was, and every half hour of that day that has begun, for an appointment she is putting in the diary
 // after the fact (up to a year back). Working hours and the usual gap mean nothing for something that has happened, so every time is open
@@ -52,7 +52,6 @@ export default function PastTimes({ date, duration, selectedStart, onPick, onDat
     {inRange && day && <>
       <p className="anb-hint">{day.booked.length ? `In your diary that day: ${day.booked.map(item => `${span(item)} ${whoIs(item)}`).join(', ')}.` : 'Nothing was in your diary that day.'}
         {' '}Any time can be chosen except one that overlaps another appointment (greyed).</p>
-      {day.client_booking && <p className="anb-time-note">{CLIENT_BOOKING_NOTE}</p>}
       {day.slots.length === 0 && <p className="anb-hint">No time of that day has begun yet.</p>}
       {day.slots.length > 0 && <div role="group" aria-label="Times it could have happened">
         {groupSlots(day.slots.map(slot => slot.start)).map(group => <div key={group.key}>

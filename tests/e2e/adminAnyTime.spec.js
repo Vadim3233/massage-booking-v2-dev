@@ -158,22 +158,19 @@ test('if someone else takes the time first, the booking is refused with a plain 
   expect((await rowsOf()).map(row => row.start_minutes)).toEqual([870, 960])
 })
 
-test('while a client is part-way through booking that day, unusual times are paused and say why', async ({ page }) => {
+test('while a client is part-way through booking that day, nothing is paused: a note names their time and she can still book it', async ({ page }) => {
   const key = f.key()
   const hold = await f.publicApi.hold(f.date, 990, 60, key)
   await newBooking(page)
-  await expect(page.getByText('No available times. Choose another date.')).toBeVisible()
+  // The note shows beside the usual times, before "Show all times" is opened.
+  await expect(allTimes(page).locator('.anb-time-note--held')).toContainText('A client has 16:30–17:30')
+  await expect(allTimes(page).locator('.anb-time-note--held')).toContainText('open on the booking page right now. You can still book any time, that one included.')
   await allTimes(page).getByRole('button', { name: 'Show all times', exact: true }).click()
-  await expect(allTimes(page).getByText('A client is in the middle of booking this day, so times outside the usual ones are paused for a few minutes.')).toBeVisible()
-  await expect(allTimes(page).getByRole('button', { name: '19:00 paused while a client is booking', exact: true })).toHaveAttribute('aria-disabled', 'true')
-  await chip(page, '19:00').click({ force: true })
-  await expect(note(page).last()).toHaveText('A client is in the middle of booking this day. Try again in a few minutes.')
-  await expect(chip(page, '19:00')).toHaveAttribute('aria-pressed', 'false')
-  // Once the client has finished or left, a reload of the list brings the times back.
-  await f.publicApi.release(hold, key)
-  await allTimes(page).getByRole('button', { name: 'Hide all times', exact: true }).click()
-  await allTimes(page).getByRole('button', { name: 'Show all times', exact: true }).click()
+  await expect(allTimes(page)).not.toContainText('paused')
   await expect(allTimes(page).getByRole('button', { name: '19:00 not a usual time', exact: true })).not.toHaveAttribute('aria-disabled', 'true')
+  await chip(page, '19:00').click()
+  await expect(chip(page, '19:00')).toHaveAttribute('aria-pressed', 'true')
+  await f.publicApi.release(hold, key)
 })
 
 test('a day off can be booked on purpose, and says it is not a working day', async ({ page }) => {

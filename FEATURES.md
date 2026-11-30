@@ -53,7 +53,9 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **What it does:** Once a client picks a time it is held for them for a few minutes while they type their details, so nobody else can take it. Looking at other days never lets go of it.
 - **Why:** Two people must never book the same time.
 - **Built in:** foundation migrations `20260924104500_create_booking_hold_rpc.sql`, `20260928180000_booking_hold_extension.sql`; PR #92 (`20261120100000_own_hold_never_blocks.sql`) made sure a client's own held time never blocks them.
-- **For a general app:** how long a hold lasts.
+- **Only while they are on the page (30 Nov 2026, ADR-120):** closing the page, reloading it or going to another site lets the hold go at once (a keepalive request as the page closes; if it is lost, the hold still ends after its 20 minutes). The time and step are kept: a client who comes back (reload, back button) quietly gets the same time held again if it is free, or reads "Sorry, the time you chose was taken while you were away" with their details kept.
+- **The Admin always comes first (30 Nov 2026, ADR-120):** a held time never stops the Admin (New booking, Move, Edit booking, a past appointment). It shows as a note, not a clash, and nothing is "paused" any more. Saving lets go of any hold the change overlaps, so that client is told at Reserve that the time was taken; they are never double booked. A hold it only makes "unusual" (too close for travel) is kept and refused at Reserve the same way. Migration `20261231100000_admin_over_holds.sql`. Special-price offers still count holds.
+- **For a general app:** how long a hold lasts; whether staff bookings override client holds (here always yes).
 
 ### How times are offered (Chain and Flexible days)
 - **What it does:** Times are worked out from working hours, existing bookings, blocked time and the travel time around each visit. A **Chain** day offers only the time just before the first booking or just after the last, so the day stays one tidy run. A **Flexible** day offers every half hour that leaves room for travel. An empty day can offer only a set first appointment ("At a set time") or any time in the hours.
@@ -452,7 +454,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ### Show all times (any time, never a double booking)
 - **What it does:** Under the usual times, "Show all times" lists every half hour of the day. Choosing an unusual one says what is being set aside (a shorter gap, outside hours, a day off, blocked time). A time that overlaps another booking can never be chosen. Works for new bookings and for moving one.
 - **Why:** Vadim knows more than the rules (neighbours, a longer day), but a double booking must never happen.
-- **Built in:** PR #14 and #15 (`20261024100000_admin_any_time.sql`, ADR-035), PR #80 (`20261114100000_admin_reschedule_any_time.sql`, ADR-079).
+- **Built in:** PR #14 and #15 (`20261024100000_admin_any_time.sql`, ADR-035), PR #80 (`20261114100000_admin_reschedule_any_time.sql`, ADR-079). Since 30 Nov 2026 (ADR-120) a time a client is holding is never greyed or paused: it is named in a note above "Show all times".
 
 ### Record an appointment that already happened
 - **What it does:** "It has already happened" lets Vadim enter a past appointment (up to a year back), paid or not, by bank or cash.

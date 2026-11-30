@@ -120,9 +120,12 @@ select ok(not exists (
   where (pg_temp.day(0) + make_interval(mins => (s->>'start')::integer)) at time zone 'Europe/London' <= clock_timestamp()), 'Times that have already begun are not listed');
 -- A client who is part-way through booking holds a time.
 select * from public.create_booking_hold(pg_temp.day(25), 600, 60, 'any-time-test-hold-0001');
-select is((select (s->>'clash')::boolean from jsonb_array_elements(public.admin_booking_times(pg_temp.day(25), 60)->'slots') s where (s->>'start')::integer = 630), true, 'A time a client is in the middle of booking overlaps too');
-select is((select j->'booked'->0->>'kind' from (select public.admin_booking_times(pg_temp.day(25), 60) j) q), 'hold', 'And is listed as a hold, without a name');
-select is((public.admin_booking_times(pg_temp.day(25), 60)->>'client_booking')::boolean, true, 'The list says a client is booking that day');
+-- Since 20261231100000_admin_over_holds.sql the Admin always comes first: a held time is not a clash, only a note.
+select is((select (s->>'clash')::boolean from jsonb_array_elements(public.admin_booking_times(pg_temp.day(25), 60)->'slots') s where (s->>'start')::integer = 630), false, 'A time a client is in the middle of booking does not overlap for the Admin');
+select is((select jsonb_array_length(j->'booked') from (select public.admin_booking_times(pg_temp.day(25), 60) j) q), 0, 'It is not listed as booked');
+select is((select array[(j->'held'->0->>'start')::integer, (j->'held'->0->>'end')::integer] from (select public.admin_booking_times(pg_temp.day(25), 60) j) q), array[600, 660], 'It is listed apart, as held');
+select ok((select (j->'held'->0->>'until')::timestamptz > clock_timestamp() from (select public.admin_booking_times(pg_temp.day(25), 60) j) q), 'With until when');
+select is((public.admin_booking_times(pg_temp.day(25), 60)->>'client_booking')::boolean, false, 'Nothing is paused while a client is booking');
 
 -- ---------------------------------------------------------------------------------------------
 -- Making the booking
@@ -139,14 +142,19 @@ select throws_ok($$select public.admin_create_booking(pg_temp.request(20, 990, t
 select lives_ok($$select public.admin_create_booking(pg_temp.request(20, 1020, true), gen_random_uuid())$$, 'Straight after it is fine: no overlap, even outside working hours');
 select lives_ok($$select public.admin_create_booking(pg_temp.request(21, 600, true), gen_random_uuid())$$, 'A day off can be booked on purpose');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(21, 600), gen_random_uuid())$$, 'PT409', 'This time is no longer available. Choose another time.', 'Not without saying so');
-select throws_ok($$select public.admin_create_booking(pg_temp.request(25, 630, true), gen_random_uuid())$$, 'PT409', 'That time overlaps another appointment, so it is not available. Choose another time.', 'Not over a time a client is holding');
-select throws_ok($$select public.admin_create_booking(pg_temp.request(25, 900, true), gen_random_uuid())$$, 'PT409', 'A client is in the middle of booking that day. Try again in a few minutes.',
-  'And not elsewhere that day either while a client is booking: it could take their held time away');
-select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 720), gen_random_uuid())$$, 'A usual time is still fine while a client is booking, as before');
-update public.booking_holds set expires_at = clock_timestamp() - interval '1 minute' where date = pg_temp.day(25);
-select is((public.admin_booking_times(pg_temp.day(25), 60)->>'client_booking')::boolean, false, 'Once the hold has expired no client is booking');
-select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 570, true), gen_random_uuid())$$, 'An expired hold neither overlaps nor makes unusual times wait');
-select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 660, true), gen_random_uuid())$$, 'So unusual times work again');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 900, true), gen_random_uuid())$$, 'An unusual time elsewhere that day is not paused while a client is booking');
+select is((select status from public.booking_holds where date = pg_temp.day(25)), 'active', 'A hold it does not overlap is left alone (finalize checks it again when they press Reserve)');
+select pg_temp.working(29, true, 0, 1440);
+select * from public.create_booking_hold(pg_temp.day(29), 600, 60, 'any-time-test-hold-0002');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(29, 630, true), gen_random_uuid())$$, 'Even right over a time a client is holding');
+select is((select status from public.booking_holds where date = pg_temp.day(29)), 'released', 'Their hold is let go, so they are told the time was taken when they press Reserve');
+select pg_temp.working(28, true, 0, 1440);
+select * from public.create_booking_hold(pg_temp.day(28), 600, 60, 'any-time-test-hold-0003');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(28, 1080, true), gen_random_uuid())$$, 'An unusual time far from the held one');
+select is((select status from public.booking_holds where date = pg_temp.day(28)), 'active', 'Far from the held time, the hold is kept');
+update public.booking_holds set expires_at = clock_timestamp() - interval '1 minute', status = 'active' where date = pg_temp.day(25);
+select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 570, true), gen_random_uuid())$$, 'An expired hold makes no difference either');
+select lives_ok($$select public.admin_create_booking(pg_temp.request(25, 660, true), gen_random_uuid())$$, 'And unusual times keep working');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(0, 0, true), gen_random_uuid())$$, 'PT409', 'That time is in the past. Choose another time.', 'Never a time that has passed');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(25, 1410, true), gen_random_uuid())$$, '22023', 'That appointment would run past midnight. Choose an earlier time.', 'Never one that would run past midnight');
 select throws_ok($$select public.admin_create_booking(pg_temp.request(25, 1385, true), gen_random_uuid())$$, '22023', 'Booking date and a 30-minute start boundary are required', 'Starts stay on the half hour');
