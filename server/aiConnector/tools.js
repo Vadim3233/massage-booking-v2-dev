@@ -170,6 +170,7 @@ export function createTools({ client, userId, origin = '', env = {}, now = () =>
     let found
     try { found = await api.activate() }
     catch (error) {
+      if (/admin accounts cannot be activated/i.test(error?.message || '')) throw new ToolProblem(`This assistant is signed in with Vadim's own admin account, which can't book as a client. Disconnect the connector, connect again, and sign in with a client account (${origin || 'the app'}).`)
       if (/first name is required/i.test(error?.message || '')) throw new ToolProblem(`This account is not finished yet. Please open ${origin || 'the app'} once, make a booking or add your details, then try again.`)
       throw error
     }

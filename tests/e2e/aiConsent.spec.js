@@ -39,7 +39,7 @@ test('a client signs in, allows their assistant, and is sent back to it; then se
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByRole('heading', { name: `Allow ${name}?` })).toBeVisible()
   await expect(page.getByText(`as ${email}`)).toBeVisible()
-  await expect(page.getByText('It always asks you before it books.')).toBeVisible()
+  await expect(page.getByText('It always asks you before it books, moves or cancels', { exact: false })).toBeVisible()
   // The assistant's own address is not running here: catch the redirect to it.
   let sentBack = ''
   await page.route('http://127.0.0.1:9/**', route => { sentBack = route.request().url(); return route.fulfill({ status: 200, body: 'back at the assistant' }) })

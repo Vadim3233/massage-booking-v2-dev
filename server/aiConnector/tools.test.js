@@ -261,6 +261,10 @@ describe('moving and cancelling (always asks first)', () => {
 })
 
 describe('audit fixes', () => {
+  it('says plainly when the assistant is signed in with the admin account', async () => {
+    const admin = fakeClient({ activate_my_client_account: Object.assign(new Error('Admin accounts cannot be activated as client accounts'), { code: '42501' }) })
+    expect((await tools(admin).call('get_my_booking_options')).text).toMatch(/Vadim's own admin account.*sign in with a client account/)
+  })
   it('asks again when a gift voucher would now be used up, though the fee is still nothing', async () => {
     const code = (await withSecret(changing()).call('cancel_booking', { booking_reference: 'VAD-1234' })).data.confirmation_code
     const nowLate = changing({ gift_late: true })
