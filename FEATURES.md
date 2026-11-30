@@ -214,7 +214,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ### Pay with Wise (a button under the bank details)
 - **What it does:** Vadim pastes his Wise payment link in More › Bank transfer details. Wherever clients see the bank details (payment step, booking confirmation, gift voucher payment, an extra still to pay on their booking page) a green "Have Wise? Pay with Wise" button with Wise's logo opens it, and a line says what to send and with which reference (Wise's link cannot carry them). It is still a bank transfer: "I've made the bank transfer", To check and Mark paid work as before, and receipts and Income say Bank transfer. Only a wise.com/pay/ link can be saved (checked in the app and the database). Empty box = no button.
 - **Why:** Vadim's bank account is Wise; clients who use Wise can pay him in a couple of taps without typing bank details. On a personal Wise account the link is Wise-to-Wise (payers without Wise only see bank details), so it is a shortcut, not a card option. Card / Apple Pay would need a Wise Business account.
-- **In messages too:** the WhatsApp payment reminders (single and "Remind about all"), the Share booking message's {bank details} and every client email or Telegram message that gives the bank details (confirmed pay later, out-of-area confirmed, next session to pay, a change that cost more, extra time, gift voucher payment) add "Have Wise? Pay here: <link>" and "(please add the reference above)" under the bank details. The emails and Telegram get it as they are sent (server/notifications.js `withWise`), so no SQL changed (ADR-115).
+- **In messages too:** the WhatsApp payment reminders (single and "Remind about all"), the Share booking message (the standard wording shows the bank details and the Wise line while a transfer is due; custom wording via {bank details}) and every client email or Telegram message that gives the bank details (confirmed pay later, out-of-area confirmed, next session to pay, a change that cost more, extra time, gift voucher payment) add "Have Wise? Pay here: <link>" and "(please add the reference above)" under the bank details. The emails and Telegram get it as they are sent (server/notifications.js `withWise`), so no SQL changed (ADR-115).
 - **Built in:** PR #162, `20261227100000_wise_pay_link.sql` (adds `p_wise_link` to `admin_save_bank_details`; the link is stored as `wise_link` inside the `bank_details` setting), ADR-113; messages in PR (this one), no SQL, ADR-115.
 - **For a general app:** any "pay me" link (Wise, Revolut, PayPal.me, Monzo) shown beside the bank details, with the provider's own button colours and a host check.
 
@@ -351,8 +351,9 @@ These are the things that are written for Vadim today. In a general therapist ap
 
 ### Share a booking on WhatsApp
 - **What it does:** A share button on a booking sends its details to the client's WhatsApp chat (or the phone's share sheet, or Copy). It never includes private notes or internal details. The wording can be changed in More › Share message, with fixed blanks such as {date} and {address}, and says until when the client can cancel for free.
-- **Why:** Vadim talks to most clients on WhatsApp.
-- **Built in:** PR #58 (ADR-063), PR #61 (`20261106100000_share_message.sql`, ADR-066), PR #67 (`20261106110000_cancellation_terms.sql`), PR #76 (warmer standard wording, no bank details).
+- **Layout (Nov 2026):** the standard message is in short groups with small icons so it reads at a glance: greeting; 📅 date and time (bold), 📍 address, 💆 treatment and price; 💷 what to pay and how, in bold ("To pay: £193.00 by bank transfer", "Cash at your appointment: £193.00", "Paid, thank you"); while a transfer is still due, the short bank details (name, sort code, account, reference) and the "Have Wise? Pay here" line; the free-cancellation line; 🗓 add to calendar; sign-off. Lines with nothing to say drop out, so a paid booking has no bank details.
+- **Why:** Vadim talks to most clients on WhatsApp. The old one-paragraph message was a lot to read, and clients paying by transfer had to look elsewhere for the bank details.
+- **Built in:** PR #58 (ADR-063), PR #61 (`20261106100000_share_message.sql`, ADR-066), PR #67 (`20261106110000_cancellation_terms.sql`), PR #76 (warmer standard wording), groups with icons + bank details while due in PR (this one), no SQL, ADR-119.
 - **For a general app:** the wording (already editable), the messaging app used.
 
 ### Add-to-calendar link in the share message
@@ -635,6 +636,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Why:** Money records must be trustworthy and private.
 - **Built in:** `20260923184500_command_audit_outbox.sql`, PR #8 (ADR-018), PR #71 (`20261111100000_explicit_table_grants.sql`, ADR-075). See `docs/SAFETY_NET.md`.
 
+### Security limits (holding times, AI sign-in, protected pages)
+- **What it does:** One internet connection (or one AI assistant's account) can hold at most 4 times at once, so a script cannot block the whole calendar. The AI-assistant consent page only offers Allow to Claude, ChatGPT or an assistant on the client's own computer, and says where the client goes back to. The Admin, account, consent and password pages cannot be framed by another site.
+- **Why:** Found in the 29 Nov 2026 security check: anyone could hold every free time with made-up browser keys, and a fake "assistant" could trick a client into handing over their sign-in.
+- **Built in:** PR (this one), migration `20261230100000_security_hold_limits.sql`, ADR-118. Replaces the stale PRs #90 (consent part) and #95.
+- **For a general therapist app:** the hold limit (4) could be a setting; the list of known assistants would need updating as new ones appear.
+
 ---
 
 ## Not built yet (ideas on record)
@@ -642,4 +649,4 @@ These are the things that are written for Vadim today. In a general therapist ap
 - Half-hour sessions for extra people in a group booking (for example 1.5 h + 30 min).
 - A "next booking" alert with one-tap directions after a session ends.
 - Clients setting up repeating bookings themselves.
-- Open PRs not merged: #7 (admin audit plan), #74 (slow sign-in way out), #90 (security fixes), #95 (session needed to hold a time).
+- Open PRs not merged: #7 (admin audit plan), #74 (slow sign-in way out), #90 (security fixes; consent check now done in ADR-118), #95 (replaced by ADR-118).
