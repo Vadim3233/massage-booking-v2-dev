@@ -96,7 +96,13 @@ describe('real local Supabase client adapter', () => {
   })
   it('retries idempotently without duplicate bookings, enhancements or events', async () => {
     await unwrap(fixture.admin.from('services').update({ active: false }).eq('id', fixture.ids.service))
-    try { expect(await fixture.api.finalize(params)).toEqual(result) }
+    // The first answer still carries the booking reference as payment_reference; the stored one (and so a retry's answer) is the session day
+    // (ADR-121). Nothing reads it from the answer: the screens and the AI connector work the day out from the date.
+    try {
+      const again = await fixture.api.finalize(params)
+      expect({ ...again, payment_reference: undefined }).toEqual({ ...result, payment_reference: undefined })
+      expect(again.payment_reference).toMatch(/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} [A-Z][a-z]{2}$/)
+    }
     finally { await unwrap(fixture.admin.from('services').update({ active: true }).eq('id', fixture.ids.service)) }
     const bookings = await unwrap(fixture.admin.from('bookings').select('id').eq('client_id', fixture.profile.client_id))
     expect(bookings).toHaveLength(1)

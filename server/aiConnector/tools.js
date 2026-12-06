@@ -87,6 +87,9 @@ export function bookingSummary(booking) {
     total: gbp(booking.total_gbp),
     status: STATUS_WORDS[booking.booking_status] || booking.booking_status,
     payment: PAYMENT_WORDS[booking.payment_status ?? booking.booking_payments?.status] || (booking.payment_status ?? booking.booking_payments?.status),
+    // The bank transfer reference is the session day (ADR-121), while a transfer is still due; the booking reference above is for questions.
+    ...((booking.payment_status ?? booking.booking_payments?.status) === 'awaiting_transfer' && sessionPayReference(booking.date)
+      ? { payment_reference: sessionPayReference(booking.date) } : {}),
   }
 }
 

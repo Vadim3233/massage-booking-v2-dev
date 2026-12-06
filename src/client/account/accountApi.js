@@ -73,6 +73,8 @@ export function createAccountApi(client, link = null) {
       },
       // "I've sent the extra": an extra still to pay after extra time (or a change that cost more).
       reportExtraSent: () => by('extra_sent_by_key'),
+      // The bank details need a sign-in; the email that brought them here has them.
+      bankDetails: async () => null,
       change: (id, requestId, people, date, start, total) => by('change_by_key', { p_request_id: requestId, p_sessions: sessionsPayload(people), p_new_date: date, p_new_start_minutes: start, p_acknowledged_total: total }),
     }
   }
@@ -95,6 +97,7 @@ export function createAccountApi(client, link = null) {
       return rows.map(row => row.start_minutes)
     },
     reportExtraSent: id => call('report_extra_sent', { p_booking_id: id }),
+    bankDetails: () => call('get_bank_details'),
     change: (id, requestId, people, date, start, total) => call('change_my_booking', { p_booking_id: id, p_request_id: requestId, p_sessions: sessionsPayload(people), p_new_date: date, p_new_start_minutes: start, p_acknowledged_total: total }),
   }
 }

@@ -198,7 +198,7 @@ export function reminderText(booking, bank) {
 }
 
 // One reminder for a client who owes for more than one booking: each session's date, time and length with what it comes to, the total (in bold on a
-// line of its own), and the details to pay it all in one transfer, with the first booking's reference. The bookings are the ones reminderDue accepts; they are listed by date.
+// line of its own), and the details to pay it all in one transfer, with one reference made of the session days ("12 Dec + 19 Dec", or "28 Nov to 26 Dec" for three or more). The bookings are the ones reminderDue accepts; they are listed by date.
 export const owed = booking => extraDue(booking) ? Number(booking.balance_due_gbp) : Number(paymentOf(booking)?.amount_gbp ?? booking.total_gbp) || 0
 export const owedTotal = bookings => bookings.reduce((sum, booking) => sum + owed(booking), 0)
 // The client's bookings that a reminder can be sent for, earliest first, from any list of bookings (each needs its client_id).

@@ -10,6 +10,7 @@ import { cancelledNote, moneyToSort } from './cancelledBookings.js'
 import { directionsLink } from './contactLinks.js'
 import { peopleShort } from '../booking/bookingWords.js'
 import ExtendDialog from './ExtendDialog.jsx'
+import { bookingPayReference } from '../lib/payReference.js'
 import { canExtend, extraBadge } from './extendApi.js'
 
 // One appointment as a card, as wide as the screen allows. Its time is at the top of the card, so a list of cards needs no column of times
@@ -33,7 +34,7 @@ export default function BookingCard({ booking, open, now, tag, changed }) {
   const cashAmount = money(booking.booking_payments?.amount_gbp ?? booking.total_gbp)
   async function receiveCash() {
     const action = cashDue ? 'receive' : 'receiveBank'
-    const question = cashDue ? `Mark ${cashAmount} cash received from ${clientName(booking)}?` : `Has ${cashAmount} from ${clientName(booking)} reached your bank? Look for the reference ${booking.booking_reference}.`
+    const question = cashDue ? `Mark ${cashAmount} cash received from ${clientName(booking)}?` : `Has ${cashAmount} from ${clientName(booking)} reached your bank? Look for the reference ${bookingPayReference(booking)}.`
     if (receiving || !window.confirm(question)) return
     setReceiving(true)
     try { await paymentReviewApi.act(action, booking, crypto.randomUUID()); toast(`${cashDue ? 'Cash received' : 'Paid'} · ${clientName(booking)}`) } catch (failure) { toast(failure.message) }

@@ -65,3 +65,31 @@ update public.booking_payments p
   from public.bookings b
  where b.id = p.booking_id
    and p.payment_reference is distinct from public.session_pay_reference(b.date);
+
+-- ---------------------------------------------------------------------------------------------
+-- 4. Client messages: one reference to pay with. A booking message's closing "Reference: VDM-..." line becomes "Booking reference: VDM-...",
+--    so it is not taken for the payment reference beside "using the reference Sat 12 Dec". The repeat-booking "Time to pay for your next
+--    appointment" email gains the day to pay with. Done as each message is saved, like pay_after_confirmation_wording, so the long
+--    message functions stay as they are.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.client_message_day_reference()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_event text; v_booking uuid; v_day text;
+begin
+  select o.event_type, o.aggregate_id into v_event, v_booking from public.event_outbox o where o.id = new.event_id and o.aggregate_type = 'booking';
+  if v_booking is null or new.body is null then return new; end if;
+  new.body := regexp_replace(new.body, E'(^|\n)Reference: ', E'\\1Booking reference: ', 'g');
+  if v_event = 'booking.series_due' then
+    select public.session_pay_reference(b.date) into v_day from public.bookings b where b.id = v_booking;
+    if v_day is not null then
+      new.body := replace(new.body, 'Please pay by bank transfer before the day; the bank details are on your booking page.',
+        format('Please pay by bank transfer before the day, using the reference %s. The bank details are on your booking page.', v_day));
+    end if;
+  end if;
+  return new;
+end; $$;
+revoke all on function public.client_message_day_reference() from public, anon, authenticated;
+drop trigger if exists notification_deliveries_day_reference on public.notification_deliveries;
+create trigger notification_deliveries_day_reference before insert on public.notification_deliveries
+  for each row when (new.audience = 'client')
+  execute function public.client_message_day_reference();

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions, pg_temp;
-select plan(9);
+select plan(12);
 
 insert into public.clients(id, first_name, last_name, email) values ('00000000-0000-4000-8000-00000000e601', 'Dana', 'Day', 'day-client@example.test');
 create function pg_temp.new_booking(p_id uuid, p_date date, p_payment_status text) returns void language plpgsql as $$
@@ -39,6 +39,17 @@ select is((select payment_reference from public.booking_payments where booking_i
 update public.bookings set date = '2027-03-27' where id = '00000000-0000-4000-8000-00000000e702';
 select is((select payment_reference from public.booking_payments where booking_id = '00000000-0000-4000-8000-00000000e702'), 'Sat 27 Mar',
   'A paid booking moved: the reference follows too, so an extra is paid with the right day');
+
+insert into public.event_outbox(id, event_type, aggregate_type, aggregate_id, deduplication_key, payload)
+values ('00000000-0000-4000-8000-00000000e801', 'booking.series_due', 'booking', '00000000-0000-4000-8000-00000000e701', 'test-day-ref-e801', '{}');
+insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, link_path)
+values ('00000000-0000-4000-8000-00000000e801', 'email', 'admin', 'admin-day-test', 'Next repeat booking', E'Reference: VDM-DAY-e701', null);
+select ok((select body like '%using the reference Tue 16 Mar. The bank details are on your booking page.%' from public.notification_deliveries
+  where event_id = '00000000-0000-4000-8000-00000000e801' and audience = 'client' and channel = 'email'), 'The repeat-booking email gives the day to pay with');
+select ok((select body like E'%\nBooking reference: VDM-DAY-e701%' and body not like E'%\nReference:%' from public.notification_deliveries
+  where event_id = '00000000-0000-4000-8000-00000000e801' and audience = 'client' and channel = 'email'), 'Its closing line is called the booking reference');
+select is((select body from public.notification_deliveries where event_id = '00000000-0000-4000-8000-00000000e801' and recipient = 'admin-day-test'),
+  'Reference: VDM-DAY-e701', 'Messages to Vadim are unchanged');
 
 select * from finish();
 rollback;

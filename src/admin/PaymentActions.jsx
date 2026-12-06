@@ -70,7 +70,7 @@ function Confirmation({ action, booking, cancel, confirm, busy, api }) {
     <div className="admin-confirm-summary"><strong>{clientName(booking)}</strong><span>{dateLabel(booking.date)} · {time(booking.start_minutes)}</span><b className="figure">{money(booking.total_gbp)}</b></div>
     <p id="payment-confirm-what">{CONSEQUENCES[action] || switchConsequence(action, booking)}</p>
     {risky && <p className="admin-field-error" role="status">{FIRST_BOOKING_RISK[action]}</p>}
-    {(action === 'verify' || action === 'receiveBank') && booking.booking_reference && <p className="admin-confirm-ref">Look for the reference <strong>{booking.booking_reference}</strong> on your bank statement.</p>}
+    {(action === 'verify' || action === 'receiveBank') && bookingPayReference(booking) && <p className="admin-confirm-ref">Look for the reference <strong>{bookingPayReference(booking)}</strong> on your bank statement.</p>}
     <div className="admin-payment-buttons">
       <button className={action === 'remove' ? 'btn--danger-solid' : 'btn--primary'} disabled={busy} onClick={confirm}>{busy ? 'Saving…' : risky ? 'Confirm anyway' : confirmLabel(action, booking)}</button>
       <button className="btn--quiet" disabled={busy} onClick={cancel}>Go back</button>
