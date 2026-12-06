@@ -10,6 +10,7 @@ import DayTimePicker from '../booking/components/DayTimePicker.jsx'
 import BookingSummary from '../booking/components/BookingSummary.jsx'
 import { CopyValue, PayWithWise } from '../booking/components/BankDetails.jsx'
 import { wiseLinkOf } from '../../lib/wiseLink.js'
+import { bookingPayReference } from '../../lib/payReference.js'
 import TelegramBox from '../booking/components/TelegramBox.jsx'
 import { accountApi, createAccountApi, LINK_INVALID } from './accountApi.js'
 import { cancelledOn } from './cancelledOn.js'
@@ -164,7 +165,7 @@ function ExtraToPay({ booking, api, id, done }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const bank = booking.extra_bank
-  const reference = booking.booking_payments?.payment_reference || booking.booking_reference
+  const reference = bookingPayReference(booking)
   async function sent() {
     setBusy(true); setError('')
     try { await api.reportExtraSent(id); done() } catch (failure) { setError(failure.message) }

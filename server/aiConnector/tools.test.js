@@ -129,7 +129,7 @@ describe('the booking tools', () => {
     ])
     expect(final.p_idempotency_key).toMatch(/^ai-[0-9a-f]{48}$/)
     expect(data.booking).toMatchObject({ reference: 'VAD-1234', start: '18:00', end: '21:00', total: '£180' })
-    expect(data.payment).toMatchObject({ method: 'bank_transfer', amount: '£180', reference: 'VAD-1234', bank_details: { sort_code: '00-00-00' } })
+    expect(data.payment).toMatchObject({ method: 'bank_transfer', amount: '£180', reference: 'Wed 4 Nov', bank_details: { sort_code: '00-00-00' } })
     expect(data.add_to_calendar.google_calendar_link).toContain('dates=20261104T180000%2F20261104T200000')
     expect(data.add_to_calendar.ics_file).toContain('BEGIN:VCALENDAR')
     expect(data.telegram.link).toBe('https://t.me/VadMassageBot?start=abcdefghijklmnopqrstuvwxyz123456')

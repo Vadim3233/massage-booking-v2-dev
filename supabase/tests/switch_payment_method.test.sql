@@ -104,7 +104,7 @@ select throws_ok($$select public.admin_switch_payment_method('00000000-0000-4000
 select throws_ok($$select public.admin_switch_payment_method('00000000-0000-4000-8000-00000000d702', gen_random_uuid(), pg_temp.v('00000000-0000-4000-8000-00000000d702', 'b'), pg_temp.v('00000000-0000-4000-8000-00000000d702', 'p'), 'card')$$,
   '22023', 'Missing command arguments', 'Only cash and bank transfer are methods');
 reset role;
-select is((select payment_reference from public.booking_payments where booking_id = '00000000-0000-4000-8000-00000000d703'), 'SWITCH-d703', 'The booking reference becomes the payment reference');
+select is((select payment_reference from public.booking_payments where booking_id = '00000000-0000-4000-8000-00000000d703'), public.session_pay_reference(pg_temp.london_day(5)), 'The payment reference is the session day (ADR-121)');
 
 -- Records: one command per request (the retry included), one event per change, and the payment status moves audited.
 select is((select count(*)::integer from public.command_requests where command_type = 'admin_switch_payment_method'), 4, 'One command record per request, retries included');

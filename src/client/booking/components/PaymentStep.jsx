@@ -6,6 +6,7 @@ import { PriceSummary } from './ReviewStep.jsx'
 import { giftLines } from '../giftCode.js'
 import { GiftPriceLines } from './GiftPanel.jsx'
 import BankDetails from './BankDetails.jsx'
+import { bookingPayReference } from '../../../lib/payReference.js'
 import BookingSummary from './BookingSummary.jsx'
 import { postcodeOf } from '../../../lib/address.js'
 import { payAfterChoice, sessionDay, shortDay } from '../payAfter.js'
@@ -142,7 +143,7 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
     <h1 tabIndex={-1}>{cash ? <>Paying by <em>cash</em></> : <>One last <em>step</em></>}</h1>
     <p role="status" className="reserved"><span className="reserved-dot" aria-hidden="true" />Your appointment time is reserved for you.</p>
     <MethodChoice cash={cash} locked={Boolean(draft.paymentPending)} choose={switchMethod} cashOk={cash || cashOk} />
-    <p className="lede">{cash ? `${draft.gift ? 'Pay what your gift voucher does not cover' : 'Pay the full amount'} in cash at your appointment. Press the button below to send me your request, and I'll look at it and confirm your appointment.` : 'Please make your bank transfer using the reference below, then let me know.'}</p>
+    <p className="lede">{cash ? `${draft.gift ? 'Pay what your gift voucher does not cover' : 'Pay the full amount'} in cash at your appointment. Press the button below to send me your request, and I'll look at it and confirm your appointment.` : `Please make your bank transfer with the day of your session, ${bookingPayReference(booking)}, as the reference, so I know which session you're paying for. Then let me know.`}</p>
     <section className="amount-card" aria-label={cash ? 'Amount to pay in cash' : 'Amount to transfer'}>
       <p className="eyebrow">{cash ? 'To pay in cash at your appointment' : 'Amount to transfer'}</p>
       {/* What is left to pay: the whole price, or what a gift voucher did not pay. */}
@@ -150,7 +151,7 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
     </section>
     {!cash && <section className="panel bank-card">
       <h2>Bank transfer</h2>
-      <BankDetails bank={bank} reference={booking.booking_payments.payment_reference} amount={money(booking.booking_payments.amount_gbp ?? booking.total_gbp)} then={'Then come back and press "I\'ve made the bank transfer".'} />
+      <BankDetails bank={bank} reference={bookingPayReference(booking)} amount={money(booking.booking_payments.amount_gbp ?? booking.total_gbp)} then={'Then come back and press "I\'ve made the bank transfer".'} />
     </section>}
     {cash && <section className="panel">
       <h2>Cash on arrival</h2>

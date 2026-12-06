@@ -4,6 +4,7 @@ import { bookingSentence, treatmentNoun } from '../booking/bookingWords.js'
 import { owedExtraMinutes } from './extendApi.js'
 import { wiseLines } from '../lib/wiseLink.js'
 import { whatsappBoldAmounts } from '../lib/moneyEmphasis.js'
+import { bookingPayReference, combinedPayReference } from '../lib/payReference.js'
 
 // The booking details the Admin sends a client, as plain text WhatsApp shows well (*bold* with single asterisks, no headings or HTML). This is the only
 // place the message is made: "WhatsApp client" and "Share…" both use it. It never says the Admin's notes, the client's own phone or email, internal
@@ -76,8 +77,7 @@ export function shareMessageProblem(text) {
 // link is saved. Nothing unless a transfer is still due.
 function bankLines(booking, bank) {
   if (!transferDue(booking) || !bank?.configured) return ''
-  const payment = paymentOf(booking)
-  const lines = [`Name: ${bank.accountName}`, `Sort code: ${bank.sortCode}`, `Account: ${bank.accountNumber}`, `Reference: ${payment.payment_reference || booking.booking_reference}`]
+  const lines = [`Name: ${bank.accountName}`, `Sort code: ${bank.sortCode}`, `Account: ${bank.accountNumber}`, `Reference: ${bookingPayReference(booking)}`]
   const wise = wiseLines(bank.wiseLink)
   if (wise.length) lines.push(wise[0])
   if (bank.note) lines.push(bank.note)
@@ -174,10 +174,9 @@ export const toPayLine = (label, amount) => `💷 *${label}: ${money(amount)}*`
 // "Have Wise? Pay here: …" under the reference, after a blank line, when Vadim has saved his Wise link.
 const wiseBlock = bank => { const lines = wiseLines(bank?.wiseLink); return lines.length ? ['', ...lines] : [] }
 export function reminderText(booking, bank) {
-  const payment = paymentOf(booking)
   const first = booking.clients?.first_name?.trim()
   const details = bank?.configured
-    ? [`Sort code: ${bank.sortCode}`, `Account number: ${bank.accountNumber}`, `Reference: ${payment?.payment_reference || booking.booking_reference}`, ...wiseBlock(bank)].join('\n')
+    ? [`Sort code: ${bank.sortCode}`, `Account number: ${bank.accountNumber}`, `Reference: ${bookingPayReference(booking)}`, ...wiseBlock(bank)].join('\n')
     : 'Let me know if you would like my bank details again.'
   return [
     extraDue(booking) && owedExtraMinutes(booking)
@@ -212,7 +211,7 @@ export function combinedReminderText(bookings, bank, firstName) {
   const sorted = [...bookings].sort((a, b) => a.date.localeCompare(b.date) || a.start_minutes - b.start_minutes)
   const first = String(firstName || '').trim()
   const lines = sorted.map(owedLine)
-  const reference = paymentOf(sorted[0])?.payment_reference || sorted[0]?.booking_reference
+  const reference = combinedPayReference(sorted)
   const details = bank?.configured
     ? [`Sort code: ${bank.sortCode}`, `Account number: ${bank.accountNumber}`, `Reference: ${reference}`, ...wiseBlock(bank)].join('\n')
     : 'Let me know if you would like my bank details again.'

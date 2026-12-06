@@ -5,6 +5,7 @@ import ReminderDialog from './ReminderDialog.jsx'
 import { clientName, dateLabel, money, time } from './calendarPresentation.js'
 import { acquireBodyScrollLock } from './dialogScrollLock.js'
 import { toast } from '../ui/toast.js'
+import { bookingPayReference } from '../lib/payReference.js'
 
 // The confirmation says what will be recorded, and its button says what happens: "Yes, £90.00 has arrived".
 const CONSEQUENCES = {
@@ -20,7 +21,7 @@ const switchConsequence = (action, booking) => booking.booking_payments?.status 
   ? `It stays paid. Only the way it was paid changes, to ${action === 'toCash' ? 'cash' : 'bank transfer'}, and the receipt is corrected to match. The client is not sent a message.`
   : action === 'toCash'
     ? 'The client pays cash at the appointment. Mark it received once you have it. The client is not sent a message.'
-    : `The client pays by bank transfer, using the reference ${booking.booking_payments?.payment_reference || booking.booking_reference}. Mark it paid once it arrives. The client is not sent a message.`
+    : `The client pays by bank transfer, using the reference ${bookingPayReference(booking)}. Mark it paid once it arrives. The client is not sent a message.`
 const SHORT = { verify: 'Verify', payLater: 'Pay later', approve: 'Approve', remove: 'Cancel', receive: 'Received', receiveBank: 'Received', toCash: 'Cash', toBank: 'Bank transfer' }
 const confirmLabel = (action, booking) => ({
   remove: 'Yes, cancel this booking',
