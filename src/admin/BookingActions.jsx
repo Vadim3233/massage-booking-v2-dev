@@ -267,7 +267,7 @@ export default function BookingActions({ booking, refresh, api = lifecycleApi })
     {actions.length > 0 && <div className="admin-payment-buttons">{actions.map(action => <button key={action} className={ACTION_STYLE[action]} onClick={() => { setMessage(null); setTell(null); setKind(action) }}>{lifecycleLabels[action]}</button>)}</div>}
     {message && <p role={message.error ? 'alert' : 'status'}>{message.text}</p>}
     {tell && booking.updated_at !== tell.before.updated_at && (tell.message === 'cancelled' ? booking.booking_status === 'cancelled' : booking.booking_status !== 'cancelled') && worthTelling(booking)
-      && <TellClient key={`${tell.message}-${booking.updated_at}`} booking={booking} message={tell.message} before={tell.before} close={() => setTell(null)} />}
+      && <TellClient key={`${tell.message}-${booking.updated_at}-${booking.booking_payments?.updated_at || ''}`} booking={booking} message={tell.message} before={tell.before} close={() => setTell(null)} />}
     <ExtraTime booking={booking} done={done} />
     <RemoveTravelFee booking={booking} done={done} />
     {kind === 'edit' && <EditBooking booking={booking} close={() => setKind(null)} done={done} times={api} />}

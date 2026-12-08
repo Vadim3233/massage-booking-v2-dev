@@ -28,21 +28,30 @@ export function createTellClientApi(client, activity = activityApi) {
     // The gift voucher that paid for a cancelled booking: given back, or used up by a late cancellation.
     voucher: voucherId => quiet(async () => {
       if (!voucherId) return null
-      const { data, error } = await client.from('gift_vouchers').select('status,expires_at').eq('id', voucherId).maybeSingle()
+      const { data, error } = await client.from('gift_vouchers').select('status,expires_at,booking_id').eq('id', voucherId).maybeSingle()
       if (error) throw error
       return data
     }, null),
-    // The client's other sessions still to come (at most 3), so a cancellation message can say they are still on.
+    // The client's other confirmed sessions still to come (requests not yet confirmed are left out), so a cancellation message can say
+    // they are still on. The message names 3 and counts the rest.
     others: (booking) => quiet(async () => {
       const clientId = booking.client_id || booking.clients?.id
       if (!clientId) return []
       const { data, error } = await client.from('bookings').select('id,date,start_minutes')
         .eq('client_id', clientId).neq('id', booking.id).gte('date', today())
-        .in('booking_status', ['awaiting_transfer', 'awaiting_payment_verification', 'awaiting_cash_approval', 'confirmed'])
-        .order('date').order('start_minutes').limit(4)
+        .in('booking_status', ['confirmed', 'awaiting_payment_verification'])
+        .order('date').order('start_minutes').limit(21)
       if (error) throw error
-      return (data || []).filter(row => !hasStarted(row)).slice(0, 3)
+      return (data || []).filter(row => !hasStarted(row)).slice(0, 20)
     }, []),
+    // The earlier session a later one is paid after (several sessions, pay one at a time), while that session has not ended yet.
+    payAfter: booking => quiet(async () => {
+      if (!booking.pay_after_booking_id) return null
+      const { data, error } = await client.from('bookings').select('date,start_minutes,treatment_duration_minutes,booking_status').eq('id', booking.pay_after_booking_id).maybeSingle()
+      if (error) throw error
+      if (!data || ['cancelled', 'no_show'].includes(data.booking_status)) return null
+      return hasStarted({ date: data.date, start_minutes: data.start_minutes + data.treatment_duration_minutes }) ? null : data
+    }, null),
     // A quiet History line: "Cancellation message · WhatsApp opened" (20270102100000_client_change_message.sql). Before that SQL is run,
     // or if it fails, nothing is said: the message itself has gone either way.
     record: (bookingId, message, channel) => quiet(async () => {

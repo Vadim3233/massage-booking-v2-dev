@@ -40,7 +40,8 @@ export function SendButtons({ booking, message, text, api = tellClientApi, onSen
 export default function TellClient({ booking, message, before = null, close, api = tellClientApi }) {
   const text = useChangeMessage(booking, message, { api, before })
   const first = booking.clients?.first_name?.trim()
-  const email = (booking.booking_email_snapshot || booking.clients?.email || '').trim()
+  // The automatic email goes to the address saved with the booking (plan_event_notifications), so that is the one that counts here.
+  const email = (booking.booking_email_snapshot || '').trim()
   return <section className="admin-tell" aria-label={`Tell ${first || 'the client'}`}>
     <h4>Tell {first || 'the client'}?</h4>
     <p className="admin-detail-hint">{email

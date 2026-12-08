@@ -25,7 +25,7 @@ export default function BookingDetails({ booking: b, close, payment, lifecycle, 
   const state = bookingState(b)
   const email = b.booking_email_snapshot || b.clients?.email
   return <dialog className="admin-details" ref={ref} onCancel={close} aria-labelledby="booking-title">
-    <header className="admin-details-bar"><button onClick={close} aria-label="Close details"><span aria-hidden="true" className="close-x">×</span> Close</button><div className="admin-details-when"><div><strong>{dateLabel(b.date)}</strong><span>{time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</span></div><ShareBooking booking={b} /></div></header>
+    <header className="admin-details-bar"><button onClick={close} aria-label="Close details"><span aria-hidden="true" className="close-x">×</span> Close</button><div className="admin-details-when"><div><strong>{dateLabel(b.date)}</strong><span>{time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</span></div><ShareBooking key={`${b.id}|${b.updated_at}|${b.booking_payments?.updated_at || ''}`} booking={b} /></div></header>
     <div className="admin-details-content">
       <section className="admin-details-client"><h2 id="booking-title">{openClient && b.clients?.id ? <button type="button" className="admin-client-name-link" aria-label={`${clientName(b)}, open client page`} onClick={() => openClient(b.clients.id)}>{clientName(b)} <span aria-hidden="true">›</span></button> : clientName(b)}</h2>
         <p className="admin-when">{dateLabel(b.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</p>

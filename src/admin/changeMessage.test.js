@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cancelMoneyLines, cancelledText, movedLately, movedText, previousTime, worthTelling } from './changeMessage.js'
+import { canTellCancelled, cancelMoneyLines, cancelledText, movedLately, movedText, previousTime, worthTelling } from './changeMessage.js'
 import { describeLine } from './activityLine.js'
 
 const origin = 'https://book.example.test'
@@ -19,7 +19,7 @@ describe('the new time message', () => {
       'Hi Sarah! Your massage has been rescheduled. Here are the new details:',
       '',
       '📅 *Sat 12 Dec, 14:00–15:30*',
-      '(was Fri 11 Dec, 10:00–11:30)',
+      '(was Fri 11 Dec, 10:00)',
       '📍 12 Elm Road, London N4 2AB',
       '💆 Deep tissue: One 90-minute session for 1 person – *£120.00*',
       '',
@@ -39,11 +39,17 @@ describe('the new time message', () => {
     ])
   })
   it('says paid, a late fee still due, and works with no name, no old time and no site address', () => {
-    const text = movedText(booking({ clients: null, booking_payments: { method: 'bank_transfer', status: 'paid', amount_gbp: 120 }, late_fee_status: 'due', late_fee_due_gbp: 45 }), { bank, freeHours: 48, origin: '' })
+    const text = movedText(booking({ clients: null, booking_payments: { method: 'bank_transfer', status: 'paid', amount_gbp: 120 }, late_fee_status: 'due', late_fee_due_gbp: 45 }), { bank, freeHours: 48, newFee: true, origin: '' })
     expect(text).toContain('Hi! Your massage has been rescheduled.')
     expect(text).toContain('💷 *Paid, thank you*')
     expect(text).toContain('As this change was within 48 hours, a late fee of *£45.00* applies.')
     expect(text).not.toMatch(/\(was |Sort code|calendar|sorry/i)
+  })
+  it('does not raise a late fee left from an earlier change, and says nothing to pay yet for a session paid after an earlier one', () => {
+    expect(movedText(booking({ late_fee_status: 'due', late_fee_due_gbp: 45 }), { origin })).not.toContain('late fee')
+    const later = movedText(booking({ pay_after_booking_id: 'b0' }), { bank, payAfter: { date: '2099-12-05' }, origin })
+    expect(later).toContain("💷 *Nothing to pay yet, I'll send the details after your Sat 5 Dec session*")
+    expect(later).not.toContain('Sort code')
   })
   it('never says sorry or offers another time: every move is agreed with the client first', () => {
     for (const initiated of ['admin', 'client']) expect(movedText(booking({ cancellation_initiated_by: initiated }), { origin })).not.toMatch(/sorry|doesn't suit/i)
@@ -85,14 +91,14 @@ describe('the cancellation message', () => {
       "💷 *Your £120.00 will be refunded to you.* I'll let you know when it's sent.",
       '',
       `I'd love to see you another time. You can pick a new time here: ${origin}/`,
-      "or just message me and I'll find one for you.",
+      "Or just message me and I'll find one for you.",
       '',
       'Warm wishes,',
       'Vadim',
     ])
   })
   it('as the client asked, inside the window, not paid: the fee with the bank details on the session day', () => {
-    expect(cancelledText(cancelled({ cancellation_initiated_by: 'client', late_fee_status: 'due', late_fee_due_gbp: 45, booking_payments: { method: 'bank_transfer', status: 'rejected', amount_gbp: 120 } }), { bank, origin }).split('\n')).toEqual([
+    expect(cancelledText(cancelled({ cancellation_initiated_by: 'client', late_fee_status: 'due', late_fee_due_gbp: 45, late_fee_standard_gbp: 45, booking_payments: { method: 'bank_transfer', status: 'rejected', amount_gbp: 120 } }), { bank, origin }).split('\n')).toEqual([
       'Hi Sarah, your massage on *Sat 12 Dec at 14:00* is cancelled, as you asked.',
       '',
       'As it was within 24 hours, a late cancellation fee of *£45.00* applies.',
@@ -109,37 +115,56 @@ describe('the cancellation message', () => {
   })
   it('says what happens to the money in every case', () => {
     const paid = { method: 'bank_transfer', status: 'paid', amount_gbp: 120 }
-    expect(cancelMoneyLines(cancelled({ booking_payments: paid, late_fee_status: 'received', late_fee_due_gbp: 45, refund_due_gbp: 75 })))
+    const late = { late_fee_standard_gbp: 45 }
+    expect(cancelMoneyLines(cancelled({ ...late, booking_payments: paid, late_fee_status: 'received', late_fee_due_gbp: 45, refund_due_gbp: 75 })))
       .toEqual(["As it was within 24 hours, £45.00 is kept for the late cancellation and *£75.00* will be refunded to you. I'll let you know when it's sent."])
-    expect(cancelMoneyLines(cancelled({ booking_payments: paid, late_fee_status: 'received', late_fee_due_gbp: 120, refund_due_gbp: 0 })))
+    expect(cancelMoneyLines(cancelled({ ...late, booking_payments: paid, late_fee_status: 'received', late_fee_due_gbp: 120, refund_due_gbp: 0 })))
       .toEqual(['As it was within 24 hours, the £120.00 you paid covers the late cancellation fee.'])
     expect(cancelMoneyLines(cancelled({ booking_payments: { ...paid, status: 'refunded' } }))).toEqual(['💷 Your refund has been sent to you.'])
     expect(cancelMoneyLines(cancelled({ booking_payments: { method: 'cash', status: 'rejected', amount_gbp: 120 } }))).toEqual([])
     expect(cancelMoneyLines(cancelled({ booking_payments: { method: 'bank_transfer', status: 'rejected', transfer_declared_at: '2099-12-01T10:00:00Z' } })))
       .toEqual(["If you've already sent the payment, I'll send it back to you."])
-    expect(cancelMoneyLines(cancelled({ late_fee_status: 'due', late_fee_due_gbp: 45, booking_payments: { method: 'bank_transfer', status: 'rejected', transfer_declared_at: '2099-12-01T10:00:00Z' } }), { bank }))
+    expect(cancelMoneyLines(cancelled({ ...late, late_fee_status: 'due', late_fee_due_gbp: 45, booking_payments: { method: 'bank_transfer', status: 'rejected', transfer_declared_at: '2099-12-01T10:00:00Z' } }), { bank }))
       .toEqual(["As it was within 24 hours, a late cancellation fee of *£45.00* applies. If you've already sent the payment, I'll take the fee from it and send you the rest."])
     expect(cancelMoneyLines(cancelled({ late_fee_status: 'waived', late_fee_due_gbp: 0, booking_payments: { method: 'cash', status: 'rejected' } }))).toEqual([])
     expect(cancelMoneyLines(cancelled({ late_fee_status: 'due', late_fee_due_gbp: 45, booking_payments: { method: 'cash', status: 'rejected' } }))[1])
       .toBe("Just let me know and I'll send you my bank details.")
+    // A fee Vadim chose himself (no late-cancellation rule behind it) is not put down to the 24 hours.
+    expect(cancelMoneyLines(cancelled({ booking_payments: paid, late_fee_status: 'received', late_fee_due_gbp: 30, refund_due_gbp: 90 })))
+      .toEqual(["£30.00 is kept as a cancellation fee and *£90.00* will be refunded to you. I'll let you know when it's sent."])
+    expect(cancelMoneyLines(cancelled({ late_fee_status: 'due', late_fee_due_gbp: 30, booking_payments: { method: 'cash', status: 'rejected' } }))[0])
+      .toBe('A cancellation fee of *£30.00* applies.')
   })
   it('says a gift voucher is back to use, or used up by a late cancellation', () => {
     const gift = { gift_voucher_id: 'g1', gift_covered_gbp: 120, booking_payments: { method: 'bank_transfer', status: 'paid', amount_gbp: 0 } }
     expect(cancelMoneyLines(cancelled(gift), { voucher: { status: 'ready', expires_at: '2100-03-20T23:59:59Z' } })).toEqual(['🎁 Your gift voucher is back to use, valid until 20 Mar 2100.'])
-    expect(cancelMoneyLines(cancelled(gift), { voucher: { status: 'used' } })).toEqual(['As it was within 24 hours, your gift voucher counts as used for this session.'])
+    const usedHere = { status: 'used', booking_id: booking().id }
+    expect(cancelMoneyLines(cancelled({ ...gift, cancellation_initiated_by: 'client' }), { voucher: usedHere })).toEqual(['As it was within 24 hours, your gift voucher counts as used for this session.'])
+    expect(cancelMoneyLines(cancelled(gift), { voucher: usedHere })).toEqual([])
+    expect(cancelMoneyLines(cancelled({ ...gift, cancellation_initiated_by: 'client' }), { voucher: { status: 'used', booking_id: 'another' } })).toEqual([])
     expect(cancelMoneyLines(cancelled(gift), { voucher: null })).toEqual([])
   })
   it('lists the other sessions still on, and works with no name and no site address', () => {
     const text = cancelledText(cancelled({ clients: null }), { origin: '', others: [{ date: '2099-12-19', start_minutes: 840 }, { date: '2099-12-26', start_minutes: 600 }] })
     expect(text).toContain("Hi, I'm so sorry")
     expect(text).toContain('Your other sessions are still on: Sat 19 Dec 14:00, Sat 26 Dec 10:00.')
-    expect(text).toContain("I'd love to see you another time.\nor just message me")
+    expect(text).toContain("I'd love to see you another time.\nOr just message me")
+    const many = [19, 20, 21, 22, 23].map(day => ({ date: `2099-12-${day}`, start_minutes: 840 }))
+    expect(cancelledText(cancelled(), { origin, others: many })).toContain('Your other sessions are still on: Sat 19 Dec 14:00, Sun 20 Dec 14:00, Mon 21 Dec 14:00 and 2 more.')
     expect(cancelledText(cancelled({ cancellation_initiated_by: 'client' }), { origin: '', others: [{ date: '2099-12-19', start_minutes: 840 }] }))
       .toContain('Your other session is still on: Sat 19 Dec 14:00.\n\nWhenever you\'d like to book again, just message me.')
   })
 })
 
 describe('when the card is offered', () => {
+  it('has a cancellation message only for a real cancellation of a session still to come', () => {
+    const cancelled = changes => booking({ booking_status: 'cancelled', ...changes })
+    expect(canTellCancelled(cancelled({ cancellation_initiated_by: 'admin' }))).toBe(true)
+    expect(canTellCancelled(cancelled({ cancellation_initiated_by: 'client' }))).toBe(true)
+    expect(canTellCancelled(cancelled({ cancellation_initiated_by: null }))).toBe(false)
+    expect(canTellCancelled(cancelled({ cancellation_initiated_by: 'admin', date: '2000-01-01' }))).toBe(false)
+    expect(canTellCancelled(booking({ cancellation_initiated_by: 'admin' }))).toBe(false)
+  })
   it('only for a session still to come', () => {
     expect(worthTelling(booking())).toBe(true)
     expect(worthTelling(booking({ date: '2000-01-01' }))).toBe(false)

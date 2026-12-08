@@ -18,7 +18,7 @@
 
 create or replace function public.admin_record_client_message(p_booking_id uuid, p_message text, p_channel text)
 returns boolean language plpgsql security definer set search_path = '' as $$
-declare v_booking uuid;
+declare v_booking uuid; v_status text;
 begin
   if auth.uid() is null or not public.is_booking_admin() then
     raise exception 'Only the Admin can record this.' using errcode = '42501';
@@ -29,9 +29,13 @@ begin
   if p_channel is null or p_channel not in ('whatsapp', 'share', 'copy') then
     raise exception 'Unknown way of sending.' using errcode = '22023';
   end if;
-  select b.id into v_booking from public.bookings b where b.id = p_booking_id;
+  select b.id, b.booking_status into v_booking, v_status from public.bookings b where b.id = p_booking_id;
   if v_booking is null then
     raise exception 'Booking not found' using errcode = 'P0002';
+  end if;
+  -- The message must match the booking: a cancellation message only for a cancelled booking, a new-time message only for one going ahead.
+  if (p_message = 'cancelled') <> (v_status = 'cancelled') then
+    raise exception 'This message does not match the booking.' using errcode = '22023';
   end if;
   -- One line for a quick second tap on the same thing.
   if exists (select 1 from public.event_outbox e
