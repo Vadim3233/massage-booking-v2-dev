@@ -11,6 +11,8 @@ import ExtendDialog from './ExtendDialog.jsx'
 import { PAY_SHORT, canRemoveExtension, extendApi, extensionsOf, minutesWords } from './extendApi.js'
 import { activityApi } from './activityApi.js'
 import { travelFeeApi, travelFeeBlock, travelFeeOutcome } from './travelFeeApi.js'
+import TellClient from './TellClient.jsx'
+import { worthTelling } from './changeMessage.js'
 
 const ACTION_STYLE = { extend: 'btn--tonal', complete: 'btn--primary', feeReceived: 'btn--primary', refund: 'btn--primary', balance: 'btn--primary', cancel: 'btn--danger', feeWaive: 'btn--quiet', noShow: '', edit: '', reschedule: '' }
 
@@ -245,10 +247,14 @@ export function RemoveTravelFee({ booking, done, api = travelFeeApi }) {
 export default function BookingActions({ booking, refresh, api = lifecycleApi }) {
   const [kind, setKind] = useState(null)
   const [message, setMessage] = useState(null)
+  // After a move or a cancellation: the "Tell <name>?" card, with the booking as it was just before (its time is the "was" line if History
+  // cannot be read).
+  const [tell, setTell] = useState(null)
   const actions = lifecycleActions(booking)
   async function done(text, isError = false, doneKind = kind) {
     setKind(null)
     setMessage({ text, error: isError })
+    setTell(!isError && (doneKind === 'cancel' || doneKind === 'reschedule') ? { message: doneKind === 'cancel' ? 'cancelled' : 'moved', before: booking } : null)
     if (!isError) toast(`${DONE[doneKind] || 'Saved'} · ${clientName(booking)}`)
     try { await refresh() } catch { setMessage({ error: true, text: 'The booking changed. Could not refresh its status; please refresh before another action.' }) }
   }
@@ -258,8 +264,10 @@ export default function BookingActions({ booking, refresh, api = lifecycleApi })
   if (Number(booking.balance_due_gbp) > 0) owed.push(`Still to pay: ${money(booking.balance_due_gbp)}${booking.balance_reported_at ? ' · client says sent' : ''}`)
   return <div className="admin-booking-actions">
     {owed.length > 0 && <ul role="list" className="admin-owed">{owed.map(line => <li key={line}>{line}</li>)}</ul>}
-    {actions.length > 0 && <div className="admin-payment-buttons">{actions.map(action => <button key={action} className={ACTION_STYLE[action]} onClick={() => { setMessage(null); setKind(action) }}>{lifecycleLabels[action]}</button>)}</div>}
+    {actions.length > 0 && <div className="admin-payment-buttons">{actions.map(action => <button key={action} className={ACTION_STYLE[action]} onClick={() => { setMessage(null); setTell(null); setKind(action) }}>{lifecycleLabels[action]}</button>)}</div>}
     {message && <p role={message.error ? 'alert' : 'status'}>{message.text}</p>}
+    {tell && booking.updated_at !== tell.before.updated_at && (tell.message === 'cancelled' ? booking.booking_status === 'cancelled' : booking.booking_status !== 'cancelled') && worthTelling(booking)
+      && <TellClient key={`${tell.message}-${booking.updated_at}`} booking={booking} message={tell.message} before={tell.before} close={() => setTell(null)} />}
     <ExtraTime booking={booking} done={done} />
     <RemoveTravelFee booking={booking} done={done} />
     {kind === 'edit' && <EditBooking booking={booking} close={() => setKind(null)} done={done} times={api} />}

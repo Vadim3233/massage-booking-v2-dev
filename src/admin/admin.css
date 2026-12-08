@@ -1129,3 +1129,10 @@
 .admin-travel-fee-ask p { margin: 0 0 8px; }
 .admin-travel-fee-list { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .admin-travel-fee-list .admin-who-row { min-height: 44px; }
+
+/* "Tell <name>?" after a move or a cancellation (TellClient.jsx), and the same message in the booking's Share menu. */
+.admin-tell { display: grid; gap: 10px; margin-top: 12px; padding: 14px; border-radius: var(--radius-sm); background: var(--primary-soft); }
+.admin-tell h4 { margin: 0; }
+.admin-tell .admin-share-preview { max-height: 320px; overflow: auto; }
+.admin-tell > .btn--quiet { justify-self: start; }
+.admin-tell-menu { display: grid; }
