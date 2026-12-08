@@ -76,7 +76,7 @@ function button(url) {
 const isLinkLine = (line) => /:\s*\{link\}\s*$/.test(line) || /^\s*\{link\}\s*$/.test(line)
 
 // The body is the plain text with a "{link}" where the booking's private link goes: blocks are split at blank lines, lines inside a block are kept
-// as lines, a "Reference:" line is set small and quiet, and the line that holds the link becomes the button (or nothing, when there is no link).
+// as lines, a "Reference:" (or "Booking reference:") line is set small and quiet, and the line that holds the link becomes the button (or nothing, when there is no link).
 function blocks(body, url) {
   const out = []
   const emphasise = !isReceipt(body)
@@ -86,7 +86,7 @@ function blocks(body, url) {
     let run = []
     const flush = () => { if (run.length) out.push(paragraph(run, `font-size:16px;line-height:1.6;color:${C.ink}`, emphasise)); run = [] }
     for (const line of lines.filter((text) => !isLinkLine(text))) {
-      if (/^Reference:/.test(line)) { flush(); out.push(paragraph([line], `font-size:14px;line-height:1.5;color:${C.inkSoft}`, emphasise)) } else run.push(line)
+      if (/^(Booking r|R)eference:/.test(line)) { flush(); out.push(paragraph([line], `font-size:14px;line-height:1.5;color:${C.inkSoft}`, emphasise)) } else run.push(line)
     }
     flush()
     if (hasLink && url) out.push(button(url))
@@ -94,7 +94,7 @@ function blocks(body, url) {
   return out.join('')
 }
 
-const preheader = (body) => String(body || '').split('\n').map((line) => line.trim()).find((line) => line && !isLinkLine(line) && !/^Reference:/.test(line))?.slice(0, 110) || ''
+const preheader = (body) => String(body || '').split('\n').map((line) => line.trim()).find((line) => line && !isLinkLine(line) && !/^(Booking r|R)eference:/.test(line))?.slice(0, 110) || ''
 
 // `body` is the message as the database wrote it (with its "{link}"), `url` the private link to put on the button (empty when there is none),
 // `canReply` whether a reply reaches Vad (a Reply-To is set), so the footer only invites one when it will be read. The card is 560px wide where a

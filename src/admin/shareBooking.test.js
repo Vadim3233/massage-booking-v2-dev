@@ -39,7 +39,7 @@ describe('the booking details the Admin sends a client', () => {
   })
   it('puts the bank details and the Wise line in the standard message while a transfer is due, and nothing once paid', () => {
     const text = shareText(booking(), { ...bank, wiseLink: 'https://wise.com/pay/me/vadims119' })
-    expect(text).toContain('💷 *To pay: £120.00 by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n\n')
+    expect(text).toContain('💷 *To pay: £120.00 by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: Thu 29 Oct\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n\n')
     expect(shareText(booking({ booking_payments: { method: 'bank_transfer', status: 'paid' } }), bank)).not.toContain('Sort code')
     expect(shareText(booking({ booking_payments: { method: 'cash', status: 'approved' } }), bank)).not.toContain('Sort code')
     expect(shareText(booking(), bank)).not.toContain('Wise')
@@ -49,7 +49,7 @@ describe('the booking details the Admin sends a client', () => {
   it('asks only for an extra still to pay on a paid booking, with the bank details', () => {
     const extra = booking({ booking_payments: { method: 'bank_transfer', status: 'paid', payment_reference: 'VM-1234', amount_gbp: 120 }, balance_due_gbp: 45 })
     const text = shareText(extra, bank)
-    expect(text).toContain('💷 *Still to pay: £45.00 for the extra, by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234')
+    expect(text).toContain('💷 *Still to pay: £45.00 for the extra, by bank transfer*\nName: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: Thu 29 Oct')
     expect(text).not.toContain('Paid, thank you')
     // Cash paid with an extra owed by transfer too.
     expect(paymentWords(booking({ booking_payments: { method: 'cash', status: 'paid' }, balance_due_gbp: 30 }))).toBe('Still to pay: £30.00 for the extra, by bank transfer')
@@ -73,7 +73,7 @@ describe('the booking details the Admin sends a client', () => {
   it('adds the bank details the client already sees, with the reference, while a transfer is still due, when the wording has the blank', () => {
     const text = shareText(booking(), bank, '{payment}\n\n{bank details}')
     expect(text).toContain('To pay: £120.00 by bank transfer')
-    expect(text).toContain('Name: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: VM-1234')
+    expect(text).toContain('Name: V Massage\nSort code: 00-00-00\nAccount: 00000000\nReference: Thu 29 Oct')
     // No bank details are made up when none are set.
     expect(shareText(booking(), { configured: false }, '{bank details}')).toBe('')
   })
@@ -199,7 +199,7 @@ describe('the payment reminder', () => {
   })
   it('is friendly, names the session (date, time, length) and what it comes to, gives the sort code, account number and reference, and says to ignore it if already sent', () => {
     expect(reminderText(pay('awaiting_transfer'), bank)).toBe(
-      "Hi Andreas, hope you're feeling good after your session! Just a quick reminder that payment for this session is still outstanding:\n\nThu 29 Oct, 17:30 · 2 hours\n💷 *To pay: £120.00*\n\nHere are my details in case they're handy:\n\nSort code: 00-00-00\nAccount number: 00000000\nReference: VM-1234\n\nIf you've already sent it, please ignore this. Thanks so much!\n\nWarm wishes,\nVadim")
+      "Hi Andreas, hope you're feeling good after your session! Just a quick reminder that payment for this session is still outstanding:\n\nThu 29 Oct, 17:30 · 2 hours\n💷 *To pay: £120.00*\n\nHere are my details in case they're handy:\n\nSort code: 00-00-00\nAccount number: 00000000\nReference: Thu 29 Oct\n\nIf you've already sent it, please ignore this. Thanks so much!\n\nWarm wishes,\nVadim")
   })
   it('offers the bank details again when none are saved, and never says the notes, phone, email or id', () => {
     expect(reminderText(pay('awaiting_transfer'), { configured: false })).toContain('Let me know if you would like my bank details again.')
@@ -216,7 +216,7 @@ describe('the combined payment reminder', () => {
   it('lists each session by date, time and length with what it comes to, the total, and one reference to pay it all by', () => {
     const text = combinedReminderText([owing('2', '2026-10-25', 135), owing('1', '2026-10-18', 120)], bank, 'Dan')
     expect(text).toBe(
-      "Hi Dan, hope you're feeling good after your sessions! Just a quick reminder that payment is still outstanding:\n\nSun 18 Oct, 10:00 · 90 min - £120.00\nSun 25 Oct, 10:00 · 90 min - £135.00\n\n💷 *Total to pay: £255.00*\n\nHere are my details in case they're handy:\n\nSort code: 00-00-00\nAccount number: 00000000\nReference: REF-1\n\nIf you've already sent it, please ignore this. Thanks so much!\n\nWarm wishes,\nVadim")
+      "Hi Dan, hope you're feeling good after your sessions! Just a quick reminder that payment is still outstanding:\n\nSun 18 Oct, 10:00 · 90 min - £120.00\nSun 25 Oct, 10:00 · 90 min - £135.00\n\n💷 *Total to pay: £255.00*\n\nHere are my details in case they're handy:\n\nSort code: 00-00-00\nAccount number: 00000000\nReference: 18 Oct + 25 Oct\n\nIf you've already sent it, please ignore this. Thanks so much!\n\nWarm wishes,\nVadim")
   })
   it('offers the bank details again when none are saved, and copes with no first name', () => {
     const text = combinedReminderText([owing('1', '2026-10-18', 120), owing('2', '2026-10-25', 135)], { configured: false }, '')
@@ -249,9 +249,9 @@ describe('the Wise link in WhatsApp messages', () => {
   const due = booking({ booking_payments: { method: 'bank_transfer', status: 'awaiting_transfer', payment_reference: 'VDM-1', amount_gbp: 90 }, date: '2020-01-01' })
   it('goes under the reference in a reminder, the combined reminder and the share message', () => {
     for (const text of [reminderText(due, wiseBank), combinedReminderText([due], wiseBank, 'Sam')]) {
-      expect(text).toContain('Reference: VDM-1\n\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n(please add the reference above)')
+      expect(text).toContain('Reference: Wed 1 Jan\n\nHave Wise? Pay here: https://wise.com/pay/me/vadims119\n(please add the reference above)')
     }
-    expect(shareText(due, wiseBank, '{bank details}')).toContain('Reference: VDM-1\nHave Wise? Pay here: https://wise.com/pay/me/vadims119')
+    expect(shareText(due, wiseBank, '{bank details}')).toContain('Reference: Wed 1 Jan\nHave Wise? Pay here: https://wise.com/pay/me/vadims119')
   })
   it('is left out when no link is saved', () => {
     for (const text of [reminderText(due, bank), combinedReminderText([due], bank, 'Sam'), shareText(due, bank, '{bank details}')]) expect(text).not.toContain('Wise?')

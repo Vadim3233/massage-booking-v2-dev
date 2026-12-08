@@ -24,7 +24,7 @@ insert into public.booking_payments(booking_id, method, status, amount_gbp) valu
 select is(public.booking_people_sentence('00000000-0000-4000-8000-00000000e601'), 'One 2-hour massage for 1 person – £170.00', 'A booking''s sentence, with its price');
 select is(public.booking_people_sentence('00000000-0000-4000-8000-00000000e601', false), 'One 2-hour massage for 1 person', 'and without');
 insert into public.event_outbox(event_type, aggregate_type, aggregate_id, payload) values ('booking.cash_approved', 'booking', '00000000-0000-4000-8000-00000000e601', '{}');
-select ok((select body like 'Thank you. Your appointment is confirmed for Mon 5 May at 10:00 at 1 Sentence Road, London.' || E'\n' || 'One 2-hour massage for 1 person – £170.00.' || E'\n' || 'Reference: SENT-1%'
+select ok((select body like 'Thank you. Your appointment is confirmed for Mon 5 May at 10:00 at 1 Sentence Road, London.' || E'\n' || 'One 2-hour massage for 1 person – £170.00.' || E'\n' || 'Booking reference: SENT-1%'
   from public.notification_deliveries d join public.event_outbox e on e.id = d.event_id
   where e.aggregate_id = '00000000-0000-4000-8000-00000000e601' and d.audience = 'client' and d.channel = 'email'),
   'The confirmation email says who, how long and the price on its own line');

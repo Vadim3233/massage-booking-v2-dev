@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import DrawnTick from './DrawnTick.jsx'
 import Icon from '../../../ui/icons.jsx'
 import BankDetails from './BankDetails.jsx'
+import { bookingPayReference } from '../../../lib/payReference.js'
 import BookingSummary from './BookingSummary.jsx'
 import TelegramBox from './TelegramBox.jsx'
 import { buildCalendarFile, calendarHref } from '../calendarFile.js'
@@ -84,7 +85,7 @@ export default function ConfirmationStep({ id, api, bank, quote, again }) {
         <li>Keep your booking reference for future enquiries.</li>
       </ol>}
     </section>
-    {bankTransfer && <details className="more"><summary><span className="more-title">Bank transfer details</span></summary><div className="more-body"><BankDetails bank={bank} reference={booking.booking_payments.payment_reference} amount={money(booking.booking_payments.amount_gbp ?? booking.total_gbp)} /></div></details>}
+    {bankTransfer && <details className="more"><summary><span className="more-title">Bank transfer details</span></summary><div className="more-body"><BankDetails bank={bank} reference={bookingPayReference(booking)} amount={money(booking.booking_payments.amount_gbp ?? booking.total_gbp)} /></div></details>}
     {another}
     <a className="btn btn--quiet btn--block" href={`/account?booking=${booking.id}`}>Change or cancel this appointment</a>
     <p className="fine"><a href="https://vadmassage.com">Contact Vadim</a></p>

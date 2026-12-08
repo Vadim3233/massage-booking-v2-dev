@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { createBookingApi, quoteParams } from '../../src/client/booking/bookingApi.js'
 import { buildCalendarFile } from '../../src/client/booking/calendarFile.js'
 import { telegramLink } from '../../src/client/booking/telegramLink.js'
+import { sessionPayReference } from '../../src/lib/payReference.js'
 import { areaForPostcode, areasHavePostcodes, postcodeOf } from '../../src/lib/address.js'
 import { hoursWords, minimumFor, minimumSentence } from '../../src/booking/bookingWords.js'
 import { CONFIRM_MINUTES, cardAnswer, cardRequest, confirmSecret, createConfirmer } from './confirm.js'
@@ -86,6 +87,9 @@ export function bookingSummary(booking) {
     total: gbp(booking.total_gbp),
     status: STATUS_WORDS[booking.booking_status] || booking.booking_status,
     payment: PAYMENT_WORDS[booking.payment_status ?? booking.booking_payments?.status] || (booking.payment_status ?? booking.booking_payments?.status),
+    // The bank transfer reference is the session day (ADR-121), while a transfer is still due; the booking reference above is for questions.
+    ...((booking.payment_status ?? booking.booking_payments?.status) === 'awaiting_transfer' && sessionPayReference(booking.date)
+      ? { payment_reference: sessionPayReference(booking.date) } : {}),
   }
 }
 
@@ -450,7 +454,8 @@ export function createTools({ client, userId, origin = '', env = {}, now = () =>
         } else if (result.payment_status === 'awaiting_transfer') {
           const bank = await rpc('get_bank_details').catch(() => null)
           payment = {
-            method: 'bank_transfer', amount: gbp(result.total_gbp), reference: result.payment_reference || result.booking_reference,
+            method: 'bank_transfer', amount: gbp(result.total_gbp), reference: sessionPayReference(input.date) || result.payment_reference || result.booking_reference,
+            reference_note: 'Ask the client to use exactly this reference (the day of the session), so Vadim knows which session the money is for.',
             ...(bank ? { bank_details: bank } : { note: 'The bank details are in the confirmation email.' }),
             next: 'When the client has sent the transfer, call i_have_paid. Vadim checks it and confirms.',
           }

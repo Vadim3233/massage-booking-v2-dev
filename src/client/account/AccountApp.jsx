@@ -10,6 +10,9 @@ import DayTimePicker from '../booking/components/DayTimePicker.jsx'
 import BookingSummary from '../booking/components/BookingSummary.jsx'
 import { CopyValue, PayWithWise } from '../booking/components/BankDetails.jsx'
 import { wiseLinkOf } from '../../lib/wiseLink.js'
+import BankDetails from '../booking/components/BankDetails.jsx'
+import { bankFromSettings, chooseBank, paymentConfig } from '../booking/paymentConfig.js'
+import { bookingPayReference } from '../../lib/payReference.js'
 import TelegramBox from '../booking/components/TelegramBox.jsx'
 import { accountApi, createAccountApi, LINK_INVALID } from './accountApi.js'
 import { cancelledOn } from './cancelledOn.js'
@@ -158,13 +161,38 @@ function ReceiptDownload({ id, api }) {
   </section>
 }
 
+// A booking still waiting for its bank transfer: how much, the bank details (for a signed-in client) and the reference, which is the session day
+// (ADR-121). A later session whose earlier one is still to come shows "Nothing to pay yet" instead, and an address being checked shows nothing.
+const transferDue = booking => booking.booking_payments?.method === 'bank_transfer' && booking.booking_payments?.status === 'awaiting_transfer'
+  && ['awaiting_transfer', 'confirmed'].includes(booking.booking_status) && !booking.area_check
+  && !(booking.pay_after_session && booking.pay_after_session.date >= londonDate())
+const fallbackBank = paymentConfig(import.meta.env)
+function TransferToPay({ booking, api, linked }) {
+  const [bank, setBank] = useState(null)
+  useEffect(() => {
+    let live = true
+    Promise.resolve(api.bankDetails?.()).then(row => { if (live && !linked) setBank(chooseBank(bankFromSettings(row), fallbackBank)) }, () => { if (live && !linked) setBank(fallbackBank) })
+    return () => { live = false }
+  }, [api, linked])
+  const amount = money(booking.booking_payments.amount_gbp ?? booking.total_gbp)
+  const reference = bookingPayReference(booking)
+  return <section className="panel account-extra" aria-labelledby="transfer-title">
+    <h2 id="transfer-title">To pay: <span className="figure">{amount}</span></h2>
+    <p>Please pay by bank transfer with the day of your session, <strong>{reference}</strong>, as the reference, so I know which session you're paying for.</p>
+    {bank?.configured ? <BankDetails bank={bank} reference={reference} amount={amount} />
+      : <dl className="prices bank-list bank-reference"><CopyValue label="Payment reference" value={reference} /></dl>}
+    {!bank?.configured && <p className="fine">My bank details are in the email I sent you. If you need them again, just ask me.</p>}
+    <p className="fine">Already sent it? Then there's nothing more to do: I'll confirm as soon as it arrives.</p>
+  </section>
+}
+
 // An extra still to pay on a paid booking (extra time, or a change that cost more): how much, the bank details and reference to pay it, and
 // "I've sent it", which tells Vadim to check his bank. Once said, it says so instead.
 function ExtraToPay({ booking, api, id, done }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const bank = booking.extra_bank
-  const reference = booking.booking_payments?.payment_reference || booking.booking_reference
+  const reference = bookingPayReference(booking)
   async function sent() {
     setBusy(true); setError('')
     try { await api.reportExtraSent(id); done() } catch (failure) { setError(failure.message) }
@@ -241,6 +269,7 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
       {open && !linked && <TelegramBox />}
       {booking.pay_after_session && open && booking.booking_payments?.status === 'awaiting_transfer' && booking.pay_after_session.date >= londonDate()
         && <p className="account-note">Nothing to pay yet. After your {shortDay(booking.pay_after_session.date)} session, I'll send you the details to pay {money(booking.total_gbp)} for this one.</p>}
+      {open && transferDue(booking) && <TransferToPay booking={booking} api={api} linked={Boolean(linked)} />}
       <BookingSummary booking={booking} emailHint />
       <ReceiptDownload id={id} api={api} />
       {owes && <p className="account-note account-note--fee">A late fee of {money(booking.late_fee_due_gbp)} is due for this appointment. I will be in touch about it.</p>}

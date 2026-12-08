@@ -94,7 +94,7 @@ select is((select count(*)::integer from public.event_outbox where event_type = 
 select is((select title from public.notification_deliveries d join public.event_outbox e on e.id = d.event_id
   where e.aggregate_id = '00000000-0000-4000-8000-00000000f001' and e.event_type = 'booking.confirmed_payment_due' and d.channel = 'email'),
   'Your appointment is confirmed', 'The client is emailed that the appointment is confirmed');
-select ok((select body like '%Your appointment is confirmed for%' and body like '%Payment of £90.00 is still due.%' and body like '%using the reference LATER-f001.%'
+select ok((select body like '%Your appointment is confirmed for%' and body like '%Payment of £90.00 is still due.%' and body like '%using the reference ' || public.session_pay_reference((select date from public.bookings where id = '00000000-0000-4000-8000-00000000f001')) || '.%'
     and body like '%Sort code: 040004%' and body like '%Account number: 12345678%'
   from public.notification_deliveries d join public.event_outbox e on e.id = d.event_id
   where e.aggregate_id = '00000000-0000-4000-8000-00000000f001' and e.event_type = 'booking.confirmed_payment_due' and d.channel = 'email'),

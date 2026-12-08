@@ -86,7 +86,7 @@ update public.bookings b set date = pg_temp.day(t.d), start_minutes = t.start_mi
  where b.id = '00000000-0000-4000-8000-000000000b05';
 select pg_temp.client_change('00000000-0000-4000-8000-000000000b05', jsonb_build_array(pg_temp.ses('00000000-0000-4000-8000-000000000b05',1,120))) is not null;
 select ok(pg_temp.st('00000000-0000-4000-8000-000000000b05') = 'total=170.00 amount=90.00 refund=0.00 balance=80.00 mins=120 status=paid', 'E5 £80 still to pay');
-select ok(pg_temp.mail('00000000-0000-4000-8000-000000000b05') like '%Please pay the extra £80.00 by bank transfer, using the reference R-0b05%', 'E5 message asks for £80');
+select ok(pg_temp.mail('00000000-0000-4000-8000-000000000b05') like '%Please pay the extra £80.00 by bank transfer, using the reference ' || public.session_pay_reference((select date from public.bookings where id = '00000000-0000-4000-8000-000000000b05')) || '%', 'E5 message asks for £80');
 select pg_temp.as_admin();
 select public.admin_record_balance_received('00000000-0000-4000-8000-000000000b05', gen_random_uuid(), pg_temp.bv('00000000-0000-4000-8000-000000000b05')) is not null;
 select ok(pg_temp.st('00000000-0000-4000-8000-000000000b05') = 'total=170.00 amount=170.00 refund=0.00 balance=0.00 mins=120 status=paid', 'E5 extra received');

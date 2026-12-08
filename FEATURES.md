@@ -1,6 +1,6 @@
 # VadMassage booking app: feature catalogue
 
-Last updated: 21 November 2026 (Remove travel fee from bookings already made).
+Last updated: 6 December 2026 (The session day as the bank transfer reference).
 
 This is a plain-English list of everything the app does today, grouped by area. Each entry says what the feature does, why it was built, where it was built (the pull request, or "PR", and any database change, called a "migration"), and what would need to become a **setting** if the same feature were offered to other therapists in a general app.
 
@@ -212,6 +212,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Why:** Vadim takes no card payments; a client missed the cash option when it was a small link.
 - **Built in:** foundation and PR #8 (`20260929100000_provisional_payment_reservations.sql`, `20261007120000_admin_payment_review.sql`, `20261010100000_pending_until_admin_decides.sql`, ADR-005, ADR-015, ADR-019), PR #43, PR #96 (no migration).
 - **For a general app:** payment methods offered, bank details format, whether cash needs approval.
+
+### The session day is the bank transfer reference ("Sat 12 Dec")
+- **What it does:** Wherever a client is asked to pay by bank transfer (payment step, confirmation, Your bookings, emails, Telegram, the Share booking message, WhatsApp reminders, the Wise line, the AI connector) the reference is the day of the session, e.g. "Sat 12 Dec", with a line saying it tells Vadim which session the money is for. Each session of a several-session booking has its own day. A reminder for several sessions asks for "12 Dec + 19 Dec", or "28 Nov to 26 Dec" for three or more. Extra time is paid with the same day. If the booking moves, the reference moves with it. Your bookings shows a "To pay" box (amount, bank details, the day) while a transfer is due. In client emails the old closing "Reference: VDM-..." line now reads "Booking reference: ...", so there is only one payment reference. The long booking reference (VDM-...) stays on receipts and for questions; gift vouchers keep GIFT-....
+- **Why:** Clients never typed the long reference, so Vadim could not tell which session a payment was for. A short day is easy to type and fits the 18 characters UK banks allow.
+- **Built in:** PR #170, `20270101100000_session_day_payment_reference.sql` (ADR-121). The same PR shows a later session of a several-session booking as "Payment awaited" in the Agenda, like any unpaid booking (it used to say "Paid after earlier session").
+- **For a general app:** the reference style (session day, client name, booking code) as a setting.
 
 ### Pay with Wise (a button under the bank details)
 - **What it does:** Vadim pastes his Wise payment link in More › Bank transfer details. Wherever clients see the bank details (payment step, booking confirmation, gift voucher payment, an extra still to pay on their booking page) a green "Have Wise? Pay with Wise" button with Wise's logo opens it, and a line says what to send and with which reference (Wise's link cannot carry them). It is still a bank transfer: "I've made the bank transfer", To check and Mark paid work as before, and receipts and Income say Bank transfer. Only a wise.com/pay/ link can be saved (checked in the app and the database). Empty box = no button.

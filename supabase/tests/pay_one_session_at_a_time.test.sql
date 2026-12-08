@@ -110,7 +110,7 @@ select is(public.plan_next_session_payments((pg_temp.london_day(3) + time '11:01
 select is(public.plan_next_session_payments((pg_temp.london_day(3) + time '11:01') at time zone 'Europe/London'), 0, 'Only once');
 select ok((select body from public.notification_deliveries d join public.event_outbox e on e.id = d.event_id
   where e.aggregate_id = '00000000-0000-4000-8000-00000000e702' and e.event_type = 'booking.next_payment_due' and d.channel = 'email')
-  like 'Hi Anna,%Thank you for your appointment. Your next appointment is on %, and you can pay for it now: £90.00 by bank transfer, using the reference LATER-e702.%',
+  like 'Hi Anna,%Thank you for your appointment. Your next appointment is on %, and you can pay for it now: £90.00 by bank transfer, using the reference ' || public.session_pay_reference((select date from public.bookings where id = '00000000-0000-4000-8000-00000000e702')) || '.%',
   'The email names the session, the amount and the reference');
 update public.bookings set booking_status = 'cancelled', cancelled_at = now() where id = '00000000-0000-4000-8000-00000000e703';
 select is(public.plan_next_session_payments(now()), 1, 'An earlier session cancelled: the next one is to pay now');

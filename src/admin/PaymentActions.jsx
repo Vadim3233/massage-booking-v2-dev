@@ -5,6 +5,7 @@ import ReminderDialog from './ReminderDialog.jsx'
 import { clientName, dateLabel, money, time } from './calendarPresentation.js'
 import { acquireBodyScrollLock } from './dialogScrollLock.js'
 import { toast } from '../ui/toast.js'
+import { bookingPayReference } from '../lib/payReference.js'
 
 // The confirmation says what will be recorded, and its button says what happens: "Yes, £90.00 has arrived".
 const CONSEQUENCES = {
@@ -20,7 +21,7 @@ const switchConsequence = (action, booking) => booking.booking_payments?.status 
   ? `It stays paid. Only the way it was paid changes, to ${action === 'toCash' ? 'cash' : 'bank transfer'}, and the receipt is corrected to match. The client is not sent a message.`
   : action === 'toCash'
     ? 'The client pays cash at the appointment. Mark it received once you have it. The client is not sent a message.'
-    : `The client pays by bank transfer, using the reference ${booking.booking_payments?.payment_reference || booking.booking_reference}. Mark it paid once it arrives. The client is not sent a message.`
+    : `The client pays by bank transfer, using the reference ${bookingPayReference(booking)}. Mark it paid once it arrives. The client is not sent a message.`
 const SHORT = { verify: 'Verify', payLater: 'Pay later', approve: 'Approve', remove: 'Cancel', receive: 'Received', receiveBank: 'Received', toCash: 'Cash', toBank: 'Bank transfer' }
 const confirmLabel = (action, booking) => ({
   remove: 'Yes, cancel this booking',
@@ -69,7 +70,7 @@ function Confirmation({ action, booking, cancel, confirm, busy, api }) {
     <div className="admin-confirm-summary"><strong>{clientName(booking)}</strong><span>{dateLabel(booking.date)} · {time(booking.start_minutes)}</span><b className="figure">{money(booking.total_gbp)}</b></div>
     <p id="payment-confirm-what">{CONSEQUENCES[action] || switchConsequence(action, booking)}</p>
     {risky && <p className="admin-field-error" role="status">{FIRST_BOOKING_RISK[action]}</p>}
-    {(action === 'verify' || action === 'receiveBank') && booking.booking_reference && <p className="admin-confirm-ref">Look for the reference <strong>{booking.booking_reference}</strong> on your bank statement.</p>}
+    {(action === 'verify' || action === 'receiveBank') && bookingPayReference(booking) && <p className="admin-confirm-ref">Look for the reference <strong>{bookingPayReference(booking)}</strong> on your bank statement.</p>}
     <div className="admin-payment-buttons">
       <button className={action === 'remove' ? 'btn--danger-solid' : 'btn--primary'} disabled={busy} onClick={confirm}>{busy ? 'Saving…' : risky ? 'Confirm anyway' : confirmLabel(action, booking)}</button>
       <button className="btn--quiet" disabled={busy} onClick={cancel}>Go back</button>
