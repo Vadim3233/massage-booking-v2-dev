@@ -13,7 +13,7 @@ Written on 2026-10-14 from the owner's own description, checked against the book
 
 **The schedule mode** answers "once bookings exist, how are new ones added?" It is set for each day, and has two settings:
 
-- **Chain** (the default): new bookings are attached to the two ends of the day's run of appointments, never to little gaps in the middle.
+- **Chain** (the default): new bookings are attached to the two ends of the day's run of appointments, and into a gap between two appointments only right next to one of them (see "Gaps on a Chain day" below).
 - **Flexible**: new bookings can also go into the gaps between appointments, as long as there is room for travel on both sides.
 
 On top of these, the app takes away whatever cannot work: the treatment length, 60 minutes of travel between appointments, bookings already made, a time a client is holding while they pay, blocked time, the notice you need, and how far ahead clients may book (the last two are set in Booking rules).
@@ -44,9 +44,19 @@ Once someone has booked 15:00, the set time has done its job and the day is work
 
 Bookings that are waiting for payment or for your approval count as part of the chain, and so does a time that a client is holding while they pay.
 
+## Gaps on a Chain day
+
+Since 11 December 2026 (owner's rule, ADR-122), a Chain day also offers a gap between two appointments, whatever made it: a cancellation, a move, or simply how the day was booked. It is offered for every length that fits with travel on both sides, at the times snug against a neighbour: straight after the travel from the appointment before, or ending straight before the travel to the appointment after. Times in the middle of a gap are not offered, so whatever is left stays in one piece.
+
+Sunday 13 December 2026, working 11:30 to 21:30, with bookings at 11:30 (90 minutes), 17:00 (90 minutes) and 19:30 (2 hours), after the 14:00 booking moved to 19:30. The gap runs from 14:00 (an hour after 13:00) to 16:00 (an hour before 17:00). A 1 hour treatment is offered at 14:00 and 15:00, 1.5 hours at 14:00 and 14:30, 2 hours at 14:00, and 2.5 hours not at all.
+
+- **Blocked time** may not overlap the treatment, nor the travel on either side of it.
+- **A time a client is holding** counts as an appointment, so two people can't take the same gap. The Admin's usual times leave holds out, as everywhere.
+- **The two ends of the day, an empty day and Flexible days** are unchanged. A Flexible day still offers everything a Chain day would.
+
 ## Flexible days
 
-On a **Flexible** day, once there are appointments, clients are offered every half hour that leaves room for travel on both sides of every other appointment, gaps between appointments included. Take a Wednesday working 10:00 to 20:00, with 60 minute treatments and 60 minutes of travel. With one booking at 15:00, a chain day offers 13:00 and 17:00; a flexible day offers every half hour from 10:00 to 13:00 and from 17:00 to 19:00. With bookings at 10:00 and 18:00 a chain day offers nothing, because both ends of the day are already used, and a flexible day offers 12:00 to 16:00 in between.
+On a **Flexible** day, once there are appointments, clients are offered every half hour that leaves room for travel on both sides of every other appointment, gaps between appointments included. Take a Wednesday working 10:00 to 20:00, with 60 minute treatments and 60 minutes of travel. With one booking at 15:00, a chain day offers 13:00 and 17:00; a flexible day offers every half hour from 10:00 to 13:00 and from 17:00 to 19:00. With bookings at 10:00 and 18:00 a chain day offers only 12:00 and 16:00, snug against them, and a flexible day offers every half hour from 12:00 to 16:00 in between.
 
 - **A flexible day always offers everything a chain day would**, and the gaps as well. Switching a day to flexible never takes a time away.
 - **An empty day is the same in both modes.** The first appointment (and its release time) decides what an empty day offers; the mode only matters once someone has booked.

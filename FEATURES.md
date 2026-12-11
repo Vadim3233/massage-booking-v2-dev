@@ -58,10 +58,10 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** how long a hold lasts; whether staff bookings override client holds (here always yes).
 
 ### How times are offered (Chain and Flexible days)
-- **What it does:** Times are worked out from working hours, existing bookings, blocked time and the travel time around each visit. A **Chain** day offers only the time just before the first booking or just after the last, so the day stays one tidy run. A **Flexible** day offers every half hour that leaves room for travel. An empty day can offer only a set first appointment ("At a set time") or any time in the hours.
+- **What it does:** Times are worked out from working hours, existing bookings, blocked time and the travel time around each visit. A **Chain** day offers the time just before the first booking and just after the last, so the day stays one tidy run. When there is a gap between two bookings (for example after a cancellation or a move), a Chain day also offers it, for every length that fits with travel on both sides, at the times snug against a neighbour: straight after the travel from the booking before, or ending straight before the travel to the booking after. Times in the middle of a gap are not offered, so what is left stays in one piece. A **Flexible** day offers every half hour that leaves room for travel. An empty day can offer only a set first appointment ("At a set time") or any time in the hours.
 - **Why:** A mobile therapist loses money on gaps; Chain keeps the day compact.
-- **Built in:** foundation (`20260924071000_booking_availability_rpc.sql`, `20260928190000_owner_aware_availability.sql`, `20260930120000_weekday_start_1430.sql`), PR #29 (`20261031100000_schedule_mode.sql`, ADR-046). See `docs/HOW_TIMES_ARE_OFFERED.md`.
-- **For a general app:** Chain or Flexible per day, the travel buffer, the half-hour step.
+- **Built in:** foundation (`20260924071000_booking_availability_rpc.sql`, `20260928190000_owner_aware_availability.sql`, `20260930120000_weekday_start_1430.sql`), PR #29 (`20261031100000_schedule_mode.sql`, ADR-046); Chain-day gaps PR #172 (`20270103100000_chain_day_gaps.sql`, ADR-122, 11 Dec 2026). See `docs/HOW_TIMES_ARE_OFFERED.md`.
+- **For a general app:** Chain or Flexible per day, the travel buffer, the half-hour step, whether Chain days offer gaps (here always, snug to a neighbour).
 
 ### First appointment released the day before
 - **What it does:** A day that offers only a set first appointment can open up to any time in the hours if nobody has booked it by a chosen time the day before (for example 17:00).
