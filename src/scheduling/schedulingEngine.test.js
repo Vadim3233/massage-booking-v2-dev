@@ -149,7 +149,7 @@ describe('Chain Mode scheduling engine', () => {
     expect(result.at(-1)).toBe('18:00')
   })
 
-  it('uses the outer boundaries of multiple bookings and does not expose internal gaps', () => {
+  it('uses the outer boundaries of multiple bookings (and a gap only snug against a neighbour)', () => {
     const result = getAvailableTimes({
       workingHours: {
         start: '10:00',

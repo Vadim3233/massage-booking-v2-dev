@@ -8,7 +8,7 @@
 -- day, the first appointment and its release time, and Flexible days are unchanged.
 --
 -- Everything that offers usual times uses this one function: the booking page, holds and Reserve, a client moving their own booking,
--- the AI assistant, special-price offers and the Admin's usual times. Its signature and grants are unchanged.
+-- the AI assistant and the Admin's usual times. Special-price offers use their own clash check and are unchanged. Its signature and grants are unchanged.
 --
 -- Safe to run more than once.
 
