@@ -6,8 +6,8 @@ const START_OPTIONS = timeOptions(false)
 const END_OPTIONS = timeOptions(true).filter(minutes => minutes > 0)
 // How a day fills up once someone has booked, said once where a day's hours are being set.
 const SCHEDULE_MODE_HINT = {
-  chain: "New bookings are added to the start or the end of the day's appointments, so the day stays in one run.",
-  flexible: 'Clients can also choose a time between two appointments, as long as there is room for your travel time on both sides. An empty day still follows the first appointment.',
+  chain: "New bookings are added to the start or the end of the day's appointments, so the day stays in one run. A gap between two appointments is offered too, right next to one of them.",
+  flexible: 'Clients can choose any half hour in a gap between two appointments, as long as there is room for your travel time on both sides. An empty day still follows the first appointment.',
 }
 // What "first appointment" means, said once where a day's hours are being set.
 const FIRST_APPOINTMENT_HINT = {

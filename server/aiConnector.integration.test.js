@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest'
 import { localFixture } from '../tests/localSupabase.js'
 import { unwrap } from '../src/client/booking/bookingApi.js'
 import { handleMcp } from './aiConnector/mcp.js'
@@ -107,6 +107,13 @@ describe('booking through an AI assistant, end to end', () => {
     const day = (await call('list_my_bookings')).upcoming[0]
     const later = new Date(`${fixture.date}T12:00:00Z`); later.setUTCDate(later.getUTCDate() + 1)
     const date = later.toISOString().slice(0, 10)
+    // The day after is whatever weekday the calendar gives (Saturdays are a day off by default), so it gets its own hours here.
+    const kept = await unwrap(fixture.admin.from('working_hours_overrides').select('*').eq('date', date))
+    await unwrap(fixture.admin.from('working_hours_overrides').upsert({ date, available: true, start_minutes: 600, end_minutes: 1320, start_mode: 'flexible', fixed_start_minutes: null }))
+    onTestFinished(async () => {
+      if (kept.length) await unwrap(fixture.admin.from('working_hours_overrides').upsert(kept))
+      else await unwrap(fixture.admin.from('working_hours_overrides').delete().eq('date', date))
+    })
     const free = await call('find_new_times', { booking_reference: reference, date })
     expect(free.times.length).toBeGreaterThan(0)
     const args = { booking_reference: reference, date, time: free.times[0] }

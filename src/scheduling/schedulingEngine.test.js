@@ -149,7 +149,7 @@ describe('Chain Mode scheduling engine', () => {
     expect(result.at(-1)).toBe('18:00')
   })
 
-  it('uses the outer boundaries of multiple bookings and does not expose internal gaps', () => {
+  it('uses the outer boundaries of multiple bookings (and a gap only snug against a neighbour)', () => {
     const result = getAvailableTimes({
       workingHours: {
         start: '10:00',
@@ -830,15 +830,15 @@ describe('a flexible schedule', () => {
     expect(flexible({ bookings: [booking(900)] })).toEqual([...range(600, 780), ...range(1020, 1140)])
   })
 
-  it('offers the gap between two bookings, which a chain does not', () => {
+  it('offers every half hour of the gap between two bookings, where a chain offers only the times snug against them', () => {
     const bookings = [booking(600), booking(1080)]
-    expect(chain({ bookings })).toEqual([])
+    expect(chain({ bookings })).toEqual(['12:00', '16:00'])
     expect(flexible({ bookings })).toEqual(range(720, 960))
   })
 
   it('offers a gap that has exactly an hour of travel on each side', () => {
     const bookings = [booking(600), booking(840)]
-    expect(chain({ bookings })).toEqual(['16:00'])
+    expect(chain({ bookings })).toEqual(['12:00', '16:00'])
     expect(flexible({ bookings })).toEqual(['12:00', ...range(960, 1140)])
   })
 
@@ -902,5 +902,62 @@ describe('a flexible schedule', () => {
       }
     }
     expect(compared).toBe(8 * 7 * 3 * 3)
+  })
+})
+
+describe('a chain day with a gap between appointments (owner rule, 11 Dec 2026)', () => {
+  const clock = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+  const booking = (start, minutes = 60) => ({ start: clock(start), end: clock(start + minutes) })
+  const block = (start, end) => ({ start: clock(start), end: clock(end) })
+  // Sunday 13 Dec 2026: working 11:30 to 21:30, bookings 11:30 (90 min), 17:00 (90 min), 19:30 (120 min); 14:00 was cancelled.
+  const sunday = {
+    workingHours: { start: '11:30', end: '21:30' },
+    anchor: null,
+    travelBufferMinutes: 60,
+    bookings: [booking(690, 90), booking(1020, 90), booking(1170, 120)],
+  }
+  const times = (minutes, extra) => getAvailableTimes({ ...sunday, requestedDurationMinutes: minutes, ...extra })
+
+  it('offers the freed gap for every length that fits, snug against a neighbour', () => {
+    expect(times(60)).toEqual(['14:00', '15:00'])
+    expect(times(90)).toEqual(['14:00', '14:30'])
+    expect(times(120)).toEqual(['14:00'])
+  })
+
+  it('offers nothing in the gap when the length does not fit with travel on both sides', () => {
+    expect(times(150)).toEqual([])
+  })
+
+  it('counts a time a client is holding as an appointment', () => {
+    const holds = [{ start: '14:00', end: '15:00', expiresAt: '2099-01-01T00:00:00Z' }]
+    expect(times(60, { holds })).toEqual([])
+    const expired = [{ start: '14:00', end: '15:00', expiresAt: '2000-01-01T00:00:00Z' }]
+    expect(times(60, { holds: expired })).toEqual(['14:00', '15:00'])
+  })
+
+  it('keeps blocked time off the treatment and the travel on both sides', () => {
+    expect(times(60, { blockedPeriods: [block(780, 810)] })).toEqual(['15:00']) // 13:00-13:30, travel into 14:00
+    expect(times(60, { blockedPeriods: [block(960, 990)] })).toEqual(['14:00']) // 16:00-16:30, travel out of 15:00
+    expect(times(60, { blockedPeriods: [block(840, 900)] })).toEqual([]) // 14:00-15:00
+  })
+
+  it('still offers the two ends of the day as before', () => {
+    const day = { workingHours: { start: '10:00', end: '22:00' }, anchor: null, travelBufferMinutes: 60, requestedDurationMinutes: 60 }
+    const bookings = [booking(720), booking(1080)]
+    expect(getAvailableTimes({ ...day, bookings })).toEqual(['10:00', '14:00', '16:00', '20:00'])
+  })
+
+  it('handles several gaps and overlapping appointments', () => {
+    const day = { workingHours: { start: '09:00', end: '22:00' }, anchor: null, travelBufferMinutes: 60, requestedDurationMinutes: 60 }
+    const bookings = [booking(600), booking(600, 90), booking(870), booking(1200)]
+    // 10:00-11:30 (two people), 14:30-15:30, 20:00-21:00: 12:30 fits the first gap exactly; 16:30 and 18:00 are snug in the second.
+    expect(getAvailableTimes({ ...day, bookings })).toEqual(['12:30', '16:30', '18:00'])
+  })
+
+  it('does not offer a gap time outside the working hours (and never one in the middle of a gap)', () => {
+    const day = { workingHours: { start: '13:00', end: '18:00' }, anchor: null, travelBufferMinutes: 60, requestedDurationMinutes: 60 }
+    const bookings = [booking(600), booking(1200)] // Admin booked both outside the hours
+    // The snug times would be 12:00 and 18:00, both outside the hours.
+    expect(getAvailableTimes({ ...day, bookings })).toEqual([])
   })
 })
