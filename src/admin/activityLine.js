@@ -49,6 +49,9 @@ const EVENTS = {
   'booking.receipt_edited': () => ['Receipt corrected', 'receipt'],
   'booking.reminder': () => ['Reminder sent', 'send'],
   'booking.review_request': () => ['Google review invite sent', 'send'],
+  // Vadim opened the new-time or cancellation message in WhatsApp, shared it or copied it (20270102100000_client_change_message.sql). The app
+  // cannot see whether Send was pressed, so it says what it knows.
+  'booking.client_messaged': row => [`${row.payload?.message === 'cancelled' ? 'Cancellation message' : 'New time message'} · ${{ whatsapp: 'WhatsApp opened', share: 'shared', copy: 'copied' }[row.payload?.channel] || 'sent'}`, 'send'],
   'booking.series_due': () => ['Next repeat booking made', 'booking'],
   'booking.pay_after_requested': () => ['Asked to pay session by session', 'bank'],
   'series.clash': () => ['Repeat booking clashes', 'booking'],

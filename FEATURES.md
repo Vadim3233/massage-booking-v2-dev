@@ -656,6 +656,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR (this one), migration `20261230100000_security_hold_limits.sql`, ADR-118. Replaces the stale PRs #90 (consent part) and #95.
 - **For a general therapist app:** the hold limit (4) could be a setting; the list of known assistants would need updating as new ones appear.
 
+### Tell the client after a move or a cancellation (WhatsApp)
+- **What it does:** Right after Vadim reschedules or cancels a session, a "Tell Sarah?" card shows the message already written, with WhatsApp (opens the client's chat with it), Share… and Copy. A move reads "Your massage has been rescheduled. Here are the new details" with the new day and time, the old one in brackets, address, treatment, what is still to pay (bank details with the new session-day reference) and an "update your calendar" link. A cancellation has two versions: Vadim's own decision ("I'm so sorry, I've had to cancel…", with a link to pick a new time) or the client's ("…is cancelled, as you asked"). It says what happens to the money from what the app recorded: refund, late fee kept or still due (with bank details), a gift voucher given back or used up, and lists the client's other sessions still on. The share button on the booking offers the same messages later ("Send the new time…" on a moved booking still to come; the cancellation message on a cancelled one). The booking's History gets a quiet line "WhatsApp opened", "shared" or "copied". Nothing is sent by itself, and the automatic email still goes.
+- **Why:** Vadim's clients read WhatsApp, and he always agrees a new time with the client first, so the move message only confirms the details (no apology). Competitors (Fresha, Square, Acuity, Booksy, Setmore) only send fixed automatic emails or texts.
+- **Built in:** PR (this one), migration `20270102100000_client_change_message.sql` (only for the History line; the messages work without it). Plan: https://claude.ai/artifact/HWcnzWGGjdFvyASHA3dhjN
+- **For a general therapist app:** the wording of the two messages could become settings (like the Share message), and the "always agreed first" rule for moves is Vadim's own way of working.
+
 ---
 
 ## Not built yet (ideas on record)
