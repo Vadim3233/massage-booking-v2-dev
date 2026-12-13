@@ -51,7 +51,10 @@ export default function SendReminder({ booking, close, api = appointmentReminder
   return <dialog ref={ref} className="admin-confirm admin-send-reminder" aria-labelledby="send-reminder-title" onCancel={event => { event.preventDefault(); event.stopPropagation(); close() }}>
     <h2 id="send-reminder-title">Remind {booking.clients?.first_name?.trim() || clientName(booking)}</h2>
     <div className="admin-confirm-summary"><strong>{clientName(booking)}</strong><span>{dateLabel(booking.date)} · {time(booking.start_minutes)}</span></div>
-    {!extra ? <p role="status">Getting the details…</p> : <>
+    {/* Cancelled (or otherwise no longer confirmed) while this was open, say from another device: nothing to remind about any more. */}
+    {booking.booking_status !== 'confirmed' ? <><p role="status">This appointment is no longer confirmed, so there is nothing to remind about.</p>
+      <div className="admin-payment-buttons"><button type="button" className="btn--quiet" onClick={close}>Close</button></div></>
+      : !extra ? <p role="status">Getting the details…</p> : <>
       {sentLines.length > 0 && <ul className="admin-reminder-sent" aria-label="Already sent">{sentLines.map(line => <li key={line}><Icon name="check" size={15} />{line}</li>)}</ul>}
       <pre className="admin-share-preview">{text}</pre>
       <div className="admin-payment-buttons">

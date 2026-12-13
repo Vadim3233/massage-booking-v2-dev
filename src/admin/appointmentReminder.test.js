@@ -131,3 +131,37 @@ describe('what was already sent', () => {
     expect(remindersSent([{ event_type: 'booking.reminder', at: '2026-12-13T08:00:00Z', sent: [{ channel: 'email', status: 'failed' }] }]).emailedAt).toBeNull()
   })
 })
+
+describe('audit: edge cases', () => {
+  it('orders the record by time even when some times have fractions of a second', () => {
+    const history = [
+      { event_type: 'booking.reminder_shared', at: '2026-12-13T09:00:00.5+00:00', payload: { channel: 'whatsapp' } },
+      { event_type: 'booking.rescheduled', at: '2026-12-13T09:00:00+00:00' },
+    ]
+    expect(remindersSent(history).remindedAt).toBe('2026-12-13T09:00:00.5+00:00')
+    expect(remindersSent([...history].reverse()).remindedBy).toBe('whatsapp')
+    expect(remindersSent([{ event_type: 'booking.rescheduled', at: '2026-12-13T09:00:01+00:00' }, history[0]]).remindedAt).toBeNull()
+  })
+  it('says today and tomorrow in London time across midnight in summer time', () => {
+    // 23:30 UTC on 13 Jun 2026 is already 00:30 on 14 Jun in London (BST).
+    const late = new Date('2026-06-13T23:30:00Z')
+    expect(dayWord('2026-06-14', late)).toBe('today')
+    expect(dayWord('2026-06-15', late)).toBe('tomorrow')
+    expect(remindSoon(booking({ date: '2026-06-13', start_minutes: 1380 }), late)).toBe(false)
+    expect(remindSoon(booking({ date: '2026-06-15', start_minutes: 600 }), late)).toBe(true)
+  })
+  it('reads the payment from a list as well as from a single record', () => {
+    expect(reminderMoney(booking({ booking_payments: [{ method: 'cash', status: 'approved', amount_gbp: 90 }] }), bank)).toEqual(['💷 *Cash at your appointment: £90.00*'])
+    const due = reminderMoney(booking({ booking_payments: [{ method: 'bank_transfer', status: 'awaiting_transfer', amount_gbp: 50, payment_reference: 'Sun 13 Dec' }], gift_covered_gbp: '120.00' }), bank).join('\n')
+    expect(due).toContain('💷 *To pay: £50.00 by bank transfer*')
+    expect(due).toContain('Reference: Sun 13 Dec')
+  })
+  it('leaves the bank details out when none are saved, and while a later session waits for an earlier one', () => {
+    expect(reminderMoney(booking(), { configured: false })).toEqual(['💷 *To pay: £170.00 by bank transfer*'])
+    expect(reminderMoney(booking({ pay_after_booking_id: 'x' }), bank, { date: '2026-12-12' }).join('\n')).not.toContain('Sort code')
+  })
+  it('does not offer a reminder for a session that has just started', () => {
+    expect(reminderOffered(booking({ start_minutes: 690 }), now)).toBe(false)
+    expect(reminderOffered(booking({ start_minutes: 691 }), now)).toBe(true)
+  })
+})

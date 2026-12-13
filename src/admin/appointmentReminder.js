@@ -91,9 +91,11 @@ export function appointmentReminderText(booking, { bank = null, terms = null, pa
 // the automatic morning email ('booking.reminder', only sent on the day) and reminders Vadim opened himself ('booking.reminder_shared').
 // Only those since the booking last moved count, as an older one named the old time.
 export function remindersSent(history) {
-  const rows = [...(history || [])].sort((a, b) => String(a.at).localeCompare(String(b.at)))
-  const lastMove = rows.filter(row => ['booking.rescheduled', 'booking.services_changed'].includes(row.event_type)).pop()?.at || ''
-  const after = rows.filter(row => String(row.at) > lastMove)
+  // Compared as moments, not as text: the record's times can come with or without fractions of a second.
+  const moment = row => Date.parse(row.at) || 0
+  const rows = [...(history || [])].sort((a, b) => moment(a) - moment(b))
+  const lastMove = rows.filter(row => ['booking.rescheduled', 'booking.services_changed'].includes(row.event_type)).pop()
+  const after = lastMove ? rows.filter(row => moment(row) > moment(lastMove)) : rows
   const email = after.filter(row => row.event_type === 'booking.reminder' && !(row.sent || []).some(sent => sent?.status === 'failed')).pop()
   const own = after.filter(row => row.event_type === 'booking.reminder_shared').pop()
   return { emailedAt: email?.at || null, remindedAt: own?.at || null, remindedBy: own?.payload?.channel || null }

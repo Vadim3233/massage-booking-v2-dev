@@ -31,6 +31,7 @@ export default function ShareBooking({ booking, wordingApi = shareMessageApi, re
   }, [open, wording, wordingApi])
   const [said, setSaid] = useState('')
   const wrap = useRef(null)
+  const button = useRef(null)
   // The bank details are only needed when a transfer is still due; they are the ones the client's own booking page shows, read with the Admin's own
   // reader (get_bank_details answers only someone with a client record, which the Admin may not have).
   useEffect(() => {
@@ -69,10 +70,11 @@ export default function ShareBooking({ booking, wordingApi = shareMessageApi, re
     try { await navigator.clipboard.writeText(text); setSaid('Copied') } catch { setSaid('Could not copy. Try again.') }
   }
   return <div className="admin-share" ref={wrap}>
-    <button type="button" className="admin-share-button" aria-label="Share booking details" aria-expanded={open} onClick={() => { setSaid(''); setOpen(value => !value) }}><Icon name="share" size={20} /></button>
+    <button type="button" ref={button} className="admin-share-button" aria-label="Share booking details" aria-expanded={open} onClick={() => { setSaid(''); setOpen(value => !value) }}><Icon name="share" size={20} /></button>
     {open && <div className="admin-share-menu">
-      {/* A friendly reminder of an appointment still to come (SendReminder), first, as it is what is wanted most before a session. */}
-      {remind && reminderOffered(booking) && <button type="button" onClick={() => { setOpen(false); remind() }}><Icon name="bell" size={18} />Send reminder</button>}
+      {/* A friendly reminder of an appointment still to come (SendReminder), first, as it is what is wanted most before a session. The share
+          button takes the focus first, as this menu is gone once the reminder opens, so focus comes back to it when the reminder closes. */}
+      {remind && reminderOffered(booking) && <button type="button" onClick={() => { button.current?.focus(); setOpen(false); remind() }}><Icon name="bell" size={18} />Send reminder</button>}
       {waiting ? <p role="status">Getting the details…</p> : <>
         {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><Icon name="chat" size={18} />WhatsApp client</a>}
         <button type="button" onClick={share}><Icon name="share" size={18} />Share…</button>
