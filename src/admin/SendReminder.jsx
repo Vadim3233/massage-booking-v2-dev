@@ -3,7 +3,7 @@ import Icon from '../ui/icons.jsx'
 import { acquireBodyScrollLock } from './dialogScrollLock.js'
 import { clientName, dateLabel, time } from './calendarPresentation.js'
 import { transferDue, whatsappShareLink } from './shareBooking.js'
-import { alreadySentLines, appointmentReminderText, remindersSent } from './appointmentReminder.js'
+import { REMINDER_PARTS, alreadySentLines, appointmentReminderText, reminderPartsAvailable, remindersSent, saveParts, savedParts } from './appointmentReminder.js'
 import { appointmentReminderApi } from './appointmentReminderApi.js'
 
 // "Send reminder": a sheet with the reminder written out, what the client was already sent (the automatic morning email, a reminder Vadim
@@ -13,6 +13,9 @@ export default function SendReminder({ booking, close, api = appointmentReminder
   const ref = useRef(null)
   const [extra, setExtra] = useState(null)
   const [said, setSaid] = useState('')
+  // What goes in: payment, address, free-cancellation time, calendar link. The last choice is remembered on this device.
+  const [parts, setParts] = useState(() => savedParts())
+  const choose = (key, on) => setParts(current => { const next = { ...current, [key]: on }; saveParts(next); return next })
   useEffect(() => {
     const opener = document.activeElement
     const dialog = ref.current
@@ -30,7 +33,9 @@ export default function SendReminder({ booking, close, api = appointmentReminder
       .then(([bank, terms, payAfter, history]) => { if (live) setExtra({ bank, terms, payAfter, sent: remindersSent(history) }) })
     return () => { live = false }
   }, [api, booking])
-  const text = extra ? appointmentReminderText(booking, extra) : ''
+  const text = extra ? appointmentReminderText(booking, { ...extra, parts }) : ''
+  const available = extra ? reminderPartsAvailable(booking, extra) : {}
+  const offered = REMINDER_PARTS.filter(part => available[part.key])
   const whatsapp = extra ? whatsappShareLink(booking, text) : null
   const sentLines = extra ? alreadySentLines(extra.sent) : []
   async function share() {
@@ -56,6 +61,9 @@ export default function SendReminder({ booking, close, api = appointmentReminder
       <div className="admin-payment-buttons"><button type="button" className="btn--quiet" onClick={close}>Close</button></div></>
       : !extra ? <p role="status">Getting the details…</p> : <>
       {sentLines.length > 0 && <ul className="admin-reminder-sent" aria-label="Already sent">{sentLines.map(line => <li key={line}><Icon name="check" size={15} />{line}</li>)}</ul>}
+      {offered.length > 0 && <fieldset className="admin-reminder-parts"><legend>Include</legend>
+        {offered.map(part => <label key={part.key}><input type="checkbox" checked={parts[part.key]} onChange={event => choose(part.key, event.target.checked)} />{part.label}</label>)}
+      </fieldset>}
       <pre className="admin-share-preview">{text}</pre>
       <div className="admin-payment-buttons">
         {whatsapp && <a className="btn btn--primary" href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => { api.record(booking.id, 'whatsapp'); close() }}><Icon name="chat" size={18} />WhatsApp client</a>}

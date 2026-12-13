@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alreadySentLines, appointmentReminderText, dayWord, freeChangeLine, reminderMoney, reminderOffered, remindersSent, remindSoon, treatmentLine } from './appointmentReminder.js'
+import { ALL_PARTS, alreadySentLines, appointmentReminderText, reminderPartsAvailable, saveParts, savedParts, dayWord, freeChangeLine, reminderMoney, reminderOffered, remindersSent, remindSoon, treatmentLine } from './appointmentReminder.js'
 
 // Sun 13 Dec 2026, 11:30 in London (GMT).
 const now = new Date('2026-12-13T11:30:00Z')
@@ -163,5 +163,44 @@ describe('audit: edge cases', () => {
   it('does not offer a reminder for a session that has just started', () => {
     expect(reminderOffered(booking({ start_minutes: 690 }), now)).toBe(false)
     expect(reminderOffered(booking({ start_minutes: 691 }), now)).toBe(true)
+  })
+})
+
+describe('choosing what goes in (Vadim: "just a simple reminder")', () => {
+  it('leaves out the payment, address, free-cancellation time or calendar link when unticked, and keeps the rest', () => {
+    const extra = { bank, terms: { open: true, ended: false, free_until: '2026-12-13T13:00:00Z' }, origin: 'https://booking.vadmassage.com', now }
+    const simple = appointmentReminderText(booking(), { ...extra, parts: { payment: false, address: false, cancellation: false, calendar: false } })
+    expect(simple).toBe([
+      'Hi Richard! Just a friendly reminder of your massage today 😊',
+      '',
+      '📅 *Sun 13 Dec, 14:00–16:00*',
+      '💆 Massage, 2 hours',
+      '',
+      'Any questions, just message me here. See you at 14:00!',
+      '',
+      'Warm wishes,',
+      'Vadim',
+    ].join('\n'))
+    const noPay = appointmentReminderText(booking(), { ...extra, parts: { payment: false } })
+    expect(noPay).not.toContain('£170')
+    expect(noPay).not.toContain('Sort code')
+    expect(noPay).toContain('📍 97 Hurlingham Road')
+    expect(noPay).toContain('Free to cancel or move until')
+    expect(noPay).toContain('calendar')
+  })
+  it('offers only the parts this booking has something to say for', () => {
+    expect(reminderPartsAvailable(booking(), { bank, terms: { open: true, ended: true }, origin: '' })).toEqual({ payment: true, address: true, cancellation: false, calendar: false })
+    expect(reminderPartsAvailable(booking({ address_snapshot: '', booking_payments: null }), { origin: 'https://x' })).toEqual({ payment: false, address: false, cancellation: false, calendar: true })
+  })
+  it('remembers the last choice on the device, and treats anything odd as ticked', () => {
+    const data = {}
+    const storage = { getItem: key => data[key] ?? null, setItem: (key, value) => { data[key] = value } }
+    expect(savedParts(storage)).toEqual(ALL_PARTS)
+    saveParts({ ...ALL_PARTS, payment: false }, storage)
+    expect(savedParts(storage)).toEqual({ ...ALL_PARTS, payment: false })
+    data['vad-admin-reminder-parts'] = '{"payment":"no","evil":false}'
+    expect(savedParts(storage)).toEqual(ALL_PARTS)
+    data['vad-admin-reminder-parts'] = 'not json'
+    expect(savedParts(storage)).toEqual(ALL_PARTS)
   })
 })

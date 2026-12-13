@@ -513,6 +513,11 @@
    list and link rules (indent, inline-block links) must not reach it, hence the .admin-send-reminder prefix. */
 .admin-send-reminder .admin-reminder-sent { display: grid; gap: 4px; margin: 10px 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-soft); }
 .admin-send-reminder .admin-reminder-sent li { display: flex; align-items: center; gap: 6px; }
+/* What goes in the reminder: tick boxes in a row, wrapping on a narrow phone, each a full 44px touch target. */
+.admin-send-reminder .admin-reminder-parts { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 10px 0 0; padding: 0; border: 0; }
+.admin-send-reminder .admin-reminder-parts legend { padding: 0; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.admin-send-reminder .admin-reminder-parts label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.admin-send-reminder .admin-reminder-parts input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 .admin-send-reminder .admin-share-preview { max-height: 42dvh; overflow: auto; margin-top: 10px; }
 .admin-send-reminder .admin-payment-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-send-reminder .admin-payment-buttons a.btn { display: inline-flex; flex: 1 1 140px; padding-block: 0; }

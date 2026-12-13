@@ -68,7 +68,33 @@ export function freeChangeLine(terms) {
   return `Free to cancel or move until ${londonDay.format(until).replace(',', '')}, ${londonTime.format(until)}.`
 }
 
-export function appointmentReminderText(booking, { bank = null, terms = null, payAfter = null, origin, now = new Date() } = {}) {
+// The parts Vadim can leave out of a reminder (13 Dec 2026: "just a simple reminder, or add the payment information"). The day, time, treatment,
+// greeting and sign-off always stay.
+export const REMINDER_PARTS = [
+  { key: 'payment', label: 'Payment' },
+  { key: 'address', label: 'Address' },
+  { key: 'cancellation', label: 'Free-cancellation time' },
+  { key: 'calendar', label: 'Calendar link' },
+]
+export const ALL_PARTS = Object.fromEntries(REMINDER_PARTS.map(part => [part.key, true]))
+
+// Which parts this booking has something to say for, so only those are offered as tick boxes.
+export function reminderPartsAvailable(booking, { bank = null, terms = null, payAfter = null, origin } = {}) {
+  const link = origin === undefined ? calendarLink(booking) : calendarLink(booking, origin)
+  return { payment: reminderMoney(booking, bank, payAfter).length > 0, address: Boolean(booking.address_snapshot), cancellation: Boolean(freeChangeLine(terms)), calendar: Boolean(link) }
+}
+
+// Vadim's last choice, kept on this device; anything missing or unreadable counts as ticked.
+const PARTS_KEY = 'vad-admin-reminder-parts'
+export function savedParts(storage = globalThis.localStorage) {
+  try { const saved = JSON.parse(storage?.getItem(PARTS_KEY) || '{}'); return { ...ALL_PARTS, ...Object.fromEntries(Object.entries(saved).filter(([key, value]) => key in ALL_PARTS && typeof value === 'boolean')) } } catch { return { ...ALL_PARTS } }
+}
+export function saveParts(parts, storage = globalThis.localStorage) {
+  try { storage?.setItem(PARTS_KEY, JSON.stringify(parts)) } catch { /* Private mode: the choice just isn't remembered. */ }
+}
+
+export function appointmentReminderText(booking, { bank = null, terms = null, payAfter = null, origin, now = new Date(), parts = ALL_PARTS } = {}) {
+  const include = { ...ALL_PARTS, ...parts }
   const first = booking.clients?.first_name?.trim()
   const when = dayWord(booking.date, now)
   const noun = treatmentNoun((booking.booking_sessions || []).map(session => session.service_name_snapshot).join(' ') || 'massage')
@@ -77,10 +103,10 @@ export function appointmentReminderText(booking, { bank = null, terms = null, pa
   const closing = when === 'today' ? `See you at ${time(booking.start_minutes)}!` : when === 'tomorrow' ? 'See you tomorrow!' : 'See you then!'
   const blocks = [
     [`Hi${first ? ` ${first}` : ''}! Just a friendly reminder of your ${noun} ${when} 😊`],
-    [`📅 *${dateLabel(booking.date).replace(',', '')}, ${time(booking.start_minutes)}–${time(end)}*`, booking.address_snapshot ? `📍 ${booking.address_snapshot}` : '', treatmentLine(booking) ? `💆 ${treatmentLine(booking)}` : ''],
-    reminderMoney(booking, bank, payAfter),
-    [freeChangeLine(terms)],
-    [link ? `🗓 Add it to your calendar: ${link}` : ''],
+    [`📅 *${dateLabel(booking.date).replace(',', '')}, ${time(booking.start_minutes)}–${time(end)}*`, include.address && booking.address_snapshot ? `📍 ${booking.address_snapshot}` : '', treatmentLine(booking) ? `💆 ${treatmentLine(booking)}` : ''],
+    include.payment ? reminderMoney(booking, bank, payAfter) : [],
+    [include.cancellation ? freeChangeLine(terms) : ''],
+    [include.calendar && link ? `🗓 Add it to your calendar: ${link}` : ''],
     [`Any questions, just message me here. ${closing}`],
     [SIGN_OFF],
   ].map(lines => lines.filter(Boolean).join('\n')).filter(Boolean)
