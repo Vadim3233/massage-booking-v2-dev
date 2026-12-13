@@ -51,6 +51,6 @@ export function unusualNotes(start, duration, day) {
     // The weekly booking for a repeating client is made at a usual time; an unusual one elsewhere that day can leave that time no longer usual.
     else if (block.series) notes.push(`A repeating client's time (${range(block.start, block.end)}) is kept free this day. A booking at an unusual time may stop that week's repeat.`)
   }
-  if (!notes.length) notes.push(day.booked.length ? 'The booking page only offers times just before your first appointment or just after your last one.' : 'Not your usual start time for this day.')
+  if (!notes.length) notes.push(day.booked.length ? 'The booking page offers times next to your appointments (before the first, after the last, or right next to one in a gap), not in the middle of a gap.' : 'Not your usual start time for this day.')
   return notes
 }

@@ -1,15 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { bookingState, clientName, dateLabel, label, money, time } from './calendarPresentation.js'
 import { acquireBodyScrollLock } from './dialogScrollLock.js'
 import { contactLinks } from './contactLinks.js'
 import Icon from '../ui/icons.jsx'
 import ClientNotesSection from './ClientNotesSection.jsx'
 import ShareBooking from './ShareBooking.jsx'
+import SendReminder from './SendReminder.jsx'
 
 // How a booking was made, in words. A booking made by a client's own AI assistant (through the connector at /mcp) is 'ai_assistant'.
 const SOURCE_NAMES = { web: 'Online booking', ai_assistant: "Client's AI assistant" }
 export default function BookingDetails({ booking: b, close, payment, lifecycle, review, address, contact, openClient, returnFocus, history }) {
   const ref = useRef(null)
+  const [reminding, setReminding] = useState(false)
   useEffect(() => {
     const dialog = ref.current
     const opener = returnFocus || document.activeElement
@@ -25,7 +27,7 @@ export default function BookingDetails({ booking: b, close, payment, lifecycle, 
   const state = bookingState(b)
   const email = b.booking_email_snapshot || b.clients?.email
   return <dialog className="admin-details" ref={ref} onCancel={close} aria-labelledby="booking-title">
-    <header className="admin-details-bar"><button onClick={close} aria-label="Close details"><span aria-hidden="true" className="close-x">×</span> Close</button><div className="admin-details-when"><div><strong>{dateLabel(b.date)}</strong><span>{time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</span></div><ShareBooking key={`${b.id}|${b.updated_at}|${b.booking_payments?.updated_at || ''}`} booking={b} /></div></header>
+    <header className="admin-details-bar"><button onClick={close} aria-label="Close details"><span aria-hidden="true" className="close-x">×</span> Close</button><div className="admin-details-when"><div><strong>{dateLabel(b.date)}</strong><span>{time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</span></div><ShareBooking key={`${b.id}|${b.updated_at}|${b.booking_payments?.updated_at || ''}`} booking={b} remind={() => setReminding(true)} /></div></header>
     <div className="admin-details-content">
       <section className="admin-details-client"><h2 id="booking-title">{openClient && b.clients?.id ? <button type="button" className="admin-client-name-link" aria-label={`${clientName(b)}, open client page`} onClick={() => openClient(b.clients.id)}>{clientName(b)} <span aria-hidden="true">›</span></button> : clientName(b)}</h2>
         <p className="admin-when">{dateLabel(b.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {time(b.start_minutes)}–{time(b.start_minutes + b.treatment_duration_minutes)}</p>
@@ -53,5 +55,6 @@ export default function BookingDetails({ booking: b, close, payment, lifecycle, 
       {b.cancelled_at && <section className="admin-metadata"><h3>Cancellation</h3><p>Cancelled: {stamp(b.cancelled_at)}</p><p>Cancelled by: {label(b.cancelled_by_actor_type)}</p>{b.cancellation_initiated_by && <p>Requested by: {label(b.cancellation_initiated_by)}</p>}{b.cancellation_reason && <p>Reason: {b.cancellation_reason}</p>}</section>}
       {history}
     </div>
+    {reminding && <SendReminder booking={b} close={() => setReminding(false)} />}
   </dialog>
 }

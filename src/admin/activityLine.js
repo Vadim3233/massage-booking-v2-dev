@@ -47,7 +47,10 @@ const EVENTS = {
   'booking.receipt_issued': row => [`Receipt made${row.payload?.number ? ` · ${row.payload.number}` : ''}`, 'receipt'],
   'booking.receipt_emailed': () => ['Receipt emailed', 'receipt'],
   'booking.receipt_edited': () => ['Receipt corrected', 'receipt'],
-  'booking.reminder': () => ['Reminder sent', 'send'],
+  'booking.reminder': () => ['Morning reminder email', 'send'],
+  // Vadim opened the appointment reminder in WhatsApp, shared it or copied it (20270104100000_appointment_reminder.sql). The app cannot see
+  // whether Send was pressed, so it says what it knows.
+  'booking.reminder_shared': row => [`Reminder · ${{ whatsapp: 'WhatsApp opened', share: 'shared', copy: 'copied' }[row.payload?.channel] || 'sent'}`, 'send'],
   'booking.review_request': () => ['Google review invite sent', 'send'],
   // Vadim opened the new-time or cancellation message in WhatsApp, shared it or copied it (20270102100000_client_change_message.sql). The app
   // cannot see whether Send was pressed, so it says what it knows.
@@ -130,7 +133,7 @@ function amountOf(row) {
     'booking.extended': p.price_gbp, 'booking.extension_removed': p.price_gbp, 'booking.services_changed': p.total_gbp, 'booking.travel_fee_removed': p.total_gbp,
     'booking.late_fee_settled': p.action === 'received' ? p.late_fee_due_gbp : undefined }[row.event_type]
   if (value !== undefined && value !== null) return pounds(value)
-  if (row.event_type?.startsWith('client.') || row.event_type?.startsWith('gift.') || row.event_type === 'booking.reminder' || row.event_type === 'booking.review_request') return ''
+  if (row.event_type?.startsWith('client.') || row.event_type?.startsWith('gift.') || ['booking.reminder', 'booking.reminder_shared', 'booking.review_request'].includes(row.event_type)) return ''
   return row.booking_total != null ? pounds(row.booking_total) : ''
 }
 

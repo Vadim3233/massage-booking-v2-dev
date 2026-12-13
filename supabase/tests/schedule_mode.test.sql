@@ -63,7 +63,7 @@ select pg_temp.set_day(date '2031-06-09', 'chain');
 select pg_temp.set_day(date '2031-06-10', 'flexible');
 select pg_temp.book(date '2031-06-09', 600); select pg_temp.book(date '2031-06-09', 1080);
 select pg_temp.book(date '2031-06-10', 600); select pg_temp.book(date '2031-06-10', 1080);
-select is(pg_temp.times(date '2031-06-09'), array[]::integer[], 'Chain: bookings at 10:00 and 18:00 leave nothing, because the ends of the day are already used');
+select is(pg_temp.times(date '2031-06-09'), array[720, 960], 'Chain: bookings at 10:00 and 18:00 use both ends of the day, so the gap is offered at the times snug against them, 12:00 and 16:00 (owner rule, 11 Dec 2026)');
 select is(pg_temp.times(date '2031-06-10'), pg_temp.range(720, 960), 'Flexible: the gap between them is offered, from an hour after the first ends to an hour before the second starts');
 
 -- A gap that is exactly big enough
@@ -71,7 +71,7 @@ select pg_temp.set_day(date '2031-06-16', 'chain');
 select pg_temp.set_day(date '2031-06-17', 'flexible');
 select pg_temp.book(date '2031-06-16', 600); select pg_temp.book(date '2031-06-16', 840);
 select pg_temp.book(date '2031-06-17', 600); select pg_temp.book(date '2031-06-17', 840);
-select is(pg_temp.times(date '2031-06-16'), array[960], 'Chain: bookings at 10:00 and 14:00 leave only the time after the last one');
+select is(pg_temp.times(date '2031-06-16'), array[720, 960], 'Chain: bookings at 10:00 and 14:00 leave the exact gap at 12:00 and the time after the last one');
 select is(pg_temp.times(date '2031-06-17'), array[720] || pg_temp.range(960, 1140), 'Flexible: a gap with exactly an hour of travel on each side is offered (12:00), as well as the times after the last booking');
 select ok(pg_temp.times(date '2031-06-16') <@ pg_temp.times(date '2031-06-17'), 'And a flexible day again offers everything the chain day would');
 

@@ -181,7 +181,8 @@ export function getAvailableTimes({
 
   // Existing chain:
   // confirmed bookings and active holds both participate in the chain.
-  // Only the outer boundaries are exposed publicly; internal gaps remain hidden.
+  // The two outer ends are offered, and gaps between appointments at the
+  // times snug against a neighbour (see below).
   const chainStart = Math.min(...chainStarts)
   const chainEnd = Math.max(...chainEnds)
 
@@ -212,6 +213,42 @@ export function getAvailableTimes({
   ) {
     availableTimes.push(minutesToTime(beforeChainStart))
   }
+
+  // Gaps between appointments (owner's rule, 11 Dec 2026): the times snug
+  // against a neighbour, straight after the travel from the appointment
+  // before or ending straight before the travel to the appointment after.
+  // Room for travel on both sides of every appointment, inside the working
+  // hours, and no blocked period over the treatment or the travel either side.
+  const gapCandidates = new Set()
+  chainItems.forEach((item, index) => {
+    gapCandidates.add(chainEnds[index] + travelBufferMinutes)
+    gapCandidates.add(
+      chainStarts[index] - travelBufferMinutes - requestedDurationMinutes
+    )
+  })
+  ;[...gapCandidates]
+    .sort((a, b) => a - b)
+    .forEach((start) => {
+      const end = start + requestedDurationMinutes
+      if (
+        start > chainStart &&
+        end < chainEnd &&
+        start >= workingStart &&
+        end <= workingEnd &&
+        chainItems.every(
+          (item, index) =>
+            end + travelBufferMinutes <= chainStarts[index] ||
+            start >= chainEnds[index] + travelBufferMinutes
+        ) &&
+        !overlapsBlockedPeriod(
+          start - travelBufferMinutes,
+          end + travelBufferMinutes,
+          blockedPeriods
+        )
+      ) {
+        availableTimes.push(minutesToTime(start))
+      }
+    })
 
   const afterReservedStart = chainEnd
   const afterReservedEnd = afterChainTreatmentEnd

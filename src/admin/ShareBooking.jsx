@@ -8,12 +8,13 @@ import { canTellCancelled, movedLately } from './changeMessage.js'
 import { SendButtons } from './TellClient.jsx'
 import { useChangeMessage } from './useChangeMessage.js'
 import { tellClientApi } from './tellClientApi.js'
+import { reminderOffered } from './appointmentReminder.js'
 
 const fallbackBank = paymentConfig(import.meta.env)
 
 // The share button at the top of the booking sheet: WhatsApp the client the booking's details, or share them anywhere (on a computer, copy them). The
 // message is made in one place (Copy puts the same text on the clipboard) (shareBooking.js); nothing is ever sent by itself, and it can still be changed in WhatsApp before sending.
-export default function ShareBooking({ booking, wordingApi = shareMessageApi, tellApi = tellClientApi }) {
+export default function ShareBooking({ booking, wordingApi = shareMessageApi, remind, tellApi = tellClientApi }) {
   const [open, setOpen] = useState(false)
   // "Send the new time…" (a booking that was moved and is still to come), or the cancellation message (a cancelled booking): the same messages
   // as the card that follows a move or a cancellation (TellClient.jsx).
@@ -55,6 +56,7 @@ export default function ShareBooking({ booking, wordingApi = shareMessageApi, te
   }, [open, cancelled, wording, wordingApi])
   const [said, setSaid] = useState('')
   const wrap = useRef(null)
+  const button = useRef(null)
   // The bank details are only needed when a transfer is still due; they are the ones the client's own booking page shows, read with the Admin's own
   // reader (get_bank_details answers only someone with a client record, which the Admin may not have).
   useEffect(() => {
@@ -93,13 +95,16 @@ export default function ShareBooking({ booking, wordingApi = shareMessageApi, te
     try { await navigator.clipboard.writeText(text); setSaid('Copied') } catch { setSaid('Could not copy. Try again.') }
   }
   return <div className="admin-share" ref={wrap}>
-    <button type="button" className="admin-share-button" aria-label={cancelled ? 'Tell the client it is cancelled' : 'Share booking details'} aria-expanded={open} onClick={() => { setSaid(''); setChange(null); setMoved(false); setOpen(value => !value) }}><Icon name="share" size={20} /></button>
+    <button type="button" ref={button} className="admin-share-button" aria-label={cancelled ? 'Tell the client it is cancelled' : 'Share booking details'} aria-expanded={open} onClick={() => { setSaid(''); setChange(null); setMoved(false); setOpen(value => !value) }}><Icon name="share" size={20} /></button>
     {open && changeMessage && <div className="admin-share-menu" ref={menu}>
       <p>{changeMessage === 'moved' ? 'The new time' : 'Cancellation message'}</p>
       {changeText ? <SendButtons booking={booking} message={changeMessage} text={changeText} api={tellApi} compact onSent={channel => { if (channel === 'whatsapp') setOpen(false) }} /> : <p role="status">Writing the message…</p>}
       {!cancelled && <button type="button" onClick={() => setChange(null)}><Icon name="left" size={18} />Back</button>}
     </div>}
     {open && !changeMessage && canShare(booking) && <div className="admin-share-menu" ref={menu}>
+      {/* A friendly reminder of an appointment still to come (SendReminder), first, as it is what is wanted most before a session. The share
+          button takes the focus first, as this menu is gone once the reminder opens, so focus comes back to it when the reminder closes. */}
+      {remind && reminderOffered(booking) && <button type="button" onClick={() => { button.current?.focus(); setOpen(false); remind() }}><Icon name="bell" size={18} />Send reminder</button>}
       {waiting ? <p role="status">Getting the details…</p> : <>
         {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}><Icon name="chat" size={18} />WhatsApp client</a>}
         <button type="button" onClick={share}><Icon name="share" size={18} />Share…</button>

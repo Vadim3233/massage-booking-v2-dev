@@ -39,8 +39,10 @@ describe('a line of the record', () => {
     const paid = describeLine(row({ event_type: 'booking.bank_transfer_received', actor: 'admin', payload: { amount_gbp: 125 } }))
     expect([paid.what, paid.amount, paid.alert, paid.actorLabel]).toEqual(['Marked paid', '£125', false, 'You'])
     const reminder = describeLine(row({ event_type: 'booking.reminder', actor: 'system', sent: [{ channel: 'email', status: 'failed' }] }))
-    expect([reminder.what, reminder.actorLabel, reminder.amount]).toEqual(['Reminder sent', 'Automatic', ''])
+    expect([reminder.what, reminder.actorLabel, reminder.amount]).toEqual(['Morning reminder email', 'Automatic', ''])
     expect(reminder.tags).toEqual([{ text: 'not sent', tone: 'late' }])
+    const own = describeLine(row({ event_type: 'booking.reminder_shared', actor: 'admin', payload: { channel: 'whatsapp' } }))
+    expect([own.what, own.actorLabel, own.amount]).toEqual(['Reminder · WhatsApp opened', 'You', ''])
   })
   it('names a booking made through the client\'s AI assistant, and contact changes old → new', () => {
     expect(describeLine(row({ via: 'ai' })).actorLabel).toBe('Client · via AI')

@@ -46,7 +46,7 @@ describe('why a free time is still unusual', () => {
     expect(unusualNotes(1050, 60, day({ blocks: [repeat] }))).toEqual(['Outside your working hours (14:30–17:30).', 'During "Held for Amelia Hart (repeat)" (17:30–18:30).'])
   })
   it('still says something when nothing is wrong except that it is not a usual time', () => {
-    expect(unusualNotes(1020, 30, day({ working: { open: true, start: 870, end: 1200 } }))).toEqual(['The booking page only offers times just before your first appointment or just after your last one.'])
+    expect(unusualNotes(1020, 30, day({ working: { open: true, start: 870, end: 1200 } }))).toEqual(['The booking page offers times next to your appointments (before the first, after the last, or right next to one in a gap), not in the middle of a gap.'])
     expect(unusualNotes(900, 60, day({ booked: [] }))).toEqual(['Not your usual start time for this day.'])
   })
 })

@@ -180,7 +180,7 @@ Suggested columns:
 - `start_mode text` — `flexible` or `fixed`
 - `fixed_start_minutes integer null`
 - `anchor_release_minutes integer null` — 0–1439, only with `start_mode = 'fixed'`: if nobody has booked the first appointment by this time on the day before (London time), an empty day is offered as `flexible` from then on
-- `schedule_mode text not null default 'chain'` — `chain` or `flexible`: once there are appointments, `chain` offers only the two ends of the day's run and `flexible` also offers every half hour in the gaps that leaves room for travel on both sides
+- `schedule_mode text not null default 'chain'` — `chain` or `flexible`: once there are appointments, `chain` offers the two ends of the day's run and, since ADR-122, gap times snug against a neighbour; `flexible` offers every half hour in the gaps that leaves room for travel on both sides
 - timestamps
 
 ### `working_hours_overrides`
