@@ -492,6 +492,31 @@
 /* The status and Directions share one band at the foot of the card, so they line up and neither covers the text above. */
 .admin-shell .admin-card-wrap.has-directions .admin-card { padding-bottom: 3px; }
 .admin-card-wrap.has-directions .admin-card-foot { min-height: 36px; margin-top: 0; }
+/* "Remind" (Agenda, today's and tomorrow's appointments): a quieter pill just left of Directions, or in its place when there is none. */
+.admin-shell .admin-card-remind { position: absolute; right: 8px; bottom: 3px; z-index: 1; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px 0 9px; border: 1.5px solid var(--primary-line); border-radius: var(--radius-pill); background: var(--surface); color: var(--primary); font: 600 13px/1 var(--font-ui); }
+.admin-shell .admin-card-remind:hover { background: var(--primary-soft); }
+.admin-shell .admin-card-remind::after { content: ''; position: absolute; inset: -4px; }
+.admin-shell .admin-card-wrap.has-directions .admin-card-remind { right: 122px; }
+.admin-card-wrap.has-remind .admin-status, .admin-card-wrap.has-remind .admin-status-pair { max-width: calc(100% - 100px); white-space: normal; border-radius: var(--radius); }
+.admin-card-wrap.has-remind.has-directions .admin-status, .admin-card-wrap.has-remind.has-directions .admin-status-pair { max-width: calc(100% - 214px); }
+.admin-card-wrap.has-remind.has-directions .admin-status-pair .admin-status { max-width: 100%; }
+.admin-shell .admin-card-wrap.has-remind .admin-card { padding-bottom: 3px; }
+.admin-card-wrap.has-remind .admin-card-foot { min-height: 36px; margin-top: 0; }
+/* On the narrowest phones (320px) Remind and Directions together leave the status too little room ("Cash approved" ran under Remind), so
+   there they get a row of their own under the status. */
+@media (max-width: 359px) {
+  .admin-shell .admin-card-wrap.has-remind .admin-card { padding-bottom: 46px; }
+  .admin-card-wrap.has-remind .admin-status, .admin-card-wrap.has-remind .admin-status-pair,
+  .admin-card-wrap.has-remind.has-directions .admin-status, .admin-card-wrap.has-remind.has-directions .admin-status-pair { max-width: 100%; }
+}
+/* Send reminder: what was already sent, then the message as it will read. Opened from the booking sheet it sits inside .admin-details, whose
+   list and link rules (indent, inline-block links) must not reach it, hence the .admin-send-reminder prefix. */
+.admin-send-reminder .admin-reminder-sent { display: grid; gap: 4px; margin: 10px 0; padding: 0; list-style: none; font-size: 14px; color: var(--ink-soft); }
+.admin-send-reminder .admin-reminder-sent li { display: flex; align-items: center; gap: 6px; }
+.admin-send-reminder .admin-share-preview { max-height: 42dvh; overflow: auto; margin-top: 10px; }
+.admin-send-reminder .admin-payment-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-send-reminder .admin-payment-buttons a.btn { display: inline-flex; flex: 1 1 140px; padding-block: 0; }
+@media (max-width: 767px) { .admin-send-reminder .admin-payment-buttons a.btn { flex: 0 0 auto; width: 100%; } }
 
 /* Alerts sit under the day they were raised on, with the same day headings as the Agenda. */
 .admin-alerts-day .admin-alerts { margin: 6px 0 14px; }

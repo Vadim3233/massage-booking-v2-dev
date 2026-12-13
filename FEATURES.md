@@ -1,6 +1,6 @@
 # VadMassage booking app: feature catalogue
 
-Last updated: 6 December 2026 (The session day as the bank transfer reference).
+Last updated: 13 December 2026 (Send reminder: a WhatsApp reminder of an appointment).
 
 This is a plain-English list of everything the app does today, grouped by area. Each entry says what the feature does, why it was built, where it was built (the pull request, or "PR", and any database change, called a "migration"), and what would need to become a **setting** if the same feature were offered to other therapists in a general app.
 
@@ -338,6 +338,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Why:** Fewer missed appointments.
 - **Built in:** PR #27, `20261029100000_day_of_reminders.sql` (ADR-044).
 - **For a general app:** when to remind (Vadim chose the morning of the day only), the wording.
+
+### Send reminder (WhatsApp reminder of an appointment)
+- **What it does:** On a confirmed appointment that has not started, the share button on the booking has "Send reminder", and today's and tomorrow's Agenda cards have a small "Remind" beside Directions. It shows a friendly reminder written out for Vadim ("Hi Richard! Just a friendly reminder of your massage today 😊", the day and time in bold, address, treatment and length, the money, the free-cancellation time while it is still free, the "Add it to your calendar" link, "See you at 14:00!", "Warm wishes, Vadim") with WhatsApp client, Share… and Copy. The money line follows the booking: paid ("✅ Paid, thank you"), covered by a gift voucher, cash to have ready, a transfer being checked, an extra still owed, a later session paid after an earlier one ("Nothing to pay yet"), or the amount in bold with the bank details, the Wise line and the session-day reference while a transfer is due. Above the message it says what the client already got ("Emailed automatically today at 08:00", "You opened a reminder in WhatsApp today at 11:40"), counting only what was sent since the booking last moved, so a reminder is not sent twice. Opening it leaves a quiet line in the booking's History ("Reminder · WhatsApp opened", shared or copied); nothing is sent by the app itself. In History and Alerts the automatic morning email now reads "Morning reminder email".
+- **Why:** Vadim wanted to remind a client on the day and had no button for it (13 Dec 2026). Booking apps (Fresha, Booksy, Setmore, Square, Timely, Acuity) send automatic email or SMS reminders; this adds the personal WhatsApp touch with payment details and the calendar link, and knows what the automatic email already did.
+- **Built in:** PR (this one), `20270104100000_appointment_reminder.sql` (History line only; the reminder works without it).
+- **For a general app:** the wording, which days get a quick Remind button (today and tomorrow here), whether to mention the free-cancellation time, an optional automatic day-before reminder (offered, not chosen).
 
 ### Client updates on Telegram
 - **What it does:** A client can press "Get updates on Telegram" and from then on gets every booking message there too, from a bot just for clients. /stop turns it off. Vadim can also send a client a one-time Telegram link from their page.
