@@ -75,7 +75,7 @@ export function shareMessageProblem(text) {
 
 // The details to pay to, short (the {payment} line above already says how much and that it is a bank transfer), with the Wise line when a
 // link is saved. Nothing unless a transfer is still due.
-function bankLines(booking, bank) {
+export function bankLines(booking, bank) {
   if (!transferDue(booking) || !bank?.configured) return ''
   const lines = [`Name: ${bank.accountName}`, `Sort code: ${bank.sortCode}`, `Account: ${bank.accountNumber}`, `Reference: ${bookingPayReference(booking)}`]
   const wise = wiseLines(bank.wiseLink)

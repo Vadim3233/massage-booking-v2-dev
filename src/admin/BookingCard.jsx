@@ -12,6 +12,8 @@ import { peopleShort } from '../booking/bookingWords.js'
 import ExtendDialog from './ExtendDialog.jsx'
 import { bookingPayReference } from '../lib/payReference.js'
 import { canExtend, extraBadge } from './extendApi.js'
+import { remindSoon } from './appointmentReminder.js'
+import SendReminder from './SendReminder.jsx'
 
 // One appointment as a card, as wide as the screen allows. Its time is at the top of the card, so a list of cards needs no column of times
 // beside it: when the treatment starts and ends, then how long it is. Tapping the card opens the details. An appointment still to come also
@@ -26,7 +28,10 @@ import { canExtend, extraBadge } from './extendApi.js'
 // Cash agreed for the appointment is not income until it is received: once the appointment has started, the card offers Cash received
 // (the same action as Mark payment received on the booking), after a question, so it is one tap from the list. A confirmed booking whose
 // bank transfer is still to come ("Confirm, pay later") offers Mark paid the same way once the appointment is over (before that, the booking has it).
-export default function BookingCard({ booking, open, now, tag, changed }) {
+// `remind` (the Agenda only): today's and tomorrow's confirmed appointments still to come get a small "Remind" beside Directions, opening the
+// ready-written WhatsApp reminder (SendReminder) without opening the booking.
+export default function BookingCard({ booking, open, now, tag, changed, remind }) {
+  const [reminding, setReminding] = useState(false)
   const [refunding, setRefunding] = useState(false)
   const refundable = Boolean(changed) && lifecycleActions(booking).includes('refund')
   const [receiving, setReceiving] = useState(false)
@@ -66,9 +71,10 @@ export default function BookingCard({ booking, open, now, tag, changed }) {
     toast(isError ? text : `Extra time added · ${clientName(booking)}`)
     await changed()
   }
+  const remindable = Boolean(remind) && remindSoon(booking, now || new Date()) && !refundable && !cashShown && !transferDue && !extendable
   const where = shortWhere(booking.address_snapshot)
   const extras = booking.booking_status === 'cancelled' ? [] : extrasList(booking)
-  return <div className={`admin-card-wrap ${directions ? 'has-directions' : ''} ${refundable || cashShown || transferDue || extendable ? 'has-card-action' : ''}`}>
+  return <div className={`admin-card-wrap ${directions ? 'has-directions' : ''} ${refundable || cashShown || transferDue || extendable ? 'has-card-action' : ''} ${remindable ? 'has-remind' : ''}`}>
     <button className={`admin-card ${booking.booking_status === 'cancelled' ? 'cancelled' : ''}`} data-chip={state.chip} data-variant={state.variant} onClick={open}>
       <span className="admin-card-when">
         <span className="admin-card-times">{time(booking.start_minutes)}<span aria-hidden="true"> – </span><span className="admin-sr-only"> to </span>{time(bookingEnd(booking))}</span>
@@ -98,6 +104,8 @@ export default function BookingCard({ booking, open, now, tag, changed }) {
     {extendable && <button type="button" className="admin-card-refund admin-card-extend" aria-label={`Add extra time for ${clientName(booking)}`} onClick={() => setExtending(true)}><Icon name="plus" size={15} />Extra time</button>}
     {extending && <ExtendDialog booking={booking} close={() => setExtending(false)} done={extended} />}
     {refunding && <ActionDialog kind="refund" booking={booking} api={lifecycleApi} close={() => setRefunding(false)} done={refunded} />}
+    {remindable && <button type="button" className="admin-card-remind" aria-label={`Send ${clientName(booking)} a reminder`} onClick={() => setReminding(true)}><Icon name="bell" size={15} />Remind</button>}
+    {reminding && <SendReminder booking={booking} close={() => setReminding(false)} />}
     {directions && <a className="admin-card-directions" href={directions.href} target="_blank" rel="noopener noreferrer" aria-label={`Directions to ${clientName(booking)}`}><Icon name="pin" size={15} />Directions</a>}
   </div>
 }
