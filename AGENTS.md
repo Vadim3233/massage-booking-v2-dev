@@ -33,3 +33,11 @@ The client FAQ (`/faq`, content in `src/client/faq/faqContent.js`) and the Admin
 
 - Whenever a feature ships or changes, add or update its entry in `FEATURES.md` in the same pull request: what it does, why, the PR number and any migration, and what would need to become a setting in a general therapist app.
 - Write it in plain language: Vadim is not a developer.
+
+# Keep LESSONS.md up to date (owner's rule, 2026-12-11)
+
+`LESSONS.md` in the repository root records every bug that mattered: what went wrong, why it happened, and the rule that stops it happening again. Vadim uses it so his general therapist app starts with the fix instead of the bug.
+
+- Every pull request that fixes a bug (including fixes found in a fresh audit or the daily bug scan) adds or updates its entry in `LESSONS.md` in the same pull request, under the right area, with the PR number and ADR if there is one.
+- If the bug teaches a new general rule, add it to "The ten rules to remember most" or update one there.
+- Write it in plain language: Vadim is not a developer. Name the real person and day when there is one.

@@ -11,7 +11,8 @@ Vadim is building a separate, general app for therapists. This file is the menu 
 1. **Pick features by name.** In the other project, tell Claude something like: "Read FEATURES.md in the massage-booking-v2-dev repository and build *Confirm now, pay later* and *Edit hours* for my therapist app." The entry names below are meant to be quoted like that.
 2. **Read the "For a general app" line first.** It lists what is specific to Vadim's business (his name, London, his prices, his rules) and should become an option each therapist sets, rather than being copied as it is.
 3. **Go deeper when building.** Each entry points to its PR number(s) and migration file(s) in this repository. Many also name an ADR number: that is the matching entry in `docs/DECISIONS.md`, which has the full reasoning, the edge cases and what was found in review.
-4. **Copy the idea, not the wording.** Client-facing text here is in Vadim's voice ("Warm wishes, Vadim"). A general app should let each therapist write their own.
+4. **Read LESSONS.md too.** It lists the bugs found in this app and the rule that avoids each one, grouped by area. Read the matching area before building a feature in the new app.
+5. **Copy the idea, not the wording.** Client-facing text here is in Vadim's voice ("Warm wishes, Vadim"). A general app should let each therapist write their own.
 
 Where the files are in this repository: screens in `src/client` (clients) and `src/admin` (Vadim's side), database changes in `supabase/migrations`, background jobs and the AI connector in `api` and `server`.
 
