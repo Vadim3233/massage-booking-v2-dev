@@ -156,6 +156,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** on a phone, a swipe scrolls. Sliding to select needs a press-and-hold first. Test with real touch, not a mouse.
 - **Where:** PR #86, ADR-080.
 
+### Tapping a payment in the Agenda's "Needs you" box did nothing, and New booking hid the day heading
+- **What went wrong:** on 16 December 2026 Vadim tapped Laura de Ganay's row in the "Needs you" box on his phone, twice, and nothing opened. On the same screen the wide "+ New booking" button covered "Today · Wed 16 Dec" and the start of the day below it.
+- **Why:** only the Not yet and Received buttons in that box did anything; the name and the space beside them were plain text. On a phone the buttons drop under the name, leaving a big empty space that looks tappable. The floating New booking button was full width-ish at the top of the page and only shrank after scrolling, so it sat on top of whatever was behind it.
+- **Rule:** anything that looks like a row of a booking opens that booking when tapped, across the whole row, with its own buttons still working. A floating button on a phone stays small (a round +) so it never hides text people need to read.
+- **Where:** this PR.
+
 ### "Telegram updates" appeared many times on a client's page
 - **What went wrong:** the same box repeated, more copies each time something on the page changed.
 - **Why:** three parts of the page shared the same internal name (React "key"), which confuses React.

@@ -394,7 +394,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 5. Admin: calendar and schedule
 
 ### Agenda and Day view
-- **What it does:** The Agenda lists the days ahead with their bookings; the Day view shows one day with bookings, travel and free time. Every day shows its working hours. Blocked time and special days are shown. Switches show every day, or cancelled bookings. "Earlier appointments" loads past days without jumping, and pressing Calendar returns to today. A "Needs you" box shows what waits for Vadim.
+- **What it does:** The Agenda lists the days ahead with their bookings; the Day view shows one day with bookings, travel and free time. Every day shows its working hours. Blocked time and special days are shown. Switches show every day, or cancelled bookings. "Earlier appointments" loads past days without jumping, and pressing Calendar returns to today. A "Needs you" box shows what waits for Vadim. Tapping a row in that box (anywhere except its buttons) opens the booking (December 2026). On a phone the New booking button is a round + so it never covers the day heading or a card (December 2026).
 - **Why:** The diary is the screen Vadim uses most, on his phone.
 - **Built in:** PR #8, PR #26 (ADR-043), PR #33, PR #35, PR #41 (ADR-050), PR #56 (`20261105100000_day_hours.sql`, ADR-061), PR #98.
 - **For a general app:** nothing specific.
