@@ -60,7 +60,8 @@ function readShowEvery() {
 
 // What needs the Admin, first thing: declared transfers and cash requests, each one tap and a confirmation away, or "Not yet" to be reminded later.
 // A payment put off leaves this box; focus then goes to the box's heading, or to the page's own when nothing is left in it.
-function ToCheck({ toCheck, checked, seeAll }) {
+// Tapping anywhere on a row (its name, its date line, or the empty space beside the buttons) opens that booking; the buttons keep their own job.
+function ToCheck({ toCheck, checked, seeAll, openBooking }) {
   if (!toCheck?.needs.length) return null
   const shown = toCheck.needs.slice(0, 2)
   const count = toCheck.needs.length
@@ -74,10 +75,10 @@ function ToCheck({ toCheck, checked, seeAll }) {
       {count > shown.length && <button className="btn--quiet admin-link-button more" onClick={seeAll}>See all {count}</button>}
     </div>
     <ul role="list">{shown.map(booking => <li key={booking.id}>
-      <div className="admin-tocheck-who">
+      <button type="button" className="admin-tocheck-who" onClick={() => openBooking(booking.id)}>
         <strong>{clientName(booking)}</strong>
         <span className="when">{dateLabel(booking.date)} · {time(booking.start_minutes)} · {booking.booking_payments.method === 'cash' ? 'Cash request' : 'Bank transfer'} · {money(booking.total_gbp)}</span>
-      </div>
+      </button>
       <PaymentActions booking={booking} refresh={checked} only={['verify', 'approve', 'receiveBank']} compact later onReminded={moved} />
     </li>)}</ul>
   </section>
@@ -223,7 +224,7 @@ export default function Agenda({ openBooking, openDay, revision, toCheck, checke
     {error && <div role={data ? 'status' : 'alert'} className="error"><p>{data ? 'Could not refresh the agenda just now.' : 'Could not load the agenda. Please check your connection and try again.'}</p><button className="btn--small" onClick={() => { quiet.asked(); reread() }}>Try again</button></div>}
 
     {data && <>
-      <ToCheck toCheck={toCheck} checked={checked} seeAll={seeAll} />
+      <ToCheck toCheck={toCheck} checked={checked} seeAll={seeAll} openBooking={openBooking} />
       <div className="admin-agenda-actions">
         <button className="btn--quiet btn--small admin-agenda-earlier" disabled={Boolean(paging)} onClick={() => extend('older')}>{paging === 'older' ? 'Loading earlier…' : 'Earlier appointments'}</button>
         <button className="btn--quiet btn--small" disabled={refreshing} onClick={() => { quiet.asked(); setRefreshing(true); reread() }}><Icon name="refresh" size={18} />{refreshing ? ' Refreshing…' : ' Refresh'}</button>
