@@ -3,6 +3,7 @@ import { money } from '../bookingDraft.js'
 import { cancellationNote } from '../../bookingRules.js'
 import { friendlyError } from '../friendlyError.js'
 import { PriceSummary } from './ReviewStep.jsx'
+import { congestionFree } from '../bookingApi.js'
 import { giftLines } from '../giftCode.js'
 import { GiftPriceLines } from './GiftPanel.jsx'
 import BankDetails from './BankDetails.jsx'
@@ -27,7 +28,7 @@ function MethodChoice({ cash, locked, choose, after, cashOk = true }) {
 }
 const FIRST_VISIT_NOTE = "For your first visit, please pay by bank transfer to secure your booking. I'll confirm it as soon as the money arrives. Cash is welcome from your second visit."
 
-export default function PaymentStep({ rules, draft, quote, quoteError, bank, api, store, finalize, held, error, chooseTimeAgain }) {
+export default function PaymentStep({ rules, catalogue, draft, quote, quoteError, bank, api, store, finalize, held, error, chooseTimeAgain }) {
   const [acknowledged, setAcknowledged] = useState(false)
   const [termsHint, setTermsHint] = useState(false)
   const termsBox = useRef(null)
@@ -62,7 +63,7 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
   useEffect(() => { if (!draft.bookingId && !quote && !quoteError) store.refreshQuote() }, [draft.bookingId, quote, quoteError, store])
   // With a gift voucher that pays it all, there is nothing to pay: the booking is confirmed as soon as it is made.
   const freeGift = Boolean(draft.gift) && quote && Number(quote.to_pay_gbp) === 0
-  if (!draft.bookingId) return <><h1 tabIndex={-1}>One last <em>step</em></h1><PriceSummary quote={quote} quoteError={quoteError} retry={store.retryQuote} />
+  if (!draft.bookingId) return <><h1 tabIndex={-1}>One last <em>step</em></h1><PriceSummary quote={quote} quoteError={quoteError} retry={store.retryQuote} noCongestion={congestionFree(draft, catalogue, quote)} />
     {draft.gift && <GiftPriceLines lines={giftLines(quote)} from={draft.gift.from} />}
     <p>{draft.pending ? "The connection dropped before I could tell whether your appointment was reserved. Please try again; you won't be booked twice."
       : freeGift ? `Your gift voucher from ${draft.gift.from} pays for it all, so there is nothing to pay. Press the button and your appointment is confirmed.`

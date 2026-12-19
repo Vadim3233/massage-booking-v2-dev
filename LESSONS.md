@@ -87,6 +87,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** money "said sent" is not money received. Treat it as unpaid for changes, and tell the client plainly what to do if they already sent the old amount.
 - **Where:** PR #160.
 
+### The congestion charge was added on a Sunday evening
+- **What went wrong:** Sabri's Sunday 13 Dec 7:30pm visit in Mayfair cost £18 more than it should: the congestion charge stops at 6pm on Sundays.
+- **Why:** the charge was stored as a fixed amount per area. The price never looked at the day or time.
+- **Rule:** a charge that depends on time (congestion, parking, peak hours) is worked out from the visit's day and time, wherever the price is made: the quote, the booking, and every move. Count the therapist's travel time either side.
+- **Where:** PR (this one), `20270105100000_congestion_charge_hours.sql`.
+
 ### Clients did not type the long payment reference
 - **What went wrong:** Vadim could not tell which session a transfer was for, especially with several sessions paid one at a time.
 - **Why:** the reference (VDM-...) was long, and clients skip things that look like codes.

@@ -1,5 +1,5 @@
 import { activeHold, allowedStep, draftKey, durationOf, newDraft, newSession, restoreDraft } from './bookingDraft.js'
-import { finalizeParams, quoteParams } from './bookingApi.js'
+import { finalizeParams, quoteKey } from './bookingApi.js'
 import { friendlyError } from './friendlyError.js'
 
 const holdReleasedMessage = 'Your selected time was released. Please choose an available time to continue.'
@@ -39,9 +39,9 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
   }
   // Keeps the price on the review page up to date without locking the screen. A price for choices that have since changed is dropped.
   function refreshQuote() {
-    const key = JSON.stringify(quoteParams(state.draft))
+    const key = quoteKey(state.draft)
     if (quoting?.key === key) return quoting.promise
-    const current = () => JSON.stringify(quoteParams(state.draft)) === key
+    const current = () => quoteKey(state.draft) === key
     const promise = api.quote(state.draft).then(
       (quote) => { if (current()) publish({ quote, quoteError: '' }); return quote },
       () => { if (current()) publish({ quoteError: "I couldn't update the price just now." }) },
@@ -173,7 +173,10 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
       if (state.draft.pending || state.draft.bookingId) return
       const hold = await api.hold(date, start, durationOf(state.draft), clientKey)
       // create_booking_hold atomically replaces any previous hold for this key.
+      const moved = date !== state.draft.date || start !== state.draft.start
       save({ ...state.draft, date, start, rehold: null, hold: { ...hold, extension_used: hold.hold_id === state.draft.hold?.hold_id && state.draft.hold.extension_used } })
+      // The price can depend on the time (the congestion charge), so a new time is priced again.
+      if (moved) publish({ quote: null, quoteError: '' })
       return true
     }) },
     // A special-price offer's link was opened. A booking already under way for something else is let go of (its typed details are kept),

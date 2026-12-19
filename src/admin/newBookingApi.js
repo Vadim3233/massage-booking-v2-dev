@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase.js'
-import { createBookingApi, quoteParams, unwrap } from '../client/booking/bookingApi.js'
+import { createBookingApi, quoteParams, unwrap, visitTime, withTimeFallback } from '../client/booking/bookingApi.js'
 import { withGuestNames } from '../booking/guestNames.js'
 import { clientLabel } from './newBooking/presentation.js'
 
@@ -47,7 +47,8 @@ export function createAdminNewBookingApi(client) {
     },
     createClient: (details, requestId) => one(client.rpc('admin_create_client', { p_details: details, p_request_id: requestId })),
     // The quote is for the client chosen, so one with "No travel fee" is quoted without it.
-    quote: draft => one(client.rpc('admin_quote_booking', { ...quoteParams(draft), p_client_id: draft.client?.id || null })),
+    // With the day and time once chosen, so a visit outside the congestion charge hours is quoted without it (20270105100000).
+    quote: draft => withTimeFallback(params => client.rpc('admin_quote_booking', params), { ...quoteParams(draft), p_client_id: draft.client?.id || null }, visitTime(draft)),
     availability: (date, duration) => unwrap(client.rpc('admin_booking_availability', { p_date: date, p_treatment_duration_minutes: duration })),
     // Every half hour of the day, what is booked, her working hours, and which times are usual or overlap another appointment.
     times: (date, duration) => unwrap(client.rpc('admin_booking_times', { p_date: date, p_treatment_duration_minutes: duration })),

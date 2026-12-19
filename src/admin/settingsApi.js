@@ -6,6 +6,7 @@ const SAFE = new Set([
   'Booking ahead must be between 1 and 365 days', 'Notice must be between 0 and 72 hours', 'The free cancellation window must be between 0 and 168 hours',
   'The grace period must be between 0 and 240 minutes', 'A new client may hold between 1 and 10 bookings', 'A returning client may hold as many as a new client, up to 20',
   'Every rule needs a whole number',
+  'Every congestion setting needs a time', 'Travel time must be between 0 and 120 minutes', 'The charge must start before it ends',
 ])
 const GENERIC = 'Could not save. Please check your connection and try again.'
 
@@ -38,6 +39,15 @@ export function validateRules(values) {
   return ''
 }
 
+export const CONGESTION_FIELDS = ['travel_minutes', 'weekday_start', 'weekday_end', 'weekend_start', 'weekend_end']
+
+export function validateCongestion(hours) {
+  if (CONGESTION_FIELDS.some(key => !Number.isInteger(Number(hours[key])) || hours[key] === '' || hours[key] === null)) return 'Choose every time.'
+  if (Number(hours.weekday_start) >= Number(hours.weekday_end)) return 'On weekdays the charge must start before it ends.'
+  if (Number(hours.weekend_start) >= Number(hours.weekend_end)) return 'At weekends the charge must start before it ends.'
+  return ''
+}
+
 export function createSettingsApi(client) {
   async function call(name, args) {
     const { data, error } = await client.rpc(name, args)
@@ -48,6 +58,9 @@ export function createSettingsApi(client) {
     bank: () => call('admin_bank_details'),
     rules: () => call('admin_booking_rules'),
     saveRules: values => call('admin_save_booking_rules', { p_rules: Object.fromEntries(RULE_FIELDS.map(field => [field.key, Number(values[field.key])])) }),
+    // When the congestion charge is charged, and Vadim's travel time either side (20270105100000).
+    congestionHours: () => call('admin_congestion_hours'),
+    saveCongestionHours: hours => call('admin_save_congestion_hours', { p_hours: Object.fromEntries(CONGESTION_FIELDS.map(key => [key, Number(hours[key])])) }),
     saveBank: details => call('admin_save_bank_details', { p_account_name: details.account_name, p_bank_name: details.bank_name || null, p_sort_code: details.sort_code, p_account_number: details.account_number, p_note: details.note || null, p_wise_link: wiseLinkOf(details.wise_link) }),
   }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RULE_FIELDS, settingsApi, validateRules } from './settingsApi.js'
+import { RULE_FIELDS, settingsApi, validateCongestion, validateRules } from './settingsApi.js'
 import { seriesApi, validReminderDays } from './seriesApi.js'
 import { visitorsApi } from './visitorsApi.js'
 
@@ -97,6 +97,53 @@ function LaterSessionsSetting({ api }) {
   </section>
 }
 
+// The congestion charge (20270105100000): an area's charge is only added when the visit, with the travel time before and after it, touches
+// these hours. Bank holidays use the weekend hours, and nothing is charged from Christmas Day to the New Year's Day bank holiday.
+const HALF_HOURS = Array.from({ length: 49 }, (_, index) => index * 30)
+const clock = minutes => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+function CongestionSetting({ api }) {
+  const [hours, setHours] = useState(null)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    let live = true
+    api.congestionHours().then(value => { if (live) setHours(value) }, failure => { if (live) setError(failure.message) })
+    return () => { live = false }
+  }, [api])
+  if (hours === null) return error ? <p role="alert">{error}</p> : null
+  const problem = validateCongestion(hours)
+  const change = key => event => { setMessage(''); setHours({ ...hours, [key]: Number(event.target.value) }) }
+  const time = (key, label) => <label className="admin-field">{label}
+    <select value={hours[key]} disabled={busy} onChange={change(key)}>{HALF_HOURS.map(minutes => <option key={minutes} value={minutes}>{clock(minutes)}</option>)}</select>
+  </label>
+  async function save(event) {
+    event.preventDefault()
+    if (busy || problem) return
+    setBusy(true); setError(''); setMessage('')
+    try { setHours(await api.saveCongestionHours(hours)); setMessage('Saved. New bookings follow these hours. Bookings already made keep their price.') }
+    catch (failure) { setError(failure.message) } finally { setBusy(false) }
+  }
+  return <form className="admin-client-form" onSubmit={save} aria-labelledby="congestion-setting-title">
+    <h2 id="congestion-setting-title">Congestion charge</h2>
+    <p className="admin-detail-hint">An area's congestion charge is only added when the visit falls in these hours, counting your travel time before and after it. Bank holidays use the weekend hours, and there is no charge from Christmas Day to the New Year's Day bank holiday. Clients only see it in the booking summary, never next to the times.</p>
+    <label className="admin-field">Your travel time before and after
+      <select value={hours.travel_minutes} disabled={busy} onChange={change('travel_minutes')}>
+        {[0, 15, 30, 45, 60, 90, 120].map(minutes => <option key={minutes} value={minutes}>{minutes === 0 ? 'None' : `${minutes} minutes`}</option>)}
+      </select>
+      <span className="admin-detail-hint">With 30 minutes and a 6pm end, a 6pm start pays and a 6:30pm start does not.</span>
+    </label>
+    {time('weekday_start', 'Monday to Friday, from')}
+    {time('weekday_end', 'Monday to Friday, until')}
+    {time('weekend_start', 'Weekends and bank holidays, from')}
+    {time('weekend_end', 'Weekends and bank holidays, until')}
+    {problem && <p role="alert" className="admin-field-error">{problem}</p>}
+    {error && <p role="alert" className="admin-field-error">{error}</p>}
+    {message && <p role="status">{message}</p>}
+    <button type="submit" className="btn--primary btn--block" disabled={busy || Boolean(problem)}>{busy ? 'Saving…' : 'Save'}</button>
+  </form>
+}
+
 export default function SettingsRules({ api = settingsApi, repeatApi = seriesApi, eveningApi = visitorsApi }) {
   const [values, setValues] = useState(null)
   const [error, setError] = useState('')
@@ -134,5 +181,6 @@ export default function SettingsRules({ api = settingsApi, repeatApi = seriesApi
     <RepeatSetting api={repeatApi} />
     <EveningSetting api={eveningApi} />
     <LaterSessionsSetting api={eveningApi} />
+    <CongestionSetting api={api} />
   </section>
 }

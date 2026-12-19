@@ -425,8 +425,10 @@ export function createTools({ client, userId, origin = '', env = {}, now = () =>
         // Asked twice (an assistant can retry), the same booking is found and not made again.
         const existing = ((await rpc('list_my_bookings')) || []).find(row => row.date === input.date && row.start_minutes === start && row.booking_status !== 'cancelled')
         if (existing) return { already_booked: true, booking: bookingSummary(existing) }
-        const quote = await api.quote(chosen.draft)
-        if (Math.abs(Number(quote.total_gbp) - Number(input.expected_total_gbp)) > 0.004) {
+        // Priced for the day and time chosen: outside the congestion charge hours the charge comes off, so the total can only be lower
+        // than get_price said. Lower is fine (the card and the booking say the real total); higher means the price changed.
+        const quote = await api.quote({ ...chosen.draft, date: input.date, start })
+        if (Number(quote.total_gbp) - Number(input.expected_total_gbp) > 0.004) {
           throw new ToolProblem(`The total is now ${gbp(quote.total_gbp)}, not ${gbp(input.expected_total_gbp)}. Tell the client the new total and ask again.`)
         }
         // Where the client's app can show a Yes / No card, their tap is the final say (the summary in the chat came first).
@@ -463,6 +465,7 @@ export function createTools({ client, userId, origin = '', env = {}, now = () =>
         const [calendarEvent, telegram] = await Promise.all([calendar(booking).catch(() => null), telegramOffer()])
         return {
           booked: true, booking: bookingSummary(booking), address: chosen.address.address, payment,
+          ...(Number(input.expected_total_gbp) - Number(result.total_gbp) > 0.004 ? { total_note: `The total is ${gbp(result.total_gbp)}, less than quoted: ${Number(quote.congestion_fee_gbp) === 0 && Number(chosen.area.congestion_fee_gbp) > 0 ? 'there is no congestion charge at this time' : 'the price came down'}. Tell the client.` } : {}),
           ...(chosen.outside ? { area_note: 'The address is outside Vadim\'s usual areas: he will check he can come and let the client know before anything is paid.' } : {}),
           add_to_calendar: calendarEvent ? { question: 'Ask the client: shall I add it to your calendar?', ...calendarEvent } : undefined,
           telegram: telegram?.connected === false ? telegram : undefined,

@@ -184,6 +184,7 @@
 .prices > .prices-total { padding-top: 12px; border-bottom: 0; }
 .prices-total dt { color: var(--ink); font-weight: 700; }
 .prices-total dd { color: var(--primary); font-size: 28px; }
+.prices > .prices-good dt, .prices > .prices-good dd { color: var(--ok-ink); font-weight: 600; }
 .price-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); }
 .price-state p { margin: 0; }
 .price-skeleton .skeleton { height: 112px; }

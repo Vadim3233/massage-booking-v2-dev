@@ -74,6 +74,15 @@ describe('booking state transitions', () => {
     expect(api.hold).toHaveBeenCalledWith('2026-10-05', 660, 120, 'opaque-key')
     expect(store.getSnapshot().draft).toMatchObject({ date: '2026-10-05', start: 660, hold: { hold_id: 'hold-2' } })
   })
+  it('prices a new time again, since the congestion charge depends on it, and keeps the price when the same time is held again', async () => {
+    const { store } = fixture()
+    await store.loadQuote()
+    expect(store.getSnapshot().quote).toEqual(quote)
+    await store.selectSlot(600, '2026-10-01')
+    expect(store.getSnapshot().quote).toEqual(quote)
+    await store.selectSlot(1140, '2026-10-01')
+    expect(store.getSnapshot().quote).toBeNull()
+  })
   it('updates the price without locking the screen, and drops a price for choices that have changed', async () => {
     const { store, api } = fixture()
     let answer

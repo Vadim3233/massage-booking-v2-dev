@@ -23,6 +23,33 @@ export function quoteParams(draft) {
   }
 }
 
+// The day and time of the visit, once a time is chosen, so the price knows whether the congestion charge applies (20270105100000: only in
+// the charging hours, with Vadim's travel time either side). Kept apart from quoteParams, which also go to finalize_client_booking.
+export function visitTime(draft) {
+  return draft?.date && Number.isInteger(draft?.start) ? { p_date: draft.date, p_start_minutes: draft.start } : {}
+}
+
+// What the price depends on: the choices and the time.
+export const quoteKey = (draft) => JSON.stringify([quoteParams(draft), visitTime(draft)])
+
+// A database without 20270105100000 does not know the day and time yet: ask again without them (the price is then as it always was).
+export async function withTimeFallback(ask, params, time) {
+  if (!time.p_date) return one(ask(params))
+  try { return await one(ask({ ...params, ...time })) }
+  catch (error) {
+    if (error?.code === 'PGRST202') return one(ask(params))
+    throw error
+  }
+}
+
+// The area has a congestion charge, the time is chosen, and the price has none: the visit is outside the charging hours. Vadim's wish
+// (19 Dec 2026): this is only said in the summary, never next to the times, so it is a nice surprise rather than something to pick by.
+// A special offer's price is all-in anyway, so it is not said there.
+export function congestionFree(draft, catalogue, quote) {
+  const area = catalogue?.areas?.find((item) => item.id === draft.areaId)
+  return Boolean(quote && !draft.offer && visitTime(draft).p_date && Number(area?.congestion_fee_gbp) > 0 && Number(quote.congestion_fee_gbp) === 0)
+}
+
 export function finalizeParams(draft, clientKey, idempotencyKey) {
   return {
     ...quoteParams(draft),
@@ -94,10 +121,11 @@ export function createBookingApi(client) {
     extend: (hold, key) => one(client.rpc('extend_booking_hold', {
       p_hold_id: hold.hold_id, p_hold_token: hold.hold_token, p_client_key: key,
     })),
-    quote: (draft) => one(draft.offer
-      ? client.rpc('quote_offer_booking', { p_offer_code: draft.offer.code, ...quoteParams(draft) })
-      : draft.gift ? client.rpc('quote_gift_booking', { p_gift_code: draft.gift.code, ...quoteParams(draft) })
-        : client.rpc('quote_client_booking', quoteParams(draft))),
+    // A special offer's quote uses the offer's own day and time; the others are given the time chosen.
+    quote: (draft) => draft.offer
+      ? one(client.rpc('quote_offer_booking', { p_offer_code: draft.offer.code, ...quoteParams(draft) }))
+      : draft.gift ? withTimeFallback((params) => client.rpc('quote_gift_booking', params), { p_gift_code: draft.gift.code, ...quoteParams(draft) }, visitTime(draft))
+        : withTimeFallback((params) => client.rpc('quote_client_booking', params), quoteParams(draft), visitTime(draft)),
     // A gift voucher's code: what it gives, or why it cannot be used.
     checkGift: (code) => unwrap(client.rpc('check_gift_code', { p_code: code })),
     // A special-price offer's link (/offer/<code>): what it offers and whether it can still be booked, and holding its time.

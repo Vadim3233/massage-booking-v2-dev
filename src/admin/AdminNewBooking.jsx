@@ -38,7 +38,7 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
   useEffect(() => { current.current = { draft, meaningful } }, [draft, meaningful])
   const duration = draft.sessions.reduce((sum, session) => sum + session.duration_minutes, 0)
   // The client is part of it: one with "No travel fee" is priced without it.
-  const quoteKey = JSON.stringify([draft.areaId, draft.serviceId, draft.sessions, draft.enhancementIds, draft.client?.id || null])
+  const quoteKey = JSON.stringify([draft.areaId, draft.serviceId, draft.sessions, draft.enhancementIds, draft.client?.id || null, draft.date || null, draft.start ?? null])
   const availabilityKey = `${draft.date}:${duration}:${availabilityAttempt}`
   const quote = quoteState?.key === quoteKey ? quoteState.data : null
   const quoteError = quoteState?.key === quoteKey ? quoteState.error : ''

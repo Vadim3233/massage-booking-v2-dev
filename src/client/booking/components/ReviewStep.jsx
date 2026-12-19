@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import RollingFigure from './RollingFigure.jsx'
 import { money, timeLabel, durationOf } from '../bookingDraft.js'
-import { quoteParams } from '../bookingApi.js'
+import { congestionFree, quoteKey } from '../bookingApi.js'
 import { dayParts } from '../dateStrip.js'
 import { guestLabel } from '../../../booking/guestNames.js'
 import { bookingSentence, peopleSentence, treatmentNoun } from '../../../booking/bookingWords.js'
@@ -16,7 +16,8 @@ const PREFERENCE_GROUPS = [
 ]
 
 // The price, with the lines that are nothing left out: a fee of £0.00 is not worth a row.
-export function PriceSummary({ quote, quoteError, retry }) {
+// `noCongestion`: the area has a congestion charge but this visit is outside the charging hours, so it says so.
+export function PriceSummary({ quote, quoteError, retry, noCongestion = false }) {
   if (!quote && quoteError) return <div className="price-state" role="alert"><p>{quoteError}</p><button className="btn--small" onClick={retry}>Try again</button></div>
   if (!quote) return <div className="skeleton-rows price-skeleton" role="status"><span className="sr-only">Updating the price…</span><span className="skeleton" /></div>
   const rows = [
@@ -24,6 +25,7 @@ export function PriceSummary({ quote, quoteError, retry }) {
   ].filter(([, amount, always]) => always || Number(amount) > 0)
   return <dl className="prices">
     {rows.map(([label, amount]) => <div key={label}><dt>{label}</dt><dd>{money(amount)}</dd></div>)}
+    {noCongestion && <div className="prices-good"><dt>No congestion charge for this visit</dt><dd aria-hidden="true">✓</dd></div>}
     <div className="prices-total"><dt>Total</dt><dd className="figure">{money(quote.total_gbp)}</dd></div>
   </dl>
 }
@@ -63,7 +65,7 @@ function PreferenceGroups({ preferences, conflicts, selectedIds, change }) {
 
 export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, navigate, refreshQuote, retryQuote, next }) {
   const total = durationOf(draft)
-  const choices = JSON.stringify(quoteParams(draft))
+  const choices = quoteKey(draft)
   // The price follows the choices by itself, a moment after the last change, so there is no button to remember.
   useEffect(() => {
     if (quote || quoteError) return undefined
@@ -123,7 +125,7 @@ export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, 
     </section>}
     <label className="field-note">Anything I should know? (optional)<textarea maxLength={4000} rows={3} value={draft.note} onChange={(event) => edit({ note: event.target.value })} /></label>
     <p className="fine">If anything medical affects your treatment, it's best to tell me directly rather than write it here.</p>
-    <PriceSummary quote={quote} quoteError={quoteError} retry={retryQuote} />
+    <PriceSummary quote={quote} quoteError={quoteError} retry={retryQuote} noCongestion={congestionFree(draft, catalogue, quote)} />
     {draft.gift && <GiftPriceLines lines={giftLines(quote)} from={draft.gift.from} />}
     <p className="sr-only" role="status">{quote ? `${draft.gift ? 'To pay' : 'Total'} ${money(quote.to_pay_gbp ?? quote.total_gbp)}` : ''}</p>
     <div className="action-bar">

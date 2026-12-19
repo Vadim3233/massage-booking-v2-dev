@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSettingsApi, RULE_FIELDS, validateBank, validateRules } from './settingsApi.js'
+import { createSettingsApi, RULE_FIELDS, validateBank, validateCongestion, validateRules } from './settingsApi.js'
 
 const rules = (overrides = {}) => ({ booking_horizon_days: '40', minimum_notice_hours: '2', free_cancellation_hours: '24', grace_minutes: '60', new_client_booking_limit: '1', returning_client_booking_limit: '5', ...overrides })
 
@@ -43,5 +43,20 @@ describe('what is sent and shown', () => {
     const failing = message => createSettingsApi({ rpc: async () => ({ error: { message } }) })
     await expect(failing('Notice must be between 0 and 72 hours').saveRules(rules())).rejects.toThrow('Notice must be between 0 and 72 hours')
     await expect(failing('permission denied for table business_settings').saveRules(rules())).rejects.toThrow('Could not save. Please check your connection and try again.')
+  })
+})
+
+describe('the congestion charge hours', () => {
+  const hours = { travel_minutes: 30, weekday_start: 420, weekday_end: 1080, weekend_start: 720, weekend_end: 1080 }
+  it('accepts TfL\'s hours and 30 minutes of travel', () => { expect(validateCongestion(hours)).toBe('') })
+  it('wants the charge to start before it ends', () => {
+    expect(validateCongestion({ ...hours, weekday_start: 1080 })).toBe('On weekdays the charge must start before it ends.')
+    expect(validateCongestion({ ...hours, weekend_end: 600 })).toBe('At weekends the charge must start before it ends.')
+  })
+  it('sends the five numbers and nothing else', async () => {
+    const calls = []
+    const api = createSettingsApi({ rpc: async (name, args) => { calls.push([name, args]); return { data: hours, error: null } } })
+    await api.saveCongestionHours({ ...hours, travel_minutes: '45', extra: 1 })
+    expect(calls[0]).toEqual(['admin_save_congestion_hours', { p_hours: { ...hours, travel_minutes: 45 } }])
   })
 })
