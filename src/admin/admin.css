@@ -1171,7 +1171,7 @@
 .admin-block-day:has(input:disabled) input { cursor: default; }
 .admin-block-day.is-here { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
 .admin-block-day:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
-.admin-freed-days { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--sage-bg); color: var(--sage-ink); }
+.admin-freed-days { margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--sage-bg); color: var(--sage-ink); }
 .admin-freed-days ul { margin: 0 0 4px; padding-left: 18px; }
 .admin-freed-days p { margin: 0; color: var(--sage-ink-soft); }
 /* Under a booking the Admin placed inside blocked time or outside the day's hours (ADR-125). */

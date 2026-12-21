@@ -28,6 +28,9 @@ export default function BlockDialog({ date, block, close, saved, api = scheduleA
   const [freed, setFreed] = useState([])
   const [hours, setHours] = useState(null)
   const freeing = freed.length > 0
+  // Unticking frees days of the block as it was read, so a change to the other boxes has to be saved first, or it would be lost.
+  const loaded = rows.length ? groupBlocks(rows)[0] : null
+  const edited = Boolean(loaded) && ['kind', 'title', 'notes', 'start_date', 'end_date', 'start_minutes', 'end_minutes'].some(key => form[key] !== loaded[key])
   const locked = busy || freeing
   const allDay = form.start_minutes === 0 && form.end_minutes === 1440
   const problem = validateBlock(form)
@@ -120,7 +123,8 @@ export default function BlockDialog({ date, block, close, saved, api = scheduleA
       {!problem && <p className="admin-detail-hint" role="status">{allDay
         ? (days === 1 ? `${dateLabel(form.start_date, { weekday: 'long', day: 'numeric', month: 'long' })}, all day` : `${dateLabel(form.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} to ${dateLabel(form.end_date, { weekday: 'short', day: 'numeric', month: 'short' })}, ${days} whole days`)
         : (days === 1 ? `${stamp(form.start_date, form.start_minutes)} to ${clock(form.end_minutes)}` : `${stamp(form.start_date, form.start_minutes)} to ${stamp(form.end_date, form.end_minutes)}, ${days} days`)}</p>}
-      {rows.length > 1 && <BlockDays rows={rows} freed={freed} here={block?.date} disabled={busy} toggle={toggleDay} />}
+      {rows.length > 1 && <BlockDays rows={rows} freed={freed} here={block?.date} disabled={busy || edited} toggle={toggleDay} />}
+      {rows.length > 1 && edited && !freeing && <p className="admin-detail-hint">To free a day, save your other changes first.</p>}
       {freeing && freed.length < rows.length && <div className="admin-detail-hint admin-freed-days" role="status"><ul>{freed.map(day => <li key={day}>{openingLine(day)}</li>)}</ul>
         <p>The other days stay blocked, with the same label and notes. To change anything else, save this first.</p></div>}
       <label className="admin-field">Notes (only you see this)<textarea rows={2} maxLength={500} value={form.notes} disabled={locked} onChange={event => edit({ notes: event.target.value })} /></label>
@@ -131,7 +135,7 @@ export default function BlockDialog({ date, block, close, saved, api = scheduleA
         <p>Those appointments will not be moved or cancelled for you. Save again if you still want to block this time.</p></div>}
       {error && <p role="alert">{error}</p>}
       {block && !removing && <button type="button" className="btn--danger btn--small admin-remove" disabled={busy} onClick={() => setRemoving(true)}>Remove</button>}
-      {removing && <div role="alert" className="admin-conflicts" ref={removeQuestion}><p>{freeing ? 'Every day is unticked, so this removes the whole ' : 'Remove this '}{form.kind === 'personal_event' ? 'event' : 'blocked time'}{days > 1 ? ` (all ${days} days)` : ''}? The time becomes available again.</p>
+      {removing && <div role="alert" className="admin-conflicts" ref={removeQuestion}><p>{freeing && freed.length >= rows.length ? 'Every day is unticked, so this removes the whole ' : 'Remove this '}{form.kind === 'personal_event' ? 'event' : 'blocked time'}{days > 1 ? ` (all ${days} days)` : ''}? The time becomes available again.</p>
         <div className="admin-payment-buttons"><button type="button" disabled={busy} onClick={() => setRemoving(false)}>Keep it</button><button type="button" className="btn--danger-solid" disabled={busy} onClick={remove}>{busy ? 'Removing…' : 'Yes, remove'}</button></div></div>}
       <div className="admin-payment-buttons admin-sticky-actions">
         <button type="button" className="btn--quiet" disabled={busy} onClick={close}>Go back</button>

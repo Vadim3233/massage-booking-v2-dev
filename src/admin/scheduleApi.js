@@ -138,6 +138,8 @@ export function createScheduleApi(client) {
       const rows = await run(client.from('calendar_blocks').select('id,group_id,date').eq('group_id', groupId))
       if (!rows?.length) throw new Error('This blocked time has already changed. Please close and open it again.')
       const plan = planFreedDays(rows, freedDates)
+      // Changed elsewhere since it was opened: a day asked for is no longer in it, or nothing of it would be left. Nothing is changed then.
+      if (freedDates.some(day => !rows.some(row => row.date === day)) || plan.remove.length >= rows.length) throw new Error('This blocked time has already changed. Please close and open it again.')
       for (const part of plan.regroup) await run(client.from('calendar_blocks').update({ group_id: part.group_id }).in('id', part.ids))
       if (plan.remove.length) await run(client.from('calendar_blocks').delete().in('id', plan.remove))
       return plan

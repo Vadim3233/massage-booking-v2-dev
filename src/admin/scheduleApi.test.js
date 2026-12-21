@@ -260,6 +260,15 @@ describe('freeing some days of a block over several days', () => {
     expect(steps[1].steps[1]).toEqual(['in', ['id', ['r6', 'r7', 'r8', 'r9', 'r10']]])
     expect(steps[2].steps[1]).toEqual(['in', ['id', ['r5']]])
   })
+  it('changes nothing when the block was changed elsewhere: a day asked for is no longer in it, or nothing would be left', async () => {
+    const calls = []
+    const client = rows => ({ from: () => { const proxy = new Proxy({}, { get: (_, method) => method === 'then' ? resolve => resolve({ data: rows, error: null }) : () => { calls.push(method); return proxy } }); return proxy } })
+    const two = christmas.slice(0, 2)
+    await expect(createScheduleApi(client(two)).freeBlockDays('g1', ['2026-12-28'])).rejects.toThrow('already changed')
+    await expect(createScheduleApi(client(two)).freeBlockDays('g1', ['2026-12-23', '2026-12-24'])).rejects.toThrow('already changed')
+    expect(calls).not.toContain('update')
+    expect(calls).not.toContain('delete')
+  })
   it('says so plainly when the block has already gone', async () => {
     const client = { from: () => { const proxy = new Proxy({}, { get: (_, method) => method === 'then' ? resolve => resolve({ data: [], error: null }) : () => proxy }); return proxy } }
     await expect(createScheduleApi(client).freeBlockDays('g1', ['2026-12-28'])).rejects.toThrow('already changed')

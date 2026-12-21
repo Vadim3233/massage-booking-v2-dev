@@ -371,6 +371,12 @@ test('one day of a block over several days is freed by unticking it, and the res
   const pills = dialog.getByRole('group', { name: /Days blocked/ })
   await expect(pills.getByRole('checkbox')).toHaveCount(5)
   await expect(pills.locator('.admin-block-day.is-here')).toHaveCount(1)
+  // A change to the other boxes is saved first, so it is never lost by freeing a day.
+  await dialog.getByLabel('Label (optional)').fill('Winter break!')
+  await expect(pills.getByRole('checkbox').first()).toBeDisabled()
+  await expect(dialog).toContainText('To free a day, save your other changes first.')
+  await dialog.getByLabel('Label (optional)').fill('Winter break')
+  await expect(pills.getByRole('checkbox').first()).toBeEnabled()
   await pills.locator('.admin-block-day.is-here input').uncheck()
   await expect(dialog.locator('.admin-freed-days')).toContainText('will be open for bookings again (14:30–18:30)')
   await expect(dialog.getByLabel('End date')).toBeDisabled()
