@@ -5,7 +5,7 @@ import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
 import BookingCard from './BookingCard.jsx'
 import CancelledToggle from './CancelledToggle.jsx'
 import { listedBookings, useShowCancelled } from './cancelledBookings.js'
-import { dateLabel, dayTimeline, shiftDate, time, today } from './calendarPresentation.js'
+import { bookingOutsideNotes, dateLabel, dayTimeline, shiftDate, time, today } from './calendarPresentation.js'
 import Icon from '../ui/icons.jsx'
 import { dayHoursLine } from './agendaDays.js'
 import { canOffer, isUsualPrice, londonClock, offerPrice, roomAround, withOffers } from './slotOffers.js'
@@ -120,7 +120,7 @@ export default function Calendar({ signOut, openBooking, openDay, openHours, rev
         <CancelledToggle bookings={data.bookings} on={showCancelled} change={setShowCancelled} />
         <ol role="list" className="admin-timeline" aria-label="Day timeline">
           {rows.map(row => <li key={`${row.kind}-${row.id}`} className={`admin-timeline-row admin-timeline-${row.kind}`} data-start={row.start}>
-            {row.kind === 'booking' ? <BookingCard booking={row.booking} open={() => openBooking(row.booking.id)} changed={reread} now={new Date(now)} /> : row.kind === 'offer' ? <button className="admin-timeline-entry offer admin-offer-button" onClick={() => setOfferDialog({ offer: row.offer })}>
+            {row.kind === 'booking' ? <><BookingCard booking={row.booking} open={() => openBooking(row.booking.id)} changed={reread} now={new Date(now)} /><OutsideNotes notes={bookingOutsideNotes(row.booking, data.blocks, timeline.hours, date)} /></> : row.kind === 'offer' ? <button className="admin-timeline-entry offer admin-offer-button" onClick={() => setOfferDialog({ offer: row.offer })}>
                 <span>{isUsualPrice(row.offer) ? 'Offered' : 'Special offer'} · {offerPrice(row.offer)}</span>
                 <small>{time(row.start)} – {time(row.end)} · open until {londonClock(new Date(row.offer.closes_at))} · tap to share</small>
             </button> : offerable(row) ? <button className="admin-timeline-entry free admin-free-button" onClick={() => setOfferDialog({ free: roomAround(rows, row) })}>
@@ -141,4 +141,10 @@ export default function Calendar({ signOut, openBooking, openDay, openHours, rev
     {offerDialog && <Suspense fallback={null}><OfferDialog date={date} free={offerDialog.free} offer={offerDialog.offer} close={() => setOfferDialog(null)} changed={reread} /></Suspense>}
     {blockDialog && <Suspense fallback={null}><BlockDialog date={blockDialog.date} block={blockDialog.block} close={() => setBlockDialog(null)} saved={() => { setBlockDialog(null); setAttempt(value => value + 1) }} /></Suspense>}
   </>
+}
+
+// A quiet amber line under a booking that sits where clients could not book (see bookingOutsideNotes).
+function OutsideNotes({ notes }) {
+  if (!notes.length) return null
+  return <p className="admin-outside-note"><Icon name="block" size={16} /><span>{notes.join(' · ')}</span></p>
 }

@@ -86,6 +86,24 @@ export function groupBlocks(rows) {
   })
 }
 
+// Freeing some days of a block over several days: the freed days' rows go, and what is left is split into one block per run of days
+// next to each other, so each part reads as an ordinary block (from its first start to its last end). The first part keeps the block's
+// group, every later part gets a new one. Rows are kept as they are, so a block with times keeps its first and last times.
+export function planFreedDays(rows, freedDates, newGroupId = () => crypto.randomUUID()) {
+  const freed = new Set(freedDates)
+  const sorted = [...rows].sort((a, b) => a.date.localeCompare(b.date))
+  const remove = sorted.filter(row => freed.has(row.date)).map(row => row.id)
+  const runs = []
+  let previous = null
+  for (const row of sorted) {
+    if (freed.has(row.date)) { previous = null; continue }
+    if (previous && daysBetween(previous.date, row.date) === 1) runs.at(-1).push(row)
+    else runs.push([row])
+    previous = row
+  }
+  return { remove, regroup: runs.slice(1).map(run => ({ group_id: newGroupId(), ids: run.map(row => row.id) })) }
+}
+
 const failure = () => new Error('Could not save. Please check your connection and try again.')
 
 export function createScheduleApi(client) {
@@ -114,6 +132,16 @@ export function createScheduleApi(client) {
     blockGroup: groupId => run(client.from('calendar_blocks').select('id,group_id,kind,title,notes,date,start_minutes,end_minutes').eq('group_id', groupId).order('date')),
     blocksFrom: from => run(client.from('calendar_blocks').select('id,group_id,kind,title,notes,date,start_minutes,end_minutes').in('kind', ['blocked', 'personal_event']).gte('date', from).order('date').order('start_minutes').limit(800)),
     deleteBlock: groupId => run(client.from('calendar_blocks').delete().eq('group_id', groupId)),
+    // Later parts move to their own group before the freed days go, so if the connection drops half way no day is ever freed by mistake:
+    // the worst case is the block already split, with every day still blocked.
+    async freeBlockDays(groupId, freedDates) {
+      const rows = await run(client.from('calendar_blocks').select('id,group_id,date').eq('group_id', groupId))
+      if (!rows?.length) throw new Error('This blocked time has already changed. Please close and open it again.')
+      const plan = planFreedDays(rows, freedDates)
+      for (const part of plan.regroup) await run(client.from('calendar_blocks').update({ group_id: part.group_id }).in('id', part.ids))
+      if (plan.remove.length) await run(client.from('calendar_blocks').delete().in('id', plan.remove))
+      return plan
+    },
     // A day as 48 half hours, and saving the ones the Admin wants open (ADR-080). A refusal the database explains (a past day, a first appointment
     // that would be closed, the day changing while it was edited) is shown in its own words.
     // Each booking half hour also carries its booking's real times, which need not end on the half hour, for its label.

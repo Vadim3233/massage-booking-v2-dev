@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookingEnd, bookingState, canNavigateTo, dayContext, hasStarted, daySummary, getBookingCardVariant, getBookingStatusLabel, extrasList, nextUp, shiftDate, treatmentName } from './calendarPresentation.js'
+import { bookingEnd, bookingOutsideNotes, bookingState, canNavigateTo, dayContext, hasStarted, daySummary, getBookingCardVariant, getBookingStatusLabel, extrasList, nextUp, shiftDate, treatmentName } from './calendarPresentation.js'
 
 it('a booking ends when its treatment ends, never counting the travel time either side', () => {
   expect(bookingEnd({ start_minutes: 870, treatment_duration_minutes: 60, travel_buffer_minutes: 60 })).toBe(930)
@@ -138,5 +138,25 @@ describe('the extras on a booking card', () => {
   it('is empty when there are none, or the data is missing', () => {
     expect(extrasList({ booking_enhancements: [], booking_sessions: [{ position: 1, booking_session_enhancements: [] }] })).toEqual([])
     expect(extrasList({})).toEqual([])
+  })
+})
+
+describe('a booking the Admin put where clients could not book', () => {
+  const alex = { booking_status: 'confirmed', start_minutes: 780, treatment_duration_minutes: 90 }
+  const monday = { available: true, start_minutes: 870, end_minutes: 1110 }
+  const christmas = { date: '2026-12-28', kind: 'blocked', title: 'Christmas Holidays', start_minutes: 0, end_minutes: 1440 }
+  it('says it is inside a holiday block and outside the hours, like Alex on 28 Dec', () => {
+    expect(bookingOutsideNotes(alex, [christmas], monday, '2026-12-28')).toEqual(['Inside your "Christmas Holidays"', 'Outside your hours (14:30–18:30)'])
+  })
+  it('says nothing for a booking inside the hours with no block over it', () => {
+    expect(bookingOutsideNotes({ ...alex, start_minutes: 900 }, [{ ...christmas, start_minutes: 600, end_minutes: 900 }], monday, '2026-12-28')).toEqual([])
+  })
+  it('names an untitled block or event plainly, and a day off', () => {
+    expect(bookingOutsideNotes({ ...alex, start_minutes: 900 }, [{ ...christmas, title: null }, { ...christmas, kind: 'personal_event', title: null }], { available: false }, '2026-12-28'))
+      .toEqual(['Inside your blocked time', 'Inside your personal event', 'On a day you are not working'])
+  })
+  it('leaves out cancelled bookings, held series times and blocks of another day', () => {
+    expect(bookingOutsideNotes({ ...alex, booking_status: 'cancelled' }, [christmas], monday, '2026-12-28')).toEqual([])
+    expect(bookingOutsideNotes({ ...alex, start_minutes: 900 }, [{ ...christmas, kind: 'series_hold' }, { ...christmas, date: '2026-12-29' }], monday, '2026-12-28')).toEqual([])
   })
 })

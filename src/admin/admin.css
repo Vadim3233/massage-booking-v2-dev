@@ -1154,3 +1154,26 @@
 .admin-travel-fee-ask p { margin: 0 0 8px; }
 .admin-travel-fee-list { margin: 8px 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .admin-travel-fee-list .admin-who-row { min-height: 44px; }
+
+/* Days of a block over several days, as ticked pills: untick one to free it (ADR-125). */
+.admin-block-days { border: 0; padding: 0; margin: 12px 0 4px; }
+.admin-block-days legend { padding: 0 0 6px; font: 600 14px/1.3 var(--font-ui); }
+.admin-block-days legend span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+.admin-block-month { margin: 6px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.admin-block-day-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
+.admin-block-day { position: relative; display: grid; justify-items: center; align-content: center; min-height: 52px; padding: 4px 2px; border: 1.5px solid var(--block-rail); border-radius: var(--radius-sm); background: var(--block-bg); color: var(--block-ink); cursor: pointer; line-height: 1.15; }
+.admin-block-day span { font-size: 12px; }
+.admin-block-day strong { font-size: 17px; }
+.admin-block-day input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.admin-block-day:has(input:not(:checked)) { border-style: dashed; border-color: var(--sage-line); background: var(--sage-bg); color: var(--sage-ink); }
+.admin-block-day:has(input:not(:checked)) strong { text-decoration: line-through; }
+.admin-block-day:has(input:disabled) { opacity: .5; cursor: default; }
+.admin-block-day:has(input:disabled) input { cursor: default; }
+.admin-block-day.is-here { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary); }
+.admin-block-day:has(:focus-visible) { outline: 3px solid var(--primary); outline-offset: 2px; }
+.admin-freed-days { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: var(--sage-bg); color: var(--sage-ink); }
+.admin-freed-days ul { margin: 0 0 4px; padding-left: 18px; }
+.admin-freed-days p { margin: 0; color: var(--sage-ink-soft); }
+/* Under a booking the Admin placed inside blocked time or outside the day's hours (ADR-125). */
+.admin-outside-note { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; padding: 6px 10px; border-left: 3px solid var(--needs-rail); border-radius: var(--radius-xs); background: var(--needs-tint); color: var(--needs-ink); font-size: 13px; line-height: 1.35; }
+.admin-outside-note svg { flex: none; }
