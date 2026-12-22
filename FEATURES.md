@@ -1,6 +1,6 @@
 # VadMassage booking app: feature catalogue
 
-Last updated: 13 December 2026 (Send reminder: a WhatsApp reminder of an appointment).
+Last updated: 22 December 2026 (One-tap health check on the last booking page, and a reminder the day before).
 
 This is a plain-English list of everything the app does today, grouped by area. Each entry says what the feature does, why it was built, where it was built (the pull request, or "PR", and any database change, called a "migration"), and what would need to become a **setting** if the same feature were offered to other therapists in a general app.
 
@@ -159,6 +159,14 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Why:** Clients missed confirmation emails.
 - **Built in:** PR #48.
 - **For a general app:** the sending address.
+
+### One-tap health check
+- **What it does:** On the last page, right above the Reserve button: "Anything I should know? Tap only if one applies. If not, just book." Seven buttons (Pregnant, Heart or blood pressure, Blood clots or thinners, Injury surgery or implant, Skin infection or rash, Something else, Someone is under 18), each with one short follow-up and no typing. Nothing tapped means none apply. Green answers book as usual with a note for Vadim. Orange ones become a request: the time is kept and the client pays only after Vadim presses "Fine to go ahead". Red ones are not booked: the page says why and offers a later date. For several people the client taps who it is about. Regulars see only "Anything changed since last time?" with No already chosen. Under 16, a parent or guardian ticks that they agree and will stay in the room; at 16 or 17, that an adult will be there. A booking Vadim or an AI app made asks when the client opens it.
+- **Vadim's side:** a green or amber box on the booking (what was tapped, by whom, when), "Health note to check" on the card and in To check, a private note with his yes, all in the booking's History without naming anything.
+- **Privacy:** every answer is a locked record (exact wording version, who, when) that can be added to but never changed, read only by the Admin and by the client signed in to their own account. Alerts, emails, Telegram, Google Calendar and family messages never name a condition. Cleared out 7 years after the last visit (26 for a child).
+- **Why:** Vadim wanted to know what matters for a safe massage without a form or a signature. Fresha, Booksy, Acuity and others send long intake forms.
+- **Built in:** PR (this one), `20270106100000_health_check.sql` (ADR-126).
+- **For a general app:** the questions, the words and the colour of each answer (all held as data in `health_check_versions`), whether orange answers wait for a yes, ages and the adult rule, how long answers are kept, the trust line under the question.
 
 ---
 
@@ -339,6 +347,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Why:** Fewer missed appointments.
 - **Built in:** PR #27, `20261029100000_day_of_reminders.sql` (ADR-044).
 - **For a general app:** when to remind (Vadim chose the morning of the day only), the wording.
+
+### Reminder the day before
+- **What it does:** Between 17:00 and 21:00 the day before a confirmed appointment the client gets one email: time and address, "Please have 2 large towels ready", and "Feeling unwell or a new rash? Just reply and we'll move it, no fee." It waits if another email about the booking went out in the last two hours.
+- **Why:** Things that change from day to day (a cold, a rash) are asked the day before, not when booking.
+- **Built in:** PR (this one), `20270106100000_health_check.sql` (ADR-126). Setting `client_day_before_minutes` (1020 = 17:00).
+- **For a general app:** on or off, the time, what to have ready, the "no fee when unwell" promise.
 
 ### Send reminder (WhatsApp reminder of an appointment)
 - **What it does:** On a confirmed appointment that has not started, the share button on the booking has "Send reminder", and today's and tomorrow's Agenda cards have a small "Remind" beside Directions. It shows a friendly reminder written out for Vadim ("Hi Richard! Just a friendly reminder of your massage today 😊", the day and time in bold, address, treatment and length, the money, the free-cancellation time while it is still free, the "Add it to your calendar" link, "See you at 14:00!", "Warm wishes, Vadim") with WhatsApp client, Share… and Copy. The money line follows the booking: paid ("✅ Paid, thank you"), covered by a gift voucher, cash to have ready, a transfer being checked, an extra still owed, a later session paid after an earlier one ("Nothing to pay yet"), or the amount in bold with the bank details, the Wise line and the session-day reference while a transfer is due. Above the message it says what the client already got ("Emailed automatically today at 08:00", "You opened a reminder in WhatsApp today at 11:40"), counting only what was sent since the booking last moved, so a reminder is not sent twice. Opening it leaves a quiet line in the booking's History ("Reminder · WhatsApp opened", shared or copied); nothing is sent by the app itself. In History and Alerts the automatic morning email now reads "Morning reminder email".
