@@ -430,7 +430,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ### Booking colours
 - **What it does:** Booking boxes are green when settled and yellow while waiting on money or on Vadim, the same everywhere; words always carry the meaning too.
 - **Why:** See at a glance what needs attention.
-- **Built in:** PR #55 (ADR-060), brighter yellow in PR #NNN (ADR-128).
+- **Built in:** PR #55 (ADR-060), brighter yellow in PR #182 (ADR-128).
 - **For a general app:** colours follow the brand.
 
 ### A cheerful day off in the Agenda
@@ -664,7 +664,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **What it does:** One look throughout: deep navy and gold on a cool white page. The one next step (Continue, Review booking, Reserve, New booking) is a gold button with navy words; everything else you can tap is navy. Colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed navy edge. Emails, the calendar-link page and the app icon match. There is no brown (Vadim's choice, 22 Dec 2026, from four schemes shown on the real screens).
 - **Type and motion:** Playfair Display headings and Inter text, navy bands at the top of each page, colour that always comes with words, small animations under 0.4 seconds that switch off for people who ask for reduced motion. The Admin uses the same style.
 - **Why:** A warm, premium first impression, and screens that feel like one product.
-- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold in PR #NNN (ADR-128). No migration.
+- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold in PR #182 (ADR-128). No migration.
 - **For a general app:** brand colours, fonts, logo and photo. All colours are named in one file (`src/index.css`), and a test checks that words stay readable, so a therapist could be offered a few ready-made schemes (deep green, sea teal and plum were drawn too).
 
 ---
