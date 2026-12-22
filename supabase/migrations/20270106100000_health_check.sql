@@ -76,7 +76,7 @@ insert into public.health_check_versions(version, wording) values (1, $json${
   "title_many": "Anything I should know about any of you?",
   "hint": "Tap only if one applies. If not, just book.",
   "changed": "Anything changed since last time?",
-  "changed_hint": "Your health, medication or skin.",
+  "changed_hint": "Health, medication or skin, or someone under 18 this time.",
   "consent": "I'm happy for Vadim to keep this health note so my massage is safe.",
   "button_none": "None of these apply, reserve",
   "button": "Reserve",
@@ -129,19 +129,38 @@ insert into public.health_check_versions(version, wording) values (1, $json${
 -- Helpers (not callable from outside)
 -- ---------------------------------------------------------------------------------------------
 -- The latest answer of a client for the same people, within a year. For anyone else, or a different group, the icons are shown afresh.
-create or replace function public.last_health_check(p_client uuid, p_names text[], p_not_booking uuid default null)
+-- The latest answer about the same people, whatever it was.
+create or replace function public.latest_health_check(p_client uuid, p_names text[], p_not_booking uuid default null)
 returns public.booking_health_checks language sql stable security definer set search_path to '' as $$
   select h.* from public.booking_health_checks h
   join public.bookings b on b.id = h.booking_id
   where b.client_id = p_client and h.kind in ('answer', 'no_change') and h.booking_id is distinct from p_not_booking
-    -- For someone under 18 an adult agrees again for every visit, so the question is always asked in full.
-    and not jsonb_path_exists(h.people, '$[*].agreed[*]')
-    and h.created_at > clock_timestamp() - interval '12 months'
     -- Several people count as the same people only when each has a real name: "Guest 2" may be somebody else next time.
     and (cardinality(p_names) = 1 or not exists (select 1 from unnest(p_names) x(name) where coalesce(btrim(x.name), '') = '' or btrim(x.name) ~* '^guest [0-9]+$'))
     and (select array_agg(lower(btrim(coalesce(x.v->>'name', ''))) order by (x.v->>'position')::integer) from jsonb_array_elements(h.people) x(v))
       = (select array_agg(lower(btrim(coalesce(n.name, ''))) order by n.i) from unnest(p_names) with ordinality n(name, i))
   order by h.created_at desc, h.id limit 1;
+$$;
+
+-- The answer a regular may keep with one tap ("Nothing has changed"). Only the latest counts, never an older one behind it. The question is asked in
+-- full again for someone under 18 (an adult agrees for every visit), after a red answer, and once a year (counted from the last time the buttons
+-- were used, not from the last "nothing changed").
+create or replace function public.last_health_check(p_client uuid, p_names text[], p_not_booking uuid default null)
+returns public.booking_health_checks language sql stable security definer set search_path to '' as $$
+  select l.* from public.latest_health_check(p_client, p_names, p_not_booking) l
+  where l.id is not null and not jsonb_path_exists(l.people, '$[*].agreed[*]')
+    and not exists (select 1 from (select v.wording from public.health_check_versions v order by v.version desc limit 1) w,
+      jsonb_array_elements(w.wording->'items') i, jsonb_array_elements(i.value->'choices') c, jsonb_array_elements(l.people) x(v)
+      where c.value->>'outcome' = 'stop' and x.v->'codes' ? (c.value->>'code'))
+    and exists (select 1 from public.booking_health_checks a join public.bookings b on b.id = a.booking_id
+      where b.client_id = p_client and a.kind = 'answer' and a.people = l.people and a.created_at > clock_timestamp() - interval '12 months');
+$$;
+
+-- Whether Vadim still has to look at an answer: orange, and he has not said yes since.
+create or replace function public.health_not_cleared(p_record public.booking_health_checks)
+returns boolean language sql stable security definer set search_path to '' as $$
+  select p_record.outcome is not distinct from 'ask' and not exists (select 1 from public.booking_health_checks c
+    where c.booking_id = p_record.booking_id and c.kind = 'cleared' and c.created_at >= p_record.created_at);
 $$;
 
 create or replace function public.health_names(p_booking_id uuid)
@@ -169,9 +188,8 @@ begin
       raise exception 'Please answer the health question.' using errcode = '22023';
     end if;
     return query select 'no_change'::text, v_last.version, v_last.people,
-      case when v_last.outcome = 'ask' and exists (select 1 from public.booking_health_checks c where c.booking_id = v_last.booking_id and c.kind = 'cleared' and c.created_at >= v_last.created_at)
-        then 'note' else v_last.outcome end,
-      v.wording->>'changed' || ' No', false;
+      case when v_last.outcome = 'ask' and not public.health_not_cleared(v_last) then 'note' else v_last.outcome end,
+      v.wording->>'changed' || ' No', v_last.consent;
     return;
   end if;
   if p_health->>'kind' is distinct from 'answer' or jsonb_typeof(p_health->'people') is distinct from 'array' then
@@ -222,16 +240,19 @@ $$;
 -- What a client's own booking page may know. The answers themselves only for the client signed in to their account: not a guest, not the email link.
 create or replace function public.booking_health_for_client(p_booking_id uuid)
 returns jsonb language plpgsql stable security definer set search_path to '' as $$
-declare b public.bookings%rowtype; h public.booking_health_checks%rowtype; v_names text[]; v_needed boolean;
+declare b public.bookings%rowtype; h public.booking_health_checks%rowtype; v_last public.booking_health_checks%rowtype; v_names text[]; v_needed boolean;
 begin
   select * into b from public.bookings where id = p_booking_id;
   select * into h from public.booking_health_checks x where x.booking_id = b.id and x.kind in ('answer', 'no_change') order by x.created_at desc, x.id limit 1;
   v_names := public.health_names(b.id);
-  -- Still to answer: never asked (a booking Vadim or an AI app made) and no answer in the last year, or someone was added since.
+  if h.id is null then v_last := public.last_health_check(b.client_id, v_names); end if;
+  -- Still to answer: never asked (a booking Vadim or an AI app made) and no answer in the last year, or one Vadim has not said yes to; or someone was
+  -- added or replaced since.
   v_needed := b.booking_status in ('awaiting_transfer', 'awaiting_payment_verification', 'awaiting_cash_approval', 'confirmed')
     and ((b.date + make_interval(mins => b.start_minutes)) at time zone 'Europe/London') > clock_timestamp()
-    and case when h.id is null then (public.last_health_check(b.client_id, v_names)).id is null
-      else jsonb_array_length(h.people) < coalesce(cardinality(v_names), 0) end;
+    and case when h.id is null then v_last.id is null or public.health_not_cleared(v_last)
+      else jsonb_array_length(h.people) < coalesce(cardinality(v_names), 0) or exists (select 1 from unnest(v_names) n(name)
+        where not exists (select 1 from jsonb_array_elements(h.people) x(v) where lower(btrim(coalesce(x.v->>'name', ''))) = lower(btrim(coalesce(n.name, ''))))) end;
   return jsonb_build_object('state', b.health_check, 'needed', v_needed, 'saved_at', h.created_at,
     'answers', case when h.id is not null and public.health_answered_by() = 'client' then
       (select coalesce(jsonb_agg(jsonb_build_object('name', x.v->>'name', 'labels', x.v->'labels')), '[]'::jsonb) from jsonb_array_elements(h.people) x(v)) end);
@@ -250,7 +271,7 @@ begin
     if v_client is not null then v_last := public.last_health_check(v_client, p_names); end if;
   end if;
   return v || jsonb_build_object('last', case when v_last.id is not null then jsonb_build_object('at', v_last.created_at,
-    'ask', v_last.outcome = 'ask' and not exists (select 1 from public.booking_health_checks c where c.booking_id = v_last.booking_id and c.kind = 'cleared' and c.created_at >= v_last.created_at)) end);
+    'ask', public.health_not_cleared(v_last)) end);
 end; $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -319,6 +340,9 @@ create or replace function public.booking_health_on_update()
 returns trigger language plpgsql security definer set search_path to '' as $$
 begin
   if new.health_check is distinct from 'ask' then return new; end if;
+  if new.balance_reported_at is not null and old.balance_reported_at is null then
+    raise exception 'Please don''t make a transfer yet. I''ll reply to your request first.' using errcode = '22023';
+  end if;
   if new.pay_after_booking_id is not null and new.pay_after_booking_id is distinct from old.pay_after_booking_id then
     raise exception 'Please wait for my reply to your request first.' using errcode = '22023';
   end if;
@@ -330,7 +354,7 @@ begin
   return new;
 end; $$;
 drop trigger if exists bookings_health_on_update on public.bookings;
-create trigger bookings_health_on_update before update of booking_status, pay_after_booking_id on public.bookings for each row execute function public.booking_health_on_update();
+create trigger bookings_health_on_update before update of booking_status, pay_after_booking_id, balance_reported_at on public.bookings for each row execute function public.booking_health_on_update();
 
 -- ---------------------------------------------------------------------------------------------
 -- Answering for a booking that was not asked: one Vadim made, one made by an AI app, or when a person was added.
@@ -348,7 +372,8 @@ begin
   if p_health->>'kind' is distinct from 'answer' then raise exception 'Please answer the health question.' using errcode = '22023'; end if;
   select * into a from public.read_health_answer(p_health, b.client_id, public.health_names(b.id));
   -- The booking exists already, so red is for Vadim to sort out with the client: it is his to look at, like orange.
-  v_outcome := case when a.outcome = 'stop' then 'ask' else a.outcome end;
+  -- And what he has still to look at stays that way, whatever is answered now: only he can say it is fine.
+  v_outcome := case when a.outcome = 'stop' or b.health_check = 'ask' then 'ask' else a.outcome end;
   insert into public.booking_health_checks(booking_id, kind, version, people, outcome, button, consent, answered_by, actor_id)
   values (b.id, a.kind, a.version, a.people, v_outcome, a.button, a.consent, public.health_answered_by(), auth.uid()::text);
   update public.bookings set health_check = v_outcome where id = b.id;
@@ -391,7 +416,7 @@ begin
   if auth.uid() is null or not public.is_booking_admin() then raise exception 'Admin authorization required' using errcode = '42501'; end if;
   select * into b from public.bookings where id = p_booking_id;
   if b.id is null then raise exception 'Booking unavailable' using errcode = 'P0002'; end if;
-  if b.health_check is null then v_last := public.last_health_check(b.client_id, public.health_names(b.id), b.id); end if;
+  if b.health_check is null then v_last := public.latest_health_check(b.client_id, public.health_names(b.id), b.id); end if;
   return jsonb_build_object('state', b.health_check,
     'records', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'kind', h.kind, 'version', h.version, 'people', h.people, 'outcome', h.outcome, 'button', h.button,
       'consent', h.consent, 'answered_by', h.answered_by, 'note', h.note, 'created_at', h.created_at) order by h.created_at, h.id), '[]'::jsonb)
@@ -433,6 +458,19 @@ begin
   elsif b.booking_status = 'awaiting_cash_approval' then
     select * into b from public.bookings where id = b.id;
     perform public.admin_approve_cash_request(b.id, gen_random_uuid(), b.updated_at, p.updated_at);
+  elsif b.booking_status = 'awaiting_payment_verification' and p.amount_gbp = 0 and b.total_gbp > coalesce(b.gift_covered_gbp, 0) then
+    -- A voucher paid it all, and then it was changed to cost more: confirmed, with the extra still to pay.
+    update public.bookings set booking_status = 'confirmed', payment_reservation_expires_at = null where id = b.id;
+    update public.booking_payments set status = 'paid', paid_at = clock_timestamp() where booking_id = b.id;
+    insert into public.event_outbox(event_type, aggregate_type, aggregate_id, deduplication_key, payload)
+    values ('booking.health_ok', 'booking', b.id, 'booking.health_ok:' || b.id::text || ':' || extract(epoch from clock_timestamp())::text,
+      jsonb_build_object('actor_type', 'admin', 'actor_id', auth.uid()::text)) returning id into v_event;
+    insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, link_path)
+    select v_event, 'email', 'client', btrim(b.booking_email_snapshot), 'Your appointment is confirmed',
+      format('Your appointment is confirmed for %s.', public.notification_when(b.date, b.start_minutes))
+        || format(E'\n\nYour gift voucher pays for most of it, and %s is left to pay by bank transfer. The details are on your booking.', public.notification_money(b.total_gbp - coalesce(b.gift_covered_gbp, 0)))
+        || E'\n\nSee or change your booking: {link}\n\nWarm wishes,\nVadim', '/account?booking=' || b.id::text
+     where nullif(btrim(b.booking_email_snapshot), '') is not null;
   elsif b.booking_status = 'awaiting_payment_verification' and p.amount_gbp = 0 then
     select * into b from public.bookings where id = b.id;
     perform public.admin_verify_bank_transfer(b.id, gen_random_uuid(), b.updated_at, p.updated_at);
@@ -461,16 +499,23 @@ returns trigger language plpgsql security definer set search_path to '' as $$
 declare v_event text; b public.bookings%rowtype; v_amount numeric;
 begin
   select o.event_type into v_event from public.event_outbox o where o.id = new.event_id and o.aggregate_type = 'booking';
-  if v_event is null or v_event not in ('booking.created', 'booking.cash_requested', 'booking.bank_transfer_verified') then return new; end if;
+  if v_event is null or (tg_op = 'UPDATE' and new.body is not distinct from old.body) then return new; end if;
   select bk.* into b from public.bookings bk join public.event_outbox o on o.aggregate_id = bk.id where o.id = new.event_id;
   if b.health_check is null or b.health_check = 'none' then return new; end if;
+  -- A change that costs more, while Vadim has still to say yes: the extra is not asked for yet.
+  if new.audience = 'client' and b.health_check = 'ask' and new.body like '%Please pay the extra %' then
+    new.body := split_part(new.body, 'Please pay the extra ', 1)
+      || format('The extra %s is to pay once I have replied to your request.', split_part(split_part(new.body, 'Please pay the extra ', 2), ' ', 1))
+      || case when new.body like '%If this is not right%' then E'\n\nIf this is not right' || split_part(new.body, 'If this is not right', 2) else '' end;
+  end if;
+  if v_event not in ('booking.created', 'booking.cash_requested', 'booking.bank_transfer_verified') then return new; end if;
   if new.audience = 'admin' then
     if b.health_check = 'ask' then
       new.title := new.title || ', health note to check';
-      new.body := replace(replace(new.body, ' Waiting for payment.', ''), ' Approve the request when you are happy to.', '')
-        || ' Health note: open the booking and say if it is fine to go ahead. The client will not pay until you do.';
+      new.body := replace(replace(replace(new.body, ' Waiting for payment.', ''), ' Approve the request when you are happy to.', ''), ' Nothing to pay, it is confirmed.', ' Nothing to pay.')
+        || E'\nHealth note: open the booking and say if it is fine to go ahead. The client is waiting for your reply.';
     elsif v_event = 'booking.created' then
-      new.body := new.body || ' There is a health note on the booking.';
+      new.body := new.body || E'\nThere is a health note on the booking.';
     end if;
   elsif new.audience = 'client' and v_event = 'booking.created' and b.health_check = 'ask' and b.booking_status = 'awaiting_payment_verification' then
     -- A voucher pays it all, so the usual message would say it is confirmed.
@@ -484,7 +529,147 @@ begin
   return new;
 end; $$;
 drop trigger if exists notification_deliveries_health_wording on public.notification_deliveries;
-create trigger notification_deliveries_health_wording before insert on public.notification_deliveries for each row execute function public.notification_health_wording();
+create trigger notification_deliveries_health_wording before insert or update of body on public.notification_deliveries for each row execute function public.notification_health_wording();
+
+-- ---------------------------------------------------------------------------------------------
+-- While Vadim has still to say yes, nothing else goes out about that booking: not the payment details for a next session, not the morning reminder.
+-- The client's list says that he replies first. The three functions are as they were, with that one line more.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.plan_next_session_payments(p_now timestamp with time zone DEFAULT clock_timestamp())
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+as $$
+declare r record; v_event uuid; v_made integer := 0; v_bank jsonb; v_sign text := E'\n\nWarm wishes,\nVadim';
+begin
+  v_bank := (select s.value from public.business_settings s where s.key = 'bank_details');
+  for r in
+    select l.id, l.date, l.start_minutes, l.total_gbp, l.booking_reference, l.booking_email_snapshot, p.amount_gbp, p.payment_reference,
+           nullif(btrim(c.first_name), '') as first_name, e.booking_status as earlier_status,
+           ((e.date + make_interval(mins => e.start_minutes + e.treatment_duration_minutes)) at time zone 'Europe/London') <= p_now as earlier_over
+      from public.bookings l
+      join public.booking_payments p on p.booking_id = l.id
+      join public.bookings e on e.id = l.pay_after_booking_id
+      join public.clients c on c.id = l.client_id
+     where l.booking_status = 'confirmed'
+       and l.health_check is distinct from 'ask'
+       and p.method = 'bank_transfer' and p.status = 'awaiting_transfer'
+       and nullif(btrim(l.booking_email_snapshot), '') is not null
+       and ((l.date + make_interval(mins => l.start_minutes)) at time zone 'Europe/London') > p_now
+       and (e.booking_status in ('cancelled', 'no_show')
+         or ((e.date + make_interval(mins => e.start_minutes + e.treatment_duration_minutes)) at time zone 'Europe/London') <= p_now
+         or (e.date, e.start_minutes) >= (l.date, l.start_minutes))
+     order by l.date, l.start_minutes, l.id
+  loop
+    v_event := null;
+    insert into public.event_outbox(event_type, aggregate_type, aggregate_id, deduplication_key, payload)
+    values ('booking.next_payment_due', 'booking', r.id, 'booking.next_payment_due:' || r.id::text, jsonb_build_object('booking_id', r.id))
+    on conflict (deduplication_key) do nothing
+    returning id into v_event;
+    if v_event is null then continue; end if;
+    insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, link_path)
+    values (v_event, 'email', 'client', btrim(r.booking_email_snapshot), 'Payment for your next appointment',
+      format(E'Hi %s,\n\n', coalesce(r.first_name, 'there'))
+      || case when r.earlier_over and r.earlier_status in ('confirmed', 'completed') then 'Thank you for your appointment. ' else '' end
+      || format('Your next appointment is on %s, and you can pay for it now: %s by bank transfer, using the reference %s.',
+           public.notification_when(r.date, r.start_minutes), public.notification_money(coalesce(r.amount_gbp, r.total_gbp)),
+           coalesce(r.payment_reference, r.booking_reference))
+      || case when v_bank ? 'sort_code' and v_bank ? 'account_number' then
+           format(E'\n\nAccount name: %s\nSort code: %s\nAccount number: %s', v_bank->>'account_name', v_bank->>'sort_code', v_bank->>'account_number')
+             || case when v_bank ? 'bank_name' then format(E'\nBank: %s', v_bank->>'bank_name') else '' end
+         else E'\n\nIf you need the bank details, just ask me.' end
+      || E'\n\nSee or change your booking: {link}' || v_sign,
+      '/account?booking=' || r.id::text);
+    v_made := v_made + 1;
+  end loop;
+  return v_made;
+end; $$;
+
+create or replace function public.plan_day_of_reminders(p_now timestamp with time zone DEFAULT clock_timestamp())
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+as $$
+declare
+  v_local timestamp := p_now at time zone 'Europe/London';
+  v_today date := v_local::date;
+  v_minutes integer := extract(hour from v_local)::integer * 60 + extract(minute from v_local)::integer;
+  v_from integer := public.business_setting_int('client_reminder_minutes', 480);
+  v_day_start timestamptz := v_today::timestamp at time zone 'Europe/London';
+  v_sign text := E'\n\nWarm wishes,\nVad';
+  b record;
+  v_event uuid;
+  v_where text;
+  v_made integer := 0;
+begin
+  if v_minutes < v_from then return 0; end if;
+  for b in
+    select bk.id, bk.start_minutes, bk.booking_email_snapshot, bk.address_snapshot,
+           nullif(btrim(c.first_name), '') as first_name
+      from public.bookings bk
+      join public.clients c on c.id = bk.client_id
+     where bk.date = v_today
+       and bk.booking_status = 'confirmed'
+       and bk.health_check is distinct from 'ask'
+       and nullif(btrim(bk.booking_email_snapshot), '') is not null
+       and bk.start_minutes >= v_minutes + 60
+       and not exists (
+         select 1
+           from public.notification_deliveries d
+           join public.event_outbox e on e.id = d.event_id
+          where e.aggregate_type = 'booking' and e.aggregate_id = bk.id
+            and d.audience = 'client' and d.channel = 'email' and d.created_at >= v_day_start)
+     order by bk.start_minutes, bk.id
+  loop
+    v_event := null;
+    insert into public.event_outbox(event_type, aggregate_type, aggregate_id, deduplication_key, payload)
+    values ('booking.reminder', 'booking', b.id, 'booking.reminder:' || b.id::text || ':' || v_today::text, jsonb_build_object('date', v_today))
+    on conflict (deduplication_key) do nothing
+    returning id into v_event;
+    if v_event is null then continue; end if;
+    v_where := b.address_snapshot;
+    insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, link_path)
+    values (v_event, 'email', 'client', btrim(b.booking_email_snapshot), 'Your appointment is today',
+      format('Hi %s, a quick reminder: your appointment is today at %s%s. I''m looking forward to seeing you!',
+        coalesce(b.first_name, 'there'),
+        lpad((b.start_minutes / 60)::text, 2, '0') || ':' || lpad((b.start_minutes % 60)::text, 2, '0'),
+        case when v_where = '' then '' else ', at ' || v_where end)
+        || E'\n\nYou can see or change your booking here: {link}' || v_sign,
+      '/account?booking=' || b.id::text);
+    v_made := v_made + 1;
+  end loop;
+  return v_made;
+end;
+$$;
+
+create or replace function public.list_my_bookings()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+as $$
+begin
+  if auth.uid() is null then raise exception 'Authentication required' using errcode = '42501'; end if;
+  return coalesce((select jsonb_agg(row order by (row->>'date') desc, (row->>'start_minutes')::integer desc) from (
+    select jsonb_build_object('id', b.id, 'booking_reference', b.booking_reference, 'booking_status', b.booking_status,
+      'date', b.date, 'start_minutes', b.start_minutes, 'treatment_duration_minutes', b.treatment_duration_minutes,
+      'total_gbp', b.total_gbp, 'amount_gbp', p.amount_gbp, 'gift_covered_gbp', b.gift_covered_gbp, 'payment_method', p.method, 'payment_status', p.status,
+      'late_fee_status', b.late_fee_status, 'late_fee_due_gbp', b.late_fee_due_gbp, 'refund_due_gbp', b.refund_due_gbp,
+      'balance_due_gbp', b.balance_due_gbp,
+      -- Vadim replies first: nothing is to be paid yet. Never why.
+      'waiting_for_reply', b.health_check is not distinct from 'ask',
+      'pay_after_date', e.date, 'pay_after_start_minutes', e.start_minutes,
+      'services', (select string_agg(s.service_name_snapshot, ', ' order by s.position) from public.booking_sessions s where s.booking_id = b.id)) as row
+    from public.bookings b
+    join public.clients c on c.id = b.client_id
+    join public.booking_payments p on p.booking_id = b.id
+    left join public.bookings e on e.id = b.pay_after_booking_id
+    where c.auth_user_id = auth.uid()
+    order by b.date desc, b.start_minutes desc limit 50) q), '[]'::jsonb);
+end;
+$$;
 
 -- ---------------------------------------------------------------------------------------------
 -- To check: a health note waiting for Vadim is listed too, also on a booking that is already confirmed or paid.
@@ -594,7 +779,7 @@ begin
   'booking_extensions',(select coalesce(jsonb_agg(jsonb_build_object('id',x.id,'minutes',x.minutes,'price_gbp',x.price_gbp,'pay_by',x.pay_by,
     'service_name_snapshot',x.service_name_snapshot,'recipient_name',x.recipient_name,'created_at',x.created_at) order by x.created_at),'[]'::jsonb)
     from public.booking_extensions x where x.booking_id=b.id),
-  'extra_bank',case when b.balance_due_gbp > 0 and p.status='paid' then (select jsonb_build_object('account_name',s.value->>'account_name',
+  'extra_bank',case when b.balance_due_gbp > 0 and p.status='paid' and b.health_check is distinct from 'ask' then (select jsonb_build_object('account_name',s.value->>'account_name',
     'bank_name',s.value->>'bank_name','sort_code',s.value->>'sort_code','account_number',s.value->>'account_number')
     from public.business_settings s where s.key='bank_details') end,
   'cancelled_at',b.cancelled_at,
@@ -674,7 +859,7 @@ end; $function$;
 -- Who may call what
 -- ---------------------------------------------------------------------------------------------
 revoke all on function public.health_record_is_locked(), public.booking_health_on_insert(), public.payment_health_guard(), public.booking_health_on_update(),
-  public.notification_health_wording(), public.health_answered_by(), public.health_names(uuid), public.last_health_check(uuid, text[], uuid),
+  public.notification_health_wording(), public.health_answered_by(), public.health_not_cleared(public.booking_health_checks), public.health_names(uuid), public.last_health_check(uuid, text[], uuid), public.latest_health_check(uuid, text[], uuid),
   public.read_health_answer(jsonb, uuid, text[], uuid), public.booking_health_for_client(uuid) from public, anon, authenticated;
 revoke all on function public.health_check_form(text[]) from public;
 grant execute on function public.health_check_form(text[]) to anon, authenticated;

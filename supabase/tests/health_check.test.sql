@@ -136,7 +136,7 @@ select lives_ok($$select public.admin_health_ok(pg_temp.id(5), pg_temp.stamp(5),
 reset role;
 select is((select pay_after_booking_id from public.bookings where id = pg_temp.id(5)), pg_temp.id(4), 'and is paid after the earlier one, as usual');
 select alike(pg_temp.message(5, 'booking.confirmed_payment_due', 'client'), '%There is nothing to pay yet.%', 'which the email says');
-select alike(pg_temp.message(4, 'booking.created', 'admin'), 'New booking request, health note to check%The client will not pay until you do.', 'The alert says to look first');
+select alike(pg_temp.message(4, 'booking.created', 'admin'), 'New booking request, health note to check%The client is waiting for your reply.', 'The alert says to look first');
 select alike(pg_temp.message(4, 'booking.confirmed_payment_due', 'client'), 'Your appointment is confirmed%Payment of £85.00 is still due.%', 'and the client is asked to pay after the yes');
 select is((select count(*)::int from public.notification_deliveries where body ~* 'heart|pressure|pacemaker|injury|surgery' or title ~* 'heart|pressure|injury'), 0, 'No message names a condition');
 select pg_temp.as_user(3);
@@ -234,7 +234,7 @@ select is(public.get_my_booking(pg_temp.id(20))->'health'->>'needed', 'true', 'A
 select is(public.answer_my_health_check(pg_temp.id(20), pg_temp.answer('clot_now'))->'health'->>'state', 'ask', 'Red on a booking that exists is for Vadim to look at');
 select is(public.get_my_booking(pg_temp.id(20))->'health'->>'needed', 'false', 'It is asked once');
 select is(public.answer_my_health_check(pg_temp.id(20), pg_temp.none())->'health'->>'state', 'ask', 'and a second answer does not replace it');
-select is(public.get_my_booking(pg_temp.id(21))->'health'->>'needed', 'false', 'The next booking does not ask again within the year');
+select is(public.get_my_booking(pg_temp.id(21))->'health'->>'needed', 'true', 'After a red answer the next booking asks again');
 reset role;
 select alike(pg_temp.message(20, 'booking.health_answered', 'admin'), 'Faye Health left a health note to check%', 'Vadim is told');
 select pg_temp.as_user(1);

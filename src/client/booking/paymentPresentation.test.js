@@ -21,3 +21,7 @@ it('prefers bank details saved in the app and falls back to the build-time ones'
   expect(bankFromSettings({ account_name: 'A', sort_code: '12-34-56', account_number: '12345678', wise_link: 'https://evil.example/pay' }).wiseLink).toBe('')
   expect(paymentConfig({}).wiseLink).toBe('')
 })
+it('asks for nothing while Vadim has a health note to look at',()=>{
+ for (const status of ['awaiting_transfer','awaiting_verification']) expect(paymentStatus({health:{state:'ask'},booking_payments:{status}})).toBe('Nothing to pay until I reply')
+ expect(paymentStatus({health:{state:'ask'},booking_payments:{status:'paid'}})).toBe('Payment received')
+})

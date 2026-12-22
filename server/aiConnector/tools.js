@@ -77,6 +77,8 @@ function readable(error) {
 }
 
 export function bookingSummary(booking) {
+  // Vadim replies to the client's request first (never why): nothing is to be paid until then.
+  const waiting = (booking.waiting_for_reply || booking.health?.state === 'ask') && ['awaiting_transfer', 'awaiting_payment_verification', 'awaiting_cash_approval'].includes(booking.booking_status)
   return {
     reference: booking.booking_reference,
     date: booking.date,
@@ -85,10 +87,10 @@ export function bookingSummary(booking) {
     end: clock(booking.start_minutes + booking.treatment_duration_minutes),
     treatments: booking.services || undefined,
     total: gbp(booking.total_gbp),
-    status: STATUS_WORDS[booking.booking_status] || booking.booking_status,
-    payment: PAYMENT_WORDS[booking.payment_status ?? booking.booking_payments?.status] || (booking.payment_status ?? booking.booking_payments?.status),
+    status: waiting ? 'Requested, Vadim will reply before it is confirmed' : STATUS_WORDS[booking.booking_status] || booking.booking_status,
+    payment: waiting ? 'Nothing to pay until Vadim replies' : PAYMENT_WORDS[booking.payment_status ?? booking.booking_payments?.status] || (booking.payment_status ?? booking.booking_payments?.status),
     // The bank transfer reference is the session day (ADR-121), while a transfer is still due; the booking reference above is for questions.
-    ...((booking.payment_status ?? booking.booking_payments?.status) === 'awaiting_transfer' && sessionPayReference(booking.date)
+    ...(!waiting && (booking.payment_status ?? booking.booking_payments?.status) === 'awaiting_transfer' && sessionPayReference(booking.date)
       ? { payment_reference: sessionPayReference(booking.date) } : {}),
   }
 }

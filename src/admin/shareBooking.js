@@ -152,7 +152,7 @@ export function shareText(booking, bank, wording = STANDARD_SHARE_MESSAGE, terms
 // It is also for an extra still to pay on a paid booking (extra time, or a change that cost more), once the session has started: it then asks
 // for the extra only.
 export const extraDue = booking => paymentOf(booking)?.status === 'paid' && Number(booking.balance_due_gbp) > 0
-  && ['confirmed', 'completed'].includes(booking.booking_status)
+  && ['confirmed', 'completed'].includes(booking.booking_status) && !healthWaiting(booking)
 export const reminderDue = (booking, now = new Date()) => {
   const payment = paymentOf(booking)
   return ((payment?.method === 'bank_transfer' && ['awaiting_transfer', 'awaiting_verification'].includes(payment.status)) || extraDue(booking))

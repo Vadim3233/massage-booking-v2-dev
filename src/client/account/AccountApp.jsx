@@ -38,7 +38,7 @@ const CHIP = {
 const HEADING = { ...STATUS_TEXT, confirmed: 'Your appointment is confirmed', completed: 'Your appointment is complete', cancelled: 'Your appointment is cancelled', no_show: 'This appointment was missed' }
 const OPEN = ['awaiting_transfer', 'awaiting_payment_verification', 'awaiting_cash_approval', 'confirmed']
 // A later session not confirmed yet (ADR-097) is not waiting for a transfer.
-const statusText = (status, payAfterDate) => (status === 'awaiting_transfer' && payAfterDate ? 'To be confirmed' : STATUS_TEXT[status])
+const statusText = (status, payAfterDate, waiting) => (waiting && status !== 'confirmed' && OPEN.includes(status) ? "I'll reply to your request soon" : status === 'awaiting_transfer' && payAfterDate ? 'To be confirmed' : STATUS_TEXT[status])
 const londonStamp = value => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
 
 // The private link in a booking email is /account?booking=<id>#key=<code>. The code is kept for this tab only (so a reload still works)
@@ -311,7 +311,7 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
       {booking.booking_status === 'cancelled' && Number(booking.refund_due_gbp) > 0 && <p className="account-note">A refund of {money(booking.refund_due_gbp)} is due to you. I'll send it soon.</p>}
       {/* After a change to the booking: money back on its way, or a little more to pay. */}
       {booking.booking_status !== 'cancelled' && Number(booking.refund_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && <p className="account-note">After your change, {money(booking.refund_due_gbp)} is on its way back to you.</p>}
-      {Number(booking.balance_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && (booking.booking_extensions?.some(extra => extra.pay_by === 'transfer') || booking.booking_payments.method === 'bank_transfer'
+      {Number(booking.balance_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && booking.health?.state !== 'ask' && (booking.booking_extensions?.some(extra => extra.pay_by === 'transfer') || booking.booking_payments.method === 'bank_transfer'
         ? <ExtraToPay booking={booking} api={api} id={id} done={load} />
         : <p className="account-note account-note--fee">{booking.booking_payments.method === 'cash'
           ? `After your change, please have the extra ${money(booking.balance_due_gbp)} ready in cash at your appointment.`
@@ -353,7 +353,7 @@ function BookingList({ open }) {
         <span className="account-when">{dateLabel(row.date)} · {timeLabel(row.start_minutes)}</span>
         <span className="account-what">{servicesLabel(row.services)} · {row.treatment_duration_minutes} min</span>
         {pay && <span className={`account-pay${pay.tone ? ` account-pay--${pay.tone}` : ''}`}>{pay.text}</span>}
-        <span className={`chip chip--${row.booking_status === 'awaiting_transfer' && row.pay_after_date ? 'wait' : CHIP[row.booking_status] || 'done'} account-status`}>{statusText(row.booking_status, row.pay_after_date)}</span>
+        <span className={`chip chip--${row.booking_status === 'awaiting_transfer' && (row.pay_after_date || row.waiting_for_reply) ? 'wait' : CHIP[row.booking_status] || 'done'} account-status`}>{statusText(row.booking_status, row.pay_after_date, row.waiting_for_reply)}</span>
       </button>
     </li>
   }

@@ -25,7 +25,7 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
     <h2 id="health-title">{wording.changed}</h2>
     <p className="health-hint">{wording.changed_hint}</p>
     <div className="health-changed">
-      <button type="button" className="btn--primary" aria-pressed="true">No</button>
+      <button type="button" className="btn--primary" aria-pressed="true" onClick={() => change(newHealthAnswer())}>No</button>
       <button type="button" aria-pressed="false" onClick={() => change({ ...answer, changed: true })}>Yes</button>
     </div>
     {form.last.ask && <p className="health-box health-box--ask">{wording.ask}</p>}
@@ -37,10 +37,10 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
   return <section className="health" aria-labelledby="health-title">
     <h2 id="health-title">{many ? wording.title_many : wording.title}</h2>
     <p className="health-hint">{hint || (isRegular(form) ? 'Tap what applies now.' : wording.hint)}</p>
-    <div className="health-tiles">{wording.items.map(item => <button type="button" key={item.key} className={`health-tile${item.key === 'minor' ? ' health-tile--wide' : ''}`} aria-expanded={openKey === item.key}
+    <div className="health-tiles">{wording.items.map(item => <button type="button" key={item.key} className={`health-tile${item.key === 'minor' ? ' health-tile--wide' : ''}`} aria-expanded={openKey === item.key} aria-controls={openKey === item.key ? 'health-follow-up' : undefined}
       data-picked={item.choices.some(choice => answer.picks[choice.code]) || undefined} onClick={() => setOpenKey(openKey === item.key ? null : item.key)}>
-      <Drawing name={item.key} /><span>{item.label}</span></button>)}</div>
-    {open && <div className="health-ask" role="group" aria-label={open.label}>
+      <Drawing name={item.key} /><span>{item.label}{item.choices.some(choice => answer.picks[choice.code]) && <span className="sr-only">, chosen</span>}</span></button>)}</div>
+    {open && <div className="health-ask" id="health-follow-up" role="group" aria-label={open.label}>
       <p>{open.question}</p>
       <div className="preference-chips">{open.choices.map(choice => <button type="button" key={choice.code} className="preference-chip" aria-pressed={Boolean(answer.picks[choice.code])} onClick={() => change(togglePick(answer, choice.code, names.length))}>{choice.label}</button>)}</div>
     </div>}

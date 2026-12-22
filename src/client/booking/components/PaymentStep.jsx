@@ -122,7 +122,7 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
     <p role="status" className="reserved"><span className="reserved-dot" aria-hidden="true" />Your appointment time is reserved for you.</p>
     <p className="lede">{waitNote} Please don't make a transfer yet. Once your appointment is confirmed, I'll email you the amount and the bank details.</p>
     {cashOk === true && <MethodChoice cash={cash} locked={Boolean(draft.paymentPending)} choose={switchMethod} waiting />}
-    <BookingSummary booking={booking} paymentLabel="Nothing to pay until I confirm" quote={quote} />
+    <BookingSummary booking={booking} paymentLabel={healthNote ? undefined : 'Nothing to pay until I confirm'} quote={quote} />
     <a className="btn btn--quiet btn--block" href={`/account?booking=${booking.id}`}>Change the time or cancel this booking</a>
     <p className="fine"><a href="https://vadmassage.com">Contact Vadim</a></p>
   </>

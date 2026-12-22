@@ -44,6 +44,8 @@ export function healthSummary(health) {
     title: health.state === 'none' ? 'Health check: none apply' : health.state === 'ask' ? 'Mentioned when booking, to check' : 'Mentioned when booking',
     when: `${same} ${stamp(latest.created_at)} ${WHO[latest.answered_by] || ''}`.trim(),
     people: peopleLines(latest.people), last: '',
+    // An answer given before the latest one (a person was added since, say) still shows, so nothing mentioned is lost from sight.
+    earlier: answers.slice(0, -1).reverse().map(record => ({ when: stamp(record.created_at), people: peopleLines(record.people) })).filter(record => record.people.length),
     cleared: cleared ? `You said it is fine · ${stamp(cleared.created_at)}${cleared.note && !['Fine to go ahead', 'Booking confirmed'].includes(cleared.note) ? ` · ${cleared.note}` : ''}` : '',
   }
 }

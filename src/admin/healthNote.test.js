@@ -36,6 +36,7 @@ describe('a health note to look at', () => {
   it('never asks for money in a message before he has said yes, and never says what the note is', () => {
     expect(paymentWords(booking())).toBe("Nothing to pay yet, I'll reply about your request first")
     expect(transferDue(booking())).toBe(false)
+    expect(transferDue(booking({ booking_status: 'confirmed', balance_due_gbp: 30, booking_payments: { method: 'bank_transfer', status: 'paid', amount_gbp: 90 } }))).toBe(false)
     const text = appointmentReminderText(booking({ booking_status: 'confirmed' }), { origin: 'https://example.test' })
     expect(text).not.toMatch(/£|health/i)
   })
@@ -50,6 +51,7 @@ describe('the panel', () => {
     expect(summary.people[0].labels).toEqual(['Pregnant: Under 15 weeks'])
     expect(summary.cleared).toContain('Spoke on the phone')
   })
+  it('keeps an earlier answer in sight', () => expect(healthSummary({ state: 'ask', records: [record(), record({ people: [{ position: 1, labels: [] }], created_at: '2026-12-22T18:00:00Z' })] }).earlier[0].people[0].labels).toEqual(['Pregnant: Under 15 weeks']))
   it('does not count a yes from before the latest answer', () => expect(healthSummary({ state: 'ask', records: [record({ kind: 'cleared', created_at: '2026-12-22T15:00:00Z' }), record()] }).cleared).toBe(''))
   it('shows the last answer on a booking that was not asked', () => {
     expect(healthSummary({ state: null, records: [], last: record() })).toMatchObject({ tone: 'plain', people: [{ labels: ['Pregnant: Under 15 weeks'] }] })
