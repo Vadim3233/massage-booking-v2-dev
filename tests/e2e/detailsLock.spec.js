@@ -136,4 +136,11 @@ test('a guest has open boxes and no lock', async ({ page }) => {
   await expect(firstName(page)).toBeEditable()
   await expect(phone(page)).toBeEditable()
   await expect(email(page)).toBeEditable()
+  // An iPhone zooms the page in, and leaves it so, when a box with text under 16px is tapped.
+  const sizes = await page.locator('input:not([type=checkbox], [type=radio]), select, textarea').evaluateAll(list => list.map(box => parseFloat(getComputedStyle(box).fontSize)))
+  expect(sizes.length).toBeGreaterThan(4)
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16)
+  // The example number says it is one.
+  await expect(phone(page)).toHaveAttribute('placeholder', /^Example: /)
+  await phone(page).locator('..').screenshot({ path: 'test-results/details-phone.png' })
 })

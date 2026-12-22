@@ -1,4 +1,4 @@
-import { withGuestNames } from '../../booking/guestNames.js'
+import { bookerName, withGuestNames } from '../../booking/guestNames.js'
 
 // Explicit client contracts: no client IDs, prices, payment state or order writes.
 export async function unwrap(request) {
@@ -13,10 +13,11 @@ async function one(request) {
   return rows[0]
 }
 
+// The first of several people is the one who is booking. A booking for one person sends no name: the database knows whose it is.
 export function quoteParams(draft) {
   return {
     p_service_area_id: draft.areaId,
-    p_sessions: withGuestNames(draft.sessions).map(({ duration_minutes, recipient_name, preference_ids }) => ({
+    p_sessions: withGuestNames(draft.sessions, draft.sessions.length > 1 ? bookerName(draft.details) : '').map(({ duration_minutes, recipient_name, preference_ids }) => ({
       service_id: draft.serviceId, duration_minutes, recipient_name, preference_ids,
     })),
     p_enhancement_ids: [...draft.enhancementIds],

@@ -194,8 +194,8 @@ export default function GiftShop({ client = supabase }) {
 
     <section className="gift-step" aria-labelledby="gift-s3"><h2 id="gift-s3"><span>3</span>Add a personal message</h2>
       <div className="gift-names">
-        <label className="field">For<input id="gift-to" value={to} maxLength={60} autoComplete="off" placeholder="Mum" aria-invalid={Boolean(tried && problems.to) || undefined} onChange={e => setTo(e.target.value)} />{show('to')}</label>
-        <label className="field">From<input id="gift-from" value={from} maxLength={60} autoComplete="given-name" placeholder="Anna" aria-invalid={Boolean(tried && problems.from) || undefined} onChange={e => { const next = e.target.value; setCustom(text => (text === null ? null : renameSignOff(text, from, next))); setFrom(next) }} />{show('from')}</label>
+        <label className="field">For<input id="gift-to" value={to} maxLength={60} autoComplete="off" placeholder="Example: Mum" aria-invalid={Boolean(tried && problems.to) || undefined} onChange={e => setTo(e.target.value)} />{show('to')}</label>
+        <label className="field">From<input id="gift-from" value={from} maxLength={60} autoComplete="given-name" placeholder="Example: Anna" aria-invalid={Boolean(tried && problems.from) || undefined} onChange={e => { const next = e.target.value; setCustom(text => (text === null ? null : renameSignOff(text, from, next))); setFrom(next) }} />{show('from')}</label>
       </div>
       <p className="gift-label" id="gift-occasion-label">Pick a ready message, or write your own</p>
       <div className="gift-chips" role="group" aria-labelledby="gift-occasion-label">{occasions.map((item, index) => <button type="button" key={item.name} className="gift-chip" aria-pressed={index === occasion} onClick={() => { setOccasion(index); setLine(0); setCustom(null) }}>{item.name}</button>)}</div>

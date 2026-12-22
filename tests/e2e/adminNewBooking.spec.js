@@ -71,7 +71,7 @@ test('one page: saved address, sessions, authoritative quote, four payments and 
   expect(rows).toHaveLength(1)
   expect(rows[0].booking_payments).toMatchObject({ method: 'cash', status: 'paid' })
   const people = await unwrap(f.admin.from('booking_sessions').select('position,recipient_name').eq('booking_id', rows[0].id).order('position'))
-  expect(people.map(person => person.recipient_name)).toEqual(['Guest 1', 'Guest 2'])
+  expect(people.map(person => person.recipient_name)).toEqual([`${f.recipient.first_name} ${f.recipient.last_name}`, 'Guest 2'])
   expect(await page.evaluate(id => sessionStorage.getItem(`admin-new-booking:v1:${id}`), f.user.id)).toBeNull()
   await page.getByRole('button', { name: 'Close details', exact: true }).click()
   await expect(page.getByLabel('Calendar date')).toHaveValue(f.date)
