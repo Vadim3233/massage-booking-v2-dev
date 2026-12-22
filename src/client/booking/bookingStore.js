@@ -216,7 +216,8 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
     }) },
     refreshQuote,
     retryQuote,
-    finalize(userId) { return run(async () => {
+    // `health` is the answer to the health question. It is kept only inside a request whose answer was lost, so the same one can be sent again.
+    finalize(userId, health = null) { return run(async () => {
       if (state.draft.bookingId) return
       if (state.draft.ownerUserId && state.draft.ownerUserId !== userId) throw new Error('Please sign in with the account used for this booking request.')
       if (!state.draft.pending) {
@@ -225,9 +226,9 @@ export function createBookingStore({ api, storage, clientKey, uuid = () => crypt
         const previous = state.quote
         publish({ quote })
         if (!previous || ['total_gbp', 'service_subtotal_gbp', 'enhancements_total_gbp', 'travel_fee_gbp', 'congestion_fee_gbp'].some((key) => Number(previous[key]) !== Number(quote[key]))) {
-          throw new Error('The price has changed. Please check the total, then press Reserve appointment again.')
+          throw new Error('The price has changed. Please check the total, then press the button again.')
         }
-        save({ ...state.draft, pending: finalizeParams(state.draft, clientKey, uuid()) })
+        save({ ...state.draft, pending: { ...finalizeParams(state.draft, clientKey, uuid()), ...(health ? { p_health: health } : {}) } })
       }
       let result
       try { result = await api.finalize(state.draft.pending) }

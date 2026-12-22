@@ -586,3 +586,31 @@
 .btn--gift:disabled { opacity: .55; }
 .gift-give { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .gift-prices { margin-top: 8px; }
+
+/* ---------- The one-tap health question, above the Reserve button (ADR-126) ---------- */
+.health h2 { margin: 22px 0 2px; }
+.panel > .health h2 { margin-top: 0; }
+.health-hint { margin: 0 0 12px; color: var(--ink-soft); font-size: 15px; }
+.health-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.booking-shell .health-tile { flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 100px; padding: 12px 4px 10px; border-color: var(--control-border); color: var(--ink); font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.health-tile svg { flex: none; width: 32px; height: 32px; color: var(--primary); }
+.booking-shell .health-tile--wide { grid-column: 1 / -1; flex-direction: row; justify-content: center; align-items: center; gap: 10px; min-height: 56px; padding-block: 8px; font-size: 14px; }
+.booking-shell .health-tile[data-picked] { border-color: var(--primary); background: var(--primary-soft); }
+.booking-shell .health-tile[aria-expanded=true] { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.health-ask { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--primary-soft); }
+.health-ask p { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.health .preference-chip { padding-block: 9px; font-size: 15px; text-align: left; }
+.health .preference-chip:not([aria-pressed=true]) { background: var(--surface); }
+.health-told { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.health-told li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--hairline); }
+.health-told li > span { flex: 1 1 0; min-width: 0; }
+.health-who { display: flex; flex: 1 0 100%; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0 10px; font-weight: 600; }
+.health-changed { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.health-box { margin: 14px 0 0; padding: 16px; border-radius: var(--radius); font-size: 15px; }
+.health-box p { margin: 0 0 10px; }
+.health-box p:last-child { margin: 0; }
+.health-box .btn--block { margin-top: 8px; padding-block: 10px; }
+.health-box--ask { background: var(--needs-bg); color: var(--needs-ink); }
+.health-box--stop { background: var(--accent-soft); color: var(--ink); }
+.health-trust { margin-top: 14px; }
+.account-health .btn--primary { margin-top: 14px; }

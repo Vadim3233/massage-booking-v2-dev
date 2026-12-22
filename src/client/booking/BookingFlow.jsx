@@ -224,11 +224,9 @@ export default function BookingFlow() {
     window.history.replaceState(window.history.state, '', url)
     if (usual && step === 0 && !draft.bookingId && !draft.sessions.length) bookUsual()
   }, [catalogue, usual, step, draft]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The payment page asks the health question before the appointment is reserved, so nothing is reserved on the way there (ADR-126).
   async function goWithQuote(target) {
-    if (await store.loadQuote()) {
-      navigate(target)
-      if (target === 6) await store.finalize(auth.session?.user.id)
-    }
+    if (await store.loadQuote()) navigate(target)
   }
   const isGuest = Boolean(auth.session?.user?.is_anonymous)
   async function startGuest() {
@@ -329,7 +327,7 @@ export default function BookingFlow() {
           {!auth.ready && step >= 5 && <p role="status">Checking your account…</p>}
           {auth.ready && needsAuth && <AuthPanel client={supabase} onGuest={startGuest} startOpen={wantsAccount} />}
           {step === 5 && auth.session && <DetailsStep key={auth.session.user.id} draft={draft} areas={catalogue?.areas || []} chooseArea={(areaId) => store.edit({ areaId })} user={auth.session.user} api={api} edit={store.edit} report={store.setError} guest={isGuest} onSwitchToAccount={isGuest && !draft.bookingId ? leaveGuest : undefined} newTestGuest={startNewTestGuest} next={() => goWithQuote(6)} />}
-          {step === 6 && auth.session && <PaymentStep rules={rules} draft={draft} quote={quote} quoteError={quoteError} bank={bank} api={api} store={store} finalize={() => store.finalize(auth.session.user.id)} held={held} error={error} chooseTimeAgain={() => navigate(3)} />}
+          {step === 6 && auth.session && <PaymentStep rules={rules} draft={draft} quote={quote} quoteError={quoteError} bank={bank} api={api} store={store} finalize={(health) => store.finalize(auth.session.user.id, health)} held={held} error={error} chooseTimeAgain={() => navigate(3)} />}
           {step === 7 && auth.session && <ConfirmationStep id={draft.bookingId} result={result} api={api} bank={bank} quote={quote} again={startAgain} />}
         </fieldset>
       </>}

@@ -21,6 +21,11 @@ const SAFE_MESSAGES = new Set([
   'Keep each name under 120 characters.',
   'One visit can be up to 4 hours in all.',
   'Nothing has changed.',
+  // The health question (20270106100000_health_check.sql).
+  'The health question has changed. Please refresh the page and answer it again.',
+  'Please answer the health question for each person.',
+  'Please tick the box so I can keep your health note.',
+  'Please tick the box about the adult who will be there.',
   'The price has changed. Please check it and confirm again.',
 ])
 // What the database says that a client should read in other words: this is what someone sees when they are signed in as a different
@@ -73,6 +78,8 @@ export function createAccountApi(client, link = null) {
       },
       // "I've sent the extra": an extra still to pay after extra time (or a change that cost more).
       reportExtraSent: () => by('extra_sent_by_key'),
+      healthForm: () => call('health_check_form', {}),
+      answerHealth: (id, health) => by('answer_health_by_key', { p_health: health }),
       // The bank details need a sign-in; the email that brought them here has them.
       bankDetails: async () => null,
       change: (id, requestId, people, date, start, total) => by('change_by_key', { p_request_id: requestId, p_sessions: sessionsPayload(people), p_new_date: date, p_new_start_minutes: start, p_acknowledged_total: total }),
@@ -97,6 +104,9 @@ export function createAccountApi(client, link = null) {
       return rows.map(row => row.start_minutes)
     },
     reportExtraSent: id => call('report_extra_sent', { p_booking_id: id }),
+    // The health question for a booking that was not asked (ADR-126).
+    healthForm: () => call('health_check_form', {}),
+    answerHealth: (id, health) => call('answer_my_health_check', { p_booking_id: id, p_health: health }),
     bankDetails: () => call('get_bank_details'),
     change: (id, requestId, people, date, start, total) => call('change_my_booking', { p_booking_id: id, p_request_id: requestId, p_sessions: sessionsPayload(people), p_new_date: date, p_new_start_minutes: start, p_acknowledged_total: total }),
   }
