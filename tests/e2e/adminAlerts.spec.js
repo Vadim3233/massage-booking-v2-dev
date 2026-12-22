@@ -161,7 +161,7 @@ test('when what needs him cannot be read, the page says so instead of All clear,
   // Clear all also clears the card of a booking that only needed to be seen.
   await emit('booking.created', f.bookings[0].id, { booking_status: 'awaiting_transfer' })
   await nav(page).getByRole('link', { name: 'Calendar' }).click()
-  const cards = page.getByRole('region', { name: 'New bookings' })
+  const cards = page.getByRole('region', { name: 'New for you' })
   await page.evaluate(() => window.dispatchEvent(new Event('focus')))
   await page.reload()
   await expect(cards.getByRole('button', { name: /^Seen/ })).toHaveCount(1)

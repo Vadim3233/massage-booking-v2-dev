@@ -4,7 +4,7 @@ import { activityApi } from './activityApi.js'
 import { clock, describeLine, linesByDay, mergeRepeats, stamp } from './activityLine.js'
 import { openLabel } from './alertSummary.js'
 import { LineBody, WhoChip } from './ActivityParts.jsx'
-import { ICONS, rankOf, RANK_WORDS, todoLine } from './alertRank.js'
+import { ICONS, rankOf, RANK_WORDS, settledItem, todoLine } from './alertRank.js'
 import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
 import Icon from '../ui/icons.jsx'
 
@@ -139,10 +139,11 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     else if (page) openPage?.(page)
   }
 
-  const items = useMemo(() => mergeRepeats(rows || []), [rows])
   const reds = useMemo(() => todo || [], [todo])
+  // Without the list of red ones (not read yet, or no database update for it at all) nothing is taken as settled.
+  const items = useMemo(() => mergeRepeats(rows || []).map(item => (todo ? settledItem(item, todo) : item)), [rows, todo])
   // A red one is at the top already, so in "New" its own line is not listed again.
-  const listed = filter === 'new' ? items.filter(item => rankOf(item, reds) !== 'red') : items
+  const listed = filter === 'new' ? items.filter(item => !item.settled && rankOf(item, reds) !== 'red') : items
   const red = ['new', 'all'].includes(filter) ? reds.filter(row => (row.name || '').toLowerCase().includes(search.toLowerCase())) : []
   const anyUnread = unreadCount > reds.length || items.some(item => item.unreadIds.length)
   return <section className="admin-review" aria-labelledby="alerts-title">
@@ -164,7 +165,7 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     {red.length > 0 && <section className="admin-alerts-todo" aria-labelledby="alerts-todo">
       <header><h2 id="alerts-todo">{RANK_WORDS.red}</h2><span>{red.length}</span></header>
       <ul role="list" className="admin-alerts">{red.map(row => { const line = todoLine(row); return <li key={`${row.id}-${row.reason}`} className="is-red">
-        <button type="button" className="admin-alert-row" onClick={() => (row.kind === 'gift' ? openPage?.('/admin/gifts') : openBooking(row.id))}>
+        <button type="button" className="admin-alert-row" onClick={() => (row.kind === 'gift' ? openPage?.('/admin/gifts') : row.kind === 'waitlist' ? openPage?.('/admin/waitlist') : openBooking(row.id))}>
           <span className={`admin-alert-icon is-${line.kind}`}><Icon name={ICONS[line.kind] || 'bell'} size={18} /></span>
           <span className="admin-alert-text"><strong>{line.what}</strong><span className="activity-sub"><span>{line.who}</span></span></span>
           <span className="admin-alert-side">{line.amount && <b>{line.amount}</b>}<Icon name="right" size={16} /></span>

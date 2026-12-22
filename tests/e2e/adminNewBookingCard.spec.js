@@ -24,7 +24,7 @@ test('new bookings are at the top of every calendar view, go once seen, and stay
   await page.getByLabel('Email', { exact: true }).fill(f.email)
   await page.getByLabel('Password', { exact: true }).fill(f.password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  const cards = page.getByRole('region', { name: 'New bookings' })
+  const cards = page.getByRole('region', { name: 'New for you' })
   await expect(cards.locator('li').first()).toContainText('Health note to check')
   await expect(cards.locator('li').first().getByRole('button', { name: /^Seen/ })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/new-booking-card.png' })

@@ -207,6 +207,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** a number on a badge counts only what still needs the person, and goes down by itself when the thing is dealt with, wherever that happens. What needs action is worked out from the booking itself, not from whether a message was opened. The most important event of the business gets its own place on the first screen. And when a list of what needs doing cannot be loaded, say so: an empty list must never look like "all clear".
 - **Where:** ADR-127, `20270107100000_new_booking_card.sql`.
 
+### Waitlist requests were missed for weeks
+- **What went wrong:** two clients asked for a time in November and December (three requests), and Vadim never saw them, although each went to the app, Telegram and email. Both booked anyway. Asking a second time for the same day sent nothing at all.
+- **Why:** the message was titled "Someone joined the waitlist". It did not say who or when, so it looked like nothing to act on.
+- **Rule:** the title of a message says who and when, because often only the title is read. A person waiting for an answer is something to do, not news; and when they ask again, say so again.
+- **Where:** ADR-128, `20270108100000_waitlist_card.sql`.
+
 ### The person booking was called "Guest 1"
 - **What went wrong:** the client had already given their name, but "Who is it?" offered "Guest 1" and "Guest 2".
 - **Why:** names were only used when typed again on the preferences step.

@@ -126,6 +126,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 
 ### Faded "wanted" times and "let me know" (replaces the old waitlist)
 - **What it does:** Times that are not available are shown faded within working hours (plus up to 2 evening hours). Tapping one says "<time> on <day> isn't available, but in case anything changes, I can let you know", with one button. Vadim sees these in Waitlist and Visitors, and a cancellation alert names who wanted that time. Nothing is ever booked or messaged automatically.
+- **Since ADR-128:** someone waiting is a card at the top of Vadim's calendar and red in Alerts until he offers a time or closes it, their time passes, or they book. The Telegram and email title says who and which day (`20270108100000_waitlist_card.sql`).
 - **Why:** The old five-field waitlist only appeared when a whole day was full, so almost nobody used it.
 - **Built in:** first waitlist in PR #8 (`20261018100000_waitlist.sql`, ADR-028); replaced in PR #105 (`20261130100000_visitors_and_wanted_times.sql`, ADR-095).
 - **For a general app:** how many evening hours to show faded (already a setting, 0 to 2), the wording.
