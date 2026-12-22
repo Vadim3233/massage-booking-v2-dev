@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase.js'
 import { createAdminGate } from './adminGate.js'
+import { healthWaiting } from './healthNote.js'
 
 const fields = `*,clients!bookings_client_id_fkey(id,first_name,last_name,email,phone),
 booking_sessions(*,booking_session_preferences(*),booking_session_enhancements(*)),
@@ -34,7 +35,8 @@ export function extraOwed(booking, now = Date.now()) {
   const ends = Number(booking.start_minutes) + Number(booking.treatment_duration_minutes || 0)
   return booking.date < clock.date || (booking.date === clock.date && ends <= clock.minutes)
 }
-export const needsYou = booking => NEEDS_YOU.includes(booking.booking_payments?.status) || paymentOverdue(booking) || extraOwed(booking)
+// A health note to look at comes first: nothing else is asked for on that booking until Vadim has said it is fine.
+export const needsYou = booking => healthWaiting(booking) || NEEDS_YOU.includes(booking.booking_payments?.status) || paymentOverdue(booking) || extraOwed(booking)
 // An extra still to pay on a paid booking, whether or not it needs the Admin yet: the line then shows the extra, not the booking's price.
 export const owesExtra = booking => ['confirmed', 'completed'].includes(booking.booking_status) && booking.booking_payments?.status === 'paid' && Number(booking.balance_due_gbp) > 0
 // Confirmed with the money still to come and the session not over yet: listed calmly under "Coming up · not paid yet", nothing asked of
@@ -42,12 +44,14 @@ export const owesExtra = booking => ['confirmed', 'completed'].includes(booking.
 // paid on the day.
 export function comingUp(booking, now = Date.now()) {
   const payment = booking.booking_payments
-  if (!['confirmed', 'completed'].includes(booking.booking_status) || !payment || NEEDS_YOU.includes(payment.status)) return false
+  if (!['confirmed', 'completed'].includes(booking.booking_status) || !payment || healthWaiting(booking, now) || NEEDS_YOU.includes(payment.status)) return false
   if (paymentOverdue(booking, now) || extraOwed(booking, now)) return false
   return (payment.method === 'bank_transfer' && payment.status === 'awaiting_transfer') || owesExtra(booking)
 }
 export const paymentActions = booking => {
   const payment = booking.booking_payments
+  // While a health note waits for him, the booking is confirmed from there ("Fine to go ahead"), so its payment buttons only offer to cancel it.
+  if (healthWaiting(booking) && booking.booking_status !== 'confirmed') return ['remove']
   // A booking waiting for payment is never cancelled automatically: the Admin confirms the payment, confirms the booking with the payment
   // still to come ("Confirm, pay later"), or removes it.
   if (booking.booking_status === 'awaiting_transfer' && payment?.method === 'bank_transfer' && payment.status === 'awaiting_transfer') return ['verify', 'payLater', 'remove']
@@ -82,7 +86,10 @@ export function createPaymentReviewApi(client) {
   return {
     async queue(offset = 0) {
       await authorized()
-      const { data, error } = await client.rpc('admin_payment_review_queue', { p_offset: offset }).select(queueFields)
+      const ask = columns => client.rpc('admin_payment_review_queue', { p_offset: offset }).select(columns)
+      let { data, error } = await ask(`health_check,${queueFields}`)
+      // The database without the health check yet (20270106100000_health_check.sql): the list as it was.
+      if (error?.code === '42703') ({ data, error } = await ask(queueFields))
       if (error) throw new Error('Could not load payment reviews. Please retry.')
       return { bookings: data.slice(0, 50), hasMore: data.length > 50 }
     },

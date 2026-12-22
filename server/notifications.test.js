@@ -17,6 +17,8 @@ function fakeClient(rows, failRepeats = false, failReminders = false, mint = nul
     if (name === 'stop_client_telegram') { stopped.push(args); return { data: 1, error: null } }
     if (name === 'run_series_maintenance') return failRepeats ? { data: null, error: { message: 'boom' } } : { data: { made: 2, clashes: 0, ended: 0 }, error: null }
     if (name === 'plan_day_of_reminders') return failReminders ? { data: null, error: { message: 'boom' } } : { data: 2, error: null }
+    if (name === 'plan_day_before_reminders') return failReminders ? { data: null, error: { message: 'boom' } } : { data: 4, error: null }
+    if (name === 'purge_old_health_checks') return failReminders ? { data: null, error: { message: 'boom' } } : { data: 0, error: null }
     if (name === 'plan_next_session_payments') return failReminders ? { data: null, error: { message: 'boom' } } : { data: 1, error: null }
     if (name === 'plan_review_requests') return failReminders ? { data: null, error: { message: 'boom' } } : { data: 3, error: null }
     if (name === 'weekly_summary_due') return { data: null, error: null }
@@ -312,7 +314,7 @@ describe('the endpoint', () => {
   it('still sends messages when the reminders step fails, without saying why', async () => {
     const response = reply(); await handle(request(), response, { ...deps, createServiceClient: () => fakeClient([row()], false, true) })
     expect(response.out.statusCode).toBe(200)
-    expect(JSON.parse(response.out.body)).toMatchObject({ sent: 1, reminders: { failed: true }, repeats: { made: 2 } })
+    expect(JSON.parse(response.out.body)).toMatchObject({ sent: 1, reminders: { failed: true }, dayBefore: { failed: true }, healthCleared: { failed: true }, repeats: { made: 2 } })
     expect(response.out.body).not.toMatch(/boom/)
   })
   it('plans the morning reminders before it sends, so they go out in the same run', async () => {
@@ -323,6 +325,9 @@ describe('the endpoint', () => {
     const response = reply(); await handle(request(), response, { ...deps, createServiceClient: () => client })
     expect(order).toContain('plan_day_of_reminders')
     expect(order.indexOf('plan_day_of_reminders')).toBeLessThan(order.indexOf('claim_notification_deliveries'))
+    expect(order.indexOf('plan_day_before_reminders')).toBeGreaterThan(-1)
+    expect(order.indexOf('plan_day_before_reminders')).toBeLessThan(order.indexOf('claim_notification_deliveries'))
+    expect(JSON.parse(response.out.body)).toMatchObject({ dayBefore: { made: 4 }, healthCleared: { made: 0 } })
   })
   it("plans the payment details for clients' next sessions before it sends, and says how many", async () => {
     const order = []

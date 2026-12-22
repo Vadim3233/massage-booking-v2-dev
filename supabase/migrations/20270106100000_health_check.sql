@@ -486,6 +486,46 @@ drop trigger if exists notification_deliveries_health_wording on public.notifica
 create trigger notification_deliveries_health_wording before insert on public.notification_deliveries for each row execute function public.notification_health_wording();
 
 -- ---------------------------------------------------------------------------------------------
+-- To check: a health note waiting for Vadim is listed too, also on a booking that is already confirmed or paid.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.admin_payment_review_queue(p_offset integer DEFAULT 0)
+ RETURNS SETOF bookings
+ LANGUAGE plpgsql
+ SET search_path TO ''
+as $$
+begin
+  if auth.uid() is null or coalesce((auth.jwt()->>'is_anonymous')::boolean,false)
+     or not public.is_booking_admin() then
+    raise exception 'Admin authorization required' using errcode='42501';
+  end if;
+  if p_offset is null or p_offset < 0 or p_offset > 10000 then
+    raise exception 'Invalid page' using errcode='22023';
+  end if;
+  return query select b.* from public.bookings b
+  join public.booking_payments p on p.booking_id=b.id
+  cross join lateral (select
+    b.date + make_interval(mins => b.start_minutes + b.treatment_duration_minutes) <= (now() at time zone 'Europe/London') as ended,
+    b.date <= ((now() at time zone 'Europe/London')::date + 56) as within_8_weeks) t
+  cross join lateral (select b.health_check is not distinct from 'ask' and not t.ended
+    and b.booking_status in ('awaiting_transfer','awaiting_payment_verification','awaiting_cash_approval','confirmed') as ask) h
+  cross join lateral (select (not h.ask and b.booking_status in ('confirmed','completed') and not t.ended
+    and ((p.method='bank_transfer' and p.status='awaiting_transfer')
+      or (p.status='paid' and coalesce(b.balance_due_gbp, 0) > 0 and b.balance_reported_at is null))) is true as coming) c
+  where (not c.coming or t.within_8_weeks) and ( h.ask
+     -- A health note Vadim has not looked at yet (above), or money.
+     or (b.booking_status='awaiting_transfer' and p.method='bank_transfer' and p.status='awaiting_transfer')
+     or (b.booking_status='awaiting_payment_verification' and p.method='bank_transfer' and p.status='awaiting_verification')
+     or (b.booking_status='awaiting_cash_approval' and p.method='cash' and p.status='awaiting_approval')
+     -- Confirmed, bank transfer not received: from the moment it is confirmed.
+     or (b.booking_status in ('confirmed','completed') and p.method='bank_transfer' and p.status in ('awaiting_transfer','awaiting_verification'))
+     -- Confirmed, cash not marked received: once the session is over.
+     or (b.booking_status in ('confirmed','completed') and p.method='cash' and p.status='approved' and t.ended)
+     -- An extra still to pay on a paid booking (extra time, or a change that cost more): from the moment it is owed.
+     or (b.booking_status in ('confirmed','completed') and p.status='paid' and b.balance_due_gbp > 0))
+  order by c.coming, b.date, b.start_minutes, b.id offset p_offset limit 51;
+end; $$;
+
+-- ---------------------------------------------------------------------------------------------
 -- The day before: towels, and an easy way to say "I'm unwell". Once for each booking and date, by email, from 17:00 until 21:00.
 -- ---------------------------------------------------------------------------------------------
 create or replace function public.plan_day_before_reminders(p_now timestamptz default clock_timestamp())

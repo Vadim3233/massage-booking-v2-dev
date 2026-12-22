@@ -4,6 +4,7 @@ import BookingDetails from './BookingDetails.jsx'
 import BookingActions from './BookingActions.jsx'
 import AddressEdit from './AddressEdit.jsx'
 import ContactEdit from './ContactEdit.jsx'
+import HealthPanel from './HealthPanel.jsx'
 import PaymentActions from './PaymentActions.jsx'
 import ReceiptPanel, { ReceiptNote } from './ReceiptPanel.jsx'
 import PaymentReminder from './PaymentReminder.jsx'
@@ -52,7 +53,7 @@ export default function BookingDestination({ id, close, changed, returnFocus, op
   // missed, or whose payment was refunded cannot have one made or sent, but a receipt made earlier is shown as a note.
   const canHaveReceipt = booking.booking_payments?.status === 'paid' && ['confirmed', 'completed'].includes(booking.booking_status)
   const receiptClosed = ['cancelled', 'no_show'].includes(booking.booking_status) || booking.booking_payments?.status === 'refunded'
-  return <BookingDetails booking={booking} close={close} returnFocus={returnFocus} payment={<>
+  return <BookingDetails booking={booking} close={close} returnFocus={returnFocus} health={error ? null : <HealthPanel key={`health-${booking.id}`} booking={booking} refresh={refresh} />} payment={<>
     <p className="admin-next-status">{label(booking.booking_payments?.method)} · {label(booking.booking_payments?.status)}</p>
     {error ? <p role="alert">{error}</p> : <PaymentActions booking={booking} refresh={refresh} switchMethod />}
     {!error && reminderDue(booking, new Date()) && <BookingPaymentReminder key={`reminder-${booking.id}`} booking={booking} />}

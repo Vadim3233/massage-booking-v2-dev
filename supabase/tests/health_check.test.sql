@@ -239,6 +239,7 @@ reset role;
 select alike(pg_temp.message(20, 'booking.health_answered', 'admin'), 'Faye Health left a health note to check%', 'Vadim is told');
 select pg_temp.as_user(1);
 select is(public.admin_booking_health(pg_temp.id(21))->'last'->>'booking_id', pg_temp.id(20)::text, 'and sees the earlier answer from the next booking');
+select ok(exists (select 1 from public.admin_payment_review_queue(0) q where q.id = pg_temp.id(20)), 'It is in To check, though the booking is confirmed');
 select lives_ok($$select public.admin_health_ok(pg_temp.id(20), pg_temp.stamp(20))$$, 'A yes on a confirmed booking');
 reset role;
 select alike(pg_temp.message(20, 'booking.health_ok', 'client'), 'Your appointment is going ahead%', 'tells the client');

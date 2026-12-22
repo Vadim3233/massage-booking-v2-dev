@@ -1,3 +1,5 @@
+import { healthWaiting } from './healthNote.js'
+
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 export function shiftDate(date, days) { const value = new Date(date + 'T12:00:00Z'); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10) }
 export const time = (minutes) => `${Math.floor(minutes / 60).toString().padStart(2, '0')}:${(minutes % 60).toString().padStart(2, '0')}`
@@ -105,8 +107,10 @@ function pillsOf(booking) {
   const status = booking.booking_status
   if (!('booking_payments' in booking) || ['cancelled', 'no_show'].includes(status)) return null
   // A client's request whose postcode is in none of the areas, or that has no postcode, says so until it is confirmed: that is what to look at first.
-  const waiting = AREA_PILL[booking.area_check] || 'Not confirmed yet'
-  const appointment = status === 'completed' ? { text: 'Completed', chip: 'done' } : status === 'confirmed' ? { text: 'Confirmed', chip: 'ok' } : { text: waiting, chip: 'needs' }
+  // So does one with a health note Vadim has not looked at yet, which comes before anything else (healthNote.js).
+  const toLookAt = healthWaiting(booking)
+  const waiting = toLookAt ? 'Health note to check' : AREA_PILL[booking.area_check] || 'Not confirmed yet'
+  const appointment = status === 'completed' ? { text: 'Completed', chip: 'done' } : status === 'confirmed' && !toLookAt ? { text: 'Confirmed', chip: 'ok' } : { text: waiting, chip: 'needs' }
   // Paid, then made longer (Edit booking): what is still to come in shows until "Mark extra received".
   const balance = Number(booking.balance_due_gbp) || 0
   // A later session the client pays for after their earlier one (ADR-097) reads "Payment awaited", like any booking not paid yet (Vadim, 6 Dec 2026).
