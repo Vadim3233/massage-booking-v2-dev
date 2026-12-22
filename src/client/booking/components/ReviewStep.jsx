@@ -121,8 +121,8 @@ export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, 
         <span className="addon-price">{Number(enhancement.price_gbp) > 0 ? `+${money(enhancement.price_gbp)}` : 'Free'}</span>
       </label>)}
     </section>}
-    <label className="field-note">Anything I should know? (optional)<textarea maxLength={4000} rows={3} value={draft.note} onChange={(event) => edit({ note: event.target.value })} /></label>
-    <p className="fine">If anything medical affects your treatment, it's best to tell me directly rather than write it here.</p>
+    <label className="field-note">Anything else for your visit? (optional)<textarea maxLength={4000} rows={3} value={draft.note} onChange={(event) => edit({ note: event.target.value })} /></label>
+    <p className="fine">Parking, pets, a door code. I'll ask about your health in a moment.</p>
     <PriceSummary quote={quote} quoteError={quoteError} retry={retryQuote} />
     {draft.gift && <GiftPriceLines lines={giftLines(quote)} from={draft.gift.from} />}
     <p className="sr-only" role="status">{quote ? `${draft.gift ? 'To pay' : 'Total'} ${money(quote.to_pay_gbp ?? quote.total_gbp)}` : ''}</p>

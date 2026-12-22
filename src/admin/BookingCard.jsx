@@ -87,6 +87,7 @@ export default function BookingCard({ booking, open, now, tag, changed, remind }
         <span className="admin-card-treatment">{treatmentName(booking)}</span>
         {booking.source_channel === 'ai_assistant' && <><span aria-hidden="true">·</span><span className="admin-card-via">via AI</span></>}
         {booking.slot_offer_id && <><span aria-hidden="true">·</span><span className="admin-card-offer">Special price</span></>}
+        {booking.health_check === 'note' && booking.booking_status !== 'cancelled' && <><span aria-hidden="true">·</span><span className="admin-card-health">Health note</span></>}
         {booking.gift_voucher_id && <><span aria-hidden="true">·</span><span className="admin-card-offer">Gift voucher</span></>}
         {where && <><span aria-hidden="true">·</span><span className="admin-card-postcode">{where}</span></>}
       </span>

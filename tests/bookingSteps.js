@@ -9,3 +9,9 @@ export async function chooseLength(page, minutes = 60, people = 1) {
   if (await who.isVisible()) await who.click()
   await length.click()
 }
+
+// The last page asks the one-tap health question before the appointment is reserved. Nothing applies here, so it is one tap on the button;
+// a client who answered before is asked only whether anything changed, and No is already chosen.
+export async function reserve(page) {
+  await page.getByRole('button', { name: /^(None of these apply, reserve|Reserve)$/ }).click()
+}

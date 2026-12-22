@@ -38,6 +38,10 @@ export async function handle(request, response, { env = process.env, createServi
     const repeats = await client.rpc('run_series_maintenance').then(({ data, error }) => (error ? { failed: true } : data), () => ({ failed: true }))
     // Then the morning reminders that are due, for the same reason. It does nothing until it is time, and never reminds twice.
     const reminders = await client.rpc('plan_day_of_reminders').then(({ data, error }) => (error ? { failed: true } : { made: data }), () => ({ failed: true }))
+    // Then the day-before reminders (towels, and "feeling unwell? just reply"), early in the evening. Once for each booking, never twice.
+    const dayBefore = await client.rpc('plan_day_before_reminders').then(({ data, error }) => (error ? { failed: true } : { made: data }), () => ({ failed: true }))
+    // Then the health answers kept for long enough (seven years after the last visit) are cleared out.
+    const healthCleared = await client.rpc('purge_old_health_checks').then(({ data, error }) => (error ? { failed: true } : { made: data }), () => ({ failed: true }))
     // Then the payment details for a client's next session, once the session before it is over (a client pays for one session at a time).
     const nextPayments = await client.rpc('plan_next_session_payments').then(({ data, error }) => (error ? { failed: true } : { made: data }), () => ({ failed: true }))
     // Then the Google review requests, two days after a paid session, when the Admin has switched them on (More › Google reviews). Never twice.
@@ -52,7 +56,7 @@ export async function handle(request, response, { env = process.env, createServi
       ? createCalendarSync({ client, config: calendarConfig, fetchImpl }).run().catch(() => ({ failed: true }))
       : null
     const config = readConfig(env)
-    const summary = { ...(await sendAll(createDispatcher({ client, config, fetchImpl }))), repeats, reminders, nextPayments, reviews, weekly, gifts, ...(calendar ? { calendar: await calendar } : {}) }
+    const summary = { ...(await sendAll(createDispatcher({ client, config, fetchImpl }))), repeats, reminders, dayBefore, healthCleared, nextPayments, reviews, weekly, gifts, ...(calendar ? { calendar: await calendar } : {}) }
     // The family alerts go out with the clients' bot, once it is set up. A problem with them never stops the rest.
     if (config.telegramClient.token) summary.family = await createFamilySender({ client, token: config.telegramClient.token, fetchImpl }).run().catch(() => ({ failed: true }))
     response.statusCode = 200

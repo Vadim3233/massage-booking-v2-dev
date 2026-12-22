@@ -1,5 +1,6 @@
 import { dateLabel, hasStarted, money, shiftDate, time } from './calendarPresentation.js'
 import { SIGN_OFF, bankLines, calendarLink, extraDue, sessionLength, transferDue } from './shareBooking.js'
+import { healthWaiting } from './healthNote.js'
 import { treatmentNoun } from '../booking/bookingWords.js'
 
 // "Send reminder" (Vadim, 13 Dec 2026, plan https://claude.ai/artifact/PuH2BcF6mYTN5SkQBbnktK): a friendly WhatsApp reminder of an
@@ -48,6 +49,7 @@ export function reminderMoney(booking, bank, payAfter = null) {
   if (extraDue(booking)) return [`💷 *Still to pay: ${money(booking.balance_due_gbp)} for the extra, by bank transfer*`, bankLines(booking, bank)].filter(Boolean)
   const amount = money(Number(payment.amount_gbp ?? booking.total_gbp) || 0)
   const cash = payment.method === 'cash'
+  if (healthWaiting(booking) && payment.status !== 'paid') return []
   if (payment.status === 'paid') return [Number(booking.gift_covered_gbp) > 0 && !(Number(payment.amount_gbp) > 0) ? '🎁 Covered by your gift voucher' : '✅ Paid, thank you']
   if (payment.status === 'refunded') return []
   if (cash && ['approved', 'awaiting_approval'].includes(payment.status)) return [`💷 *Cash at your appointment: ${amount}*`]
@@ -96,7 +98,7 @@ export function remindersSent(history) {
   const rows = [...(history || [])].sort((a, b) => moment(a) - moment(b))
   const lastMove = rows.filter(row => ['booking.rescheduled', 'booking.services_changed'].includes(row.event_type)).pop()
   const after = lastMove ? rows.filter(row => moment(row) > moment(lastMove)) : rows
-  const email = after.filter(row => row.event_type === 'booking.reminder' && !(row.sent || []).some(sent => sent?.status === 'failed')).pop()
+  const email = after.filter(row => ['booking.reminder', 'booking.reminder_day_before'].includes(row.event_type) && !(row.sent || []).some(sent => sent?.status === 'failed')).pop()
   const own = after.filter(row => row.event_type === 'booking.reminder_shared').pop()
   return { emailedAt: email?.at || null, remindedAt: own?.at || null, remindedBy: own?.payload?.channel || null }
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -26,7 +26,7 @@ async function toDetails(page) {
   await page.getByLabel(/Integration enhancement/).check()
   await page.getByText('Your preferences').click()
   await page.getByRole('button', { name: 'Integration focus', exact: true }).first().click()
-  await page.getByLabel('Anything I should know? (optional)').fill('Preserve my note')
+  await page.getByLabel('Anything else for your visit? (optional)').fill('Preserve my note')
   await page.getByRole('button', { name: 'Continue to your details' }).click()
   await page.getByRole('button', { name: 'Sign in with email' }).click()
   await page.getByLabel('Email address', { exact: true }).fill(fixture.email)
@@ -39,6 +39,7 @@ async function toDetails(page) {
 async function toPayment(page) {
   await toDetails(page)
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy payment reference' })).toBeVisible()
   await page.getByLabel('I understand the payment and cancellation terms.').check()
@@ -50,13 +51,13 @@ test('mobile bank-transfer journey, browser Back, reload and real persisted resu
   // One plain sentence of who and how long, with the price from the quote, and a way back to the number of people.
   await expect(page.locator('.people-sentence strong')).toHaveText(/^Two 60-minute massages for 2 people, one after the other – 2 hours in total – £\d+\.\d\d$/)
   await expect(page.getByRole('button', { name: 'Change number of people' })).toBeVisible()
-  await page.getByLabel('Anything I should know? (optional)').fill('Keep this note')
+  await page.getByLabel('Anything else for your visit? (optional)').fill('Keep this note')
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Choose date and time' })).toBeVisible()
   await page.getByRole('button', { name: 'Review booking', exact: true }).click()
-  await expect(page.getByLabel('Anything I should know? (optional)')).toHaveValue('Keep this note')
+  await expect(page.getByLabel('Anything else for your visit? (optional)')).toHaveValue('Keep this note')
   await page.reload()
-  await expect(page.getByLabel('Anything I should know? (optional)')).toHaveValue('Keep this note')
+  await expect(page.getByLabel('Anything else for your visit? (optional)')).toHaveValue('Keep this note')
   await page.getByLabel(/Integration enhancement/).check()
   await page.getByRole('button', { name: 'Continue to your details' }).click()
   await page.getByRole('button', { name: 'Sign in with email' }).click()
@@ -65,6 +66,7 @@ test('mobile bank-transfer journey, browser Back, reload and real persisted resu
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('10 Browser Street, London, SW1A 1AA')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await page.getByLabel('I understand the payment and cancellation terms.').check()
   await page.getByRole('button', { name: "I've made the bank transfer" }).click()
   await expect(page.getByRole('heading', { name: "I've received your booking" })).toBeVisible()
@@ -118,6 +120,7 @@ test('real expired-hold rejection never shows a successful confirmation', async 
   const held = await page.evaluate(() => JSON.parse(sessionStorage.getItem('vad-v2-booking-draft-v1')).draft.hold)
   await unwrap(fixture.admin.from('booking_holds').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('id', held.hold_id))
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('alert')).toContainText('that time has just been taken')
   await expect(page.getByRole('heading', { name: 'Choose date and time' })).toBeVisible()
   await expect(page.getByRole('heading', { name: "I've received your booking" })).toHaveCount(0)
@@ -179,6 +182,7 @@ for (const method of ['cash', 'bank_transfer']) test(`guest ${method} checkout c
   await page.getByLabel('Contact number', { exact: true }).fill('+44 7700 900321')
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('20 Guest Street, London, SW1A 2AA')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
 
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   const clients = await unwrap(fixture.admin.from('clients').select('auth_user_id').eq('normalized_email', guestEmail))
@@ -232,7 +236,7 @@ test('normal twenty-minute hold stays invisible through typing, login and Back n
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('11 Still typing Street')
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'Review your booking' })).toBeVisible()
-  await page.getByLabel('Anything I should know? (optional)').fill('Still typing')
+  await page.getByLabel('Anything else for your visit? (optional)').fill('Still typing')
   await page.reload()
   expect((await readDraft(page)).hold).toEqual(before.hold)
   expect(writes).toHaveLength(1)
@@ -470,6 +474,7 @@ test('lost reservation response retries the same booking before any transfer', a
   await toDetails(page)
   await page.route('**/rpc/finalize_client_booking', async (route) => { await route.fetch(); await route.abort() }, { times: 1 })
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
   await page.reload()
   await page.getByRole('button', { name: 'Try again' }).click()

@@ -7,6 +7,7 @@ import { lifecycleApi } from './bookingLifecycleApi.js'
 import { minutesWords, owedExtraMinutes } from './extendApi.js'
 import { activeReminder, reminderWhen, useReminders } from './paymentReminders.js'
 import PaymentActions from './PaymentActions.jsx'
+import { healthWaiting } from './healthNote.js'
 import PaymentReminder, { ReminderBox } from './PaymentReminder.jsx'
 import { combinedReminderText, dueForClient, reminderDue } from './shareBooking.js'
 import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
@@ -19,6 +20,7 @@ const extraWords = booking => owedExtraMinutes(booking) ? `the extra ${minutesWo
 function statusText(booking, reminder) {
   const cash = booking.booking_payments?.method === 'cash'
   if (reminder) return `Reminder set · back ${reminderWhen(reminder.until)}`
+  if (healthWaiting(booking)) return 'Health note to check: open the booking'
   if (extraOwed(booking)) return booking.balance_reported_at ? `Client says ${extraWords(booking)} is paid, check your bank` : `Session done · ${extraWords(booking)} not paid yet`
   if (paymentOverdue(booking)) return cash ? 'Session done · cash not marked received' : booking.booking_payments.status === 'awaiting_verification' ? 'Session done · client says paid, check your bank' : 'Session done · not paid yet'
   if (comingUp(booking)) return owesExtra(booking) ? `Confirmed · ${extraWords(booking)} not paid yet` : 'Confirmed · not paid yet'

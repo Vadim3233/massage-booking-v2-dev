@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 import { addDays } from '../../src/client/booking/dateStrip.js'
@@ -163,6 +163,7 @@ test('every booking screen fits a 320px phone, and the usual booking is offered 
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('3 Usual Road, London, SW1A 2AA')
   expect(await noSideways(page)).toBe(true)
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   const user = (await unwrap(fixture.admin.from('clients').select('auth_user_id').eq('normalized_email', email)))[0].auth_user_id
   await fixture.trackUser(user)
@@ -283,6 +284,7 @@ test('a phone number that cannot be right is named beside the field, before anyt
   await phone.fill('07700 900654')
   await expect(page.getByText("That number doesn't look right")).toHaveCount(0)
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   // Now a client and a reservation exist, so the clean-up has something to remove.
   await fixture.trackUser((await readDraft(page)).ownerUserId)
@@ -324,6 +326,7 @@ test('the postcode has a box of its own and is needed to continue; a whole addre
   await address.fill('Flat 2\n14 Pasted Road\nLondon')
   await postcode.fill('sw3 1aa')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   const client = (await unwrap(fixture.admin.from('clients').select('id,auth_user_id').eq('normalized_email', email)))[0]
   await fixture.trackUser(client.auth_user_id)

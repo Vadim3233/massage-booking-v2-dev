@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -45,6 +45,7 @@ test('the default address is chosen as soon as the details open, so a returning 
   await expect(address(page)).toHaveValue(HOME)
   await expect(address(page)).toBeDisabled()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   // The booking is made for that address. The page shows before the booking is saved, so wait for it.
   await expect.poll(async () => (await bookings())[0]?.saved_address_id).toBe(home.id)
@@ -60,6 +61,7 @@ test('choosing "Enter an address" empties the boxes, so none of the saved addres
   await expect(address(page)).toHaveValue('')
   await address(page).fill('7 New Road, London, SW1A 2AA')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   await expect.poll(async () => (await bookings())[0]?.address_snapshot).toBe('7 New Road, London, SW1A 2AA')
 })

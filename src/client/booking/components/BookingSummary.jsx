@@ -3,6 +3,7 @@ import { EMAIL_SENDER } from '../../emailSender.js'
 import { paymentStatus } from '../paymentPresentation.js'
 import { CopyValue } from './BankDetails.jsx'
 import { PriceSummary } from './ReviewStep.jsx'
+import { healthLine } from '../healthCheck.js'
 import { bookingSentence, treatmentNoun } from '../../../booking/bookingWords.js'
 
 // `emailHint` adds, under the address, where my emails come from and where to look for one that has not come. The payment step leaves it out: no email has gone yet.
@@ -26,5 +27,6 @@ export default function BookingSummary({ booking, paymentLabel, quote, emailHint
     {parts ? <PriceSummary quote={quote} /> : <p className="summary-total">Total: <strong className="figure">{money(booking.total_gbp)}</strong></p>}
     {Number(booking.gift_covered_gbp) > 0 && <p className="summary-line">Gift voucher{booking.gift_from ? ` from ${booking.gift_from}` : ''}: <strong>−{money(booking.gift_covered_gbp)}</strong>, to pay: <strong>{money(booking.booking_payments?.amount_gbp ?? 0)}</strong></p>}
     <p className="summary-line">Payment: {paymentLabel || paymentStatus(booking)}</p>
+    {healthLine(booking.health) && <p className="summary-line">{healthLine(booking.health)}</p>}
   </section>
 }

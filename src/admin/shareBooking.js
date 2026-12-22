@@ -1,3 +1,4 @@
+import { healthWaiting } from './healthNote.js'
 import { dateLabel, hasStarted, money, time } from './calendarPresentation.js'
 import { whatsappNumber } from './contactLinks.js'
 import { bookingSentence, treatmentNoun } from '../booking/bookingWords.js'
@@ -20,6 +21,8 @@ const paymentOf = booking => Array.isArray(booking.booking_payments) ? booking.b
 export function paymentWords(booking) {
   const payment = paymentOf(booking)
   if (!payment) return ''
+  // A health note Vadim has not looked at yet: he replies first, whatever is still to pay.
+  if (healthWaiting(booking) && payment.status !== 'paid') return "Nothing to pay yet, I'll reply about your request first"
   // Outside the areas (or no postcode) and not confirmed yet: the client was told not to pay until Vadim has checked he can come.
   if (areaPending(booking)) return "Nothing to pay yet, I'll check I can come to you first"
   // Paid, with an extra still to pay by transfer (extra time, or a change that cost more): only the extra is asked for.
@@ -42,7 +45,7 @@ const areaPending = booking => Boolean(booking.area_check) && booking.booking_st
 // is still being checked), or an extra still to pay on a paid booking.
 export const transferDue = booking => {
   const payment = paymentOf(booking)
-  return (payment?.method === 'bank_transfer' && payment.status === 'awaiting_transfer' && !areaPending(booking)) || extraDue(booking)
+  return (payment?.method === 'bank_transfer' && payment.status === 'awaiting_transfer' && !areaPending(booking) && !healthWaiting(booking)) || extraDue(booking)
 }
 
 // The treatment, then the same sentence the client saw when booking: who, how long and the price ("Deep tissue: One 2-hour session for
@@ -149,7 +152,7 @@ export function shareText(booking, bank, wording = STANDARD_SHARE_MESSAGE, terms
 // It is also for an extra still to pay on a paid booking (extra time, or a change that cost more), once the session has started: it then asks
 // for the extra only.
 export const extraDue = booking => paymentOf(booking)?.status === 'paid' && Number(booking.balance_due_gbp) > 0
-  && ['confirmed', 'completed'].includes(booking.booking_status)
+  && ['confirmed', 'completed'].includes(booking.booking_status) && !healthWaiting(booking)
 export const reminderDue = (booking, now = new Date()) => {
   const payment = paymentOf(booking)
   return ((payment?.method === 'bank_transfer' && ['awaiting_transfer', 'awaiting_verification'].includes(payment.status)) || extraDue(booking))

@@ -14,8 +14,8 @@ export function shortDay(date) {
   return `${day} ${month}`
 }
 
-// The earlier session a booking still at the payment step could be paid after, or null. Not for cash, nor while Vadim checks the address.
+// The earlier session a booking still at the payment step could be paid after, or null. Not for cash, nor while Vadim checks the address or a health note.
 export function payAfterChoice(booking, cash) {
-  if (cash || !booking || booking.area_check || booking.pay_after_session) return null
+  if (cash || !booking || booking.area_check || booking.health?.state === 'ask' || booking.pay_after_session) return null
   return booking.earlier_session || null
 }

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -88,6 +88,7 @@ test('once a booking is made the top of the page offers neither signing in nor o
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('20 Guest Street, London, SW1A 2AA')
   await expect(top(page).getByRole('button', { name: 'Sign in' })).toBeVisible()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   // The page shows before the booking is saved: wait for the guest's profile and booking, so clearing up finds them and never races them.
   const guestClients = () => unwrap(fixture.admin.from('clients').select('id').eq('auth_user_id', guestUserId))

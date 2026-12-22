@@ -82,3 +82,6 @@ describe('the payment line under a booking in Your bookings', () => {
     expect(paymentLine(row({ total_gbp: 90, gift_covered_gbp: 90, amount_gbp: 0 }))).toEqual({ text: 'Paid by gift voucher', tone: 'ok' })
   })
 })
+it('asks for nothing while Vadim has still to reply', () => {
+  expect(paymentLine({ booking_status: 'awaiting_transfer', payment_status: 'awaiting_transfer', total_gbp: 90, waiting_for_reply: true }, { upcoming: true })).toEqual({ text: '£90.00 · Nothing to pay yet', tone: '' })
+})

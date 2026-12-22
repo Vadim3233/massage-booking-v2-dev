@@ -117,7 +117,15 @@ export function createBookingApi(client) {
     addresses: () => unwrap(client.from('client_addresses')
       .select('id,label,address,entry_instructions,is_default')
       .order('is_default', { ascending: false })),
-    finalize: (params) => one(client.rpc('finalize_client_booking', params)),
+    // With an answer to the health question, the booking and the answer are saved in one step (ADR-126).
+    finalize: (params) => one(client.rpc(params.p_health ? 'book_with_health_check' : 'finalize_client_booking', params)),
+    // The health question's wording, and whether this client answered it before. null while the database does not have it yet.
+    async healthForm(names) {
+      const { data, error } = await client.rpc('health_check_form', { p_names: names })
+      if (error?.code === 'PGRST202') return null
+      if (error) throw error
+      return data
+    },
     booking: (id) => unwrap(client.rpc('get_my_booking', { p_booking_id: id })),
     declareTransfer: (id) => unwrap(client.rpc('declare_my_bank_transfer', { p_booking_id: id })),
     confirmCash: (id) => unwrap(client.rpc('confirm_my_cash_booking', { p_booking_id: id })),

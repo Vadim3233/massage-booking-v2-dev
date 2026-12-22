@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { londonDate } from '../../src/client/booking/bookingDraft.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
@@ -44,6 +44,7 @@ async function toPayment(page) {
   await expect(page.getByRole('heading', { name: 'Your details', exact: true })).toBeVisible()
   await page.getByRole('textbox', { name: 'Address', exact: true }).fill('10 Browser Street, London, SW1A 1AA')
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
 }
 
 test('a later session has nothing to pay yet, is confirmed straight away, and says when it is paid', async ({ page }) => {

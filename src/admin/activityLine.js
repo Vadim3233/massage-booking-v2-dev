@@ -51,6 +51,9 @@ const EVENTS = {
   // Vadim opened the appointment reminder in WhatsApp, shared it or copied it (20270104100000_appointment_reminder.sql). The app cannot see
   // whether Send was pressed, so it says what it knows.
   'booking.reminder_shared': row => [`Reminder · ${{ whatsapp: 'WhatsApp opened', share: 'shared', copy: 'copied' }[row.payload?.channel] || 'sent'}`, 'send'],
+  'booking.reminder_day_before': () => ['Day-before reminder email', 'send'],
+  'booking.health_answered': () => ['Answered the health check', 'people'],
+  'booking.health_ok': () => ['Health note · fine to go ahead', 'check'],
   'booking.review_request': () => ['Google review invite sent', 'send'],
   'booking.series_due': () => ['Next repeat booking made', 'booking'],
   'booking.pay_after_requested': () => ['Asked to pay session by session', 'bank'],

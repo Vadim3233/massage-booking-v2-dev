@@ -1,3 +1,5 @@
+import HealthCheck from '../booking/components/HealthCheck.jsx'
+import { HEALTH_WAIT, healthOutcome, healthPayload, healthProblem, newHealthAnswer } from '../booking/healthCheck.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { dayParts } from '../booking/dateStrip.js'
 import Icon from '../../ui/icons.jsx'
@@ -36,7 +38,7 @@ const CHIP = {
 const HEADING = { ...STATUS_TEXT, confirmed: 'Your appointment is confirmed', completed: 'Your appointment is complete', cancelled: 'Your appointment is cancelled', no_show: 'This appointment was missed' }
 const OPEN = ['awaiting_transfer', 'awaiting_payment_verification', 'awaiting_cash_approval', 'confirmed']
 // A later session not confirmed yet (ADR-097) is not waiting for a transfer.
-const statusText = (status, payAfterDate) => (status === 'awaiting_transfer' && payAfterDate ? 'To be confirmed' : STATUS_TEXT[status])
+const statusText = (status, payAfterDate, waiting) => (waiting && status !== 'confirmed' && OPEN.includes(status) ? "I'll reply to your request soon" : status === 'awaiting_transfer' && payAfterDate ? 'To be confirmed' : STATUS_TEXT[status])
 const londonStamp = value => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
 
 // The private link in a booking email is /account?booking=<id>#key=<code>. The code is kept for this tab only (so a reload still works)
@@ -162,9 +164,9 @@ function ReceiptDownload({ id, api }) {
 }
 
 // A booking still waiting for its bank transfer: how much, the bank details (for a signed-in client) and the reference, which is the session day
-// (ADR-121). A later session whose earlier one is still to come shows "Nothing to pay yet" instead, and an address being checked shows nothing.
+// (ADR-121). A later session whose earlier one is still to come shows "Nothing to pay yet" instead, and an address or a health note being checked shows nothing.
 const transferDue = booking => booking.booking_payments?.method === 'bank_transfer' && booking.booking_payments?.status === 'awaiting_transfer'
-  && ['awaiting_transfer', 'confirmed'].includes(booking.booking_status) && !booking.area_check
+  && ['awaiting_transfer', 'confirmed'].includes(booking.booking_status) && !booking.area_check && booking.health?.state !== 'ask'
   && !(booking.pay_after_session && booking.pay_after_session.date >= londonDate())
 const fallbackBank = paymentConfig(import.meta.env)
 function TransferToPay({ booking, api, linked }) {
@@ -183,6 +185,36 @@ function TransferToPay({ booking, api, linked }) {
       : <dl className="prices bank-list bank-reference"><CopyValue label="Payment reference" value={reference} /></dl>}
     {!bank?.configured && <p className="fine">My bank details are in the email I sent you. If you need them again, just ask me.</p>}
     <p className="fine">Already sent it? Then there's nothing more to do: I'll confirm as soon as it arrives.</p>
+  </section>
+}
+
+// The health question for a booking that was not asked: one Vadim made, or one with a person added since (ADR-126). It goes away once answered,
+// and never appears if the question cannot be loaded.
+function HealthQuestion({ booking, api, id, done }) {
+  const [form, setForm] = useState(null)
+  const [answer, setAnswer] = useState(newHealthAnswer)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const names = [...booking.booking_sessions].sort((a, b) => a.position - b.position).map(session => session.recipient_name)
+  useEffect(() => {
+    let live = true
+    api.healthForm().then(row => { if (live) setForm(row) }, () => {})
+    return () => { live = false }
+  }, [api])
+  if (!form) return null
+  async function save() {
+    const problem = healthProblem(form, answer, names.length)
+    setError(problem)
+    if (problem) return
+    setBusy(true)
+    try { await api.answerHealth(id, healthPayload(form, answer, names.length)); done() } catch (failure) { setError(failure.message) }
+    setBusy(false)
+  }
+  const outcome = healthOutcome(form, answer)
+  return <section className="panel account-health">
+    <HealthCheck form={form} names={names} answer={answer} change={next => { setAnswer(next); setError('') }} hint="Tap only if one applies, then save." />
+    {error && <p role="alert" className="error">{error}</p>}
+    <button className="btn--primary btn--block" disabled={busy} onClick={save}>{busy ? 'Saving…' : outcome === 'none' ? 'None of these apply' : 'Save my answer'}</button>
   </section>
 }
 
@@ -260,6 +292,7 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
     {!linked && <button className="btn--quiet btn--small account-back" onClick={close}><Icon name="left" size={20} />Your bookings</button>}
     {/* A booking outside the areas (or with no postcode) waits for Vad to look before anything is paid. */}
     <h1 tabIndex={-1}>{booking.area_check && booking.booking_status === 'awaiting_transfer' ? "I'm checking your address"
+      : booking.health?.state === 'ask' && booking.booking_status !== 'confirmed' && open ? "I'm looking at your request"
       : booking.pay_after_session && booking.booking_status === 'awaiting_transfer' ? (booking.pay_after_session.auto_confirm === false ? "I'll confirm this soon"
         : `I'll confirm this with your ${shortDay(booking.pay_after_session.date)} session`) : HEADING[booking.booking_status]}</h1>
     {booking.booking_status === 'cancelled' && cancelledAt && <p className="account-cancelled-on">{cancelledAt}</p>}
@@ -269,6 +302,8 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
       {open && !linked && <TelegramBox />}
       {booking.pay_after_session && open && booking.booking_payments?.status === 'awaiting_transfer' && booking.pay_after_session.date >= londonDate()
         && <p className="account-note">Nothing to pay yet. After your {shortDay(booking.pay_after_session.date)} session, I'll send you the details to pay {money(booking.total_gbp)} for this one.</p>}
+      {open && booking.health?.state === 'ask' && <p className="account-note">{HEALTH_WAIT} Nothing to pay until I reply.</p>}
+      {open && booking.health?.needed && <HealthQuestion booking={booking} api={api} id={id} done={load} />}
       {open && transferDue(booking) && <TransferToPay booking={booking} api={api} linked={Boolean(linked)} />}
       <BookingSummary booking={booking} emailHint />
       <ReceiptDownload id={id} api={api} />
@@ -276,7 +311,7 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
       {booking.booking_status === 'cancelled' && Number(booking.refund_due_gbp) > 0 && <p className="account-note">A refund of {money(booking.refund_due_gbp)} is due to you. I'll send it soon.</p>}
       {/* After a change to the booking: money back on its way, or a little more to pay. */}
       {booking.booking_status !== 'cancelled' && Number(booking.refund_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && <p className="account-note">After your change, {money(booking.refund_due_gbp)} is on its way back to you.</p>}
-      {Number(booking.balance_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && (booking.booking_extensions?.some(extra => extra.pay_by === 'transfer') || booking.booking_payments.method === 'bank_transfer'
+      {Number(booking.balance_due_gbp) > 0 && booking.booking_payments?.status === 'paid' && booking.health?.state !== 'ask' && (booking.booking_extensions?.some(extra => extra.pay_by === 'transfer') || booking.booking_payments.method === 'bank_transfer'
         ? <ExtraToPay booking={booking} api={api} id={id} done={load} />
         : <p className="account-note account-note--fee">{booking.booking_payments.method === 'cash'
           ? `After your change, please have the extra ${money(booking.balance_due_gbp)} ready in cash at your appointment.`
@@ -318,7 +353,7 @@ function BookingList({ open }) {
         <span className="account-when">{dateLabel(row.date)} · {timeLabel(row.start_minutes)}</span>
         <span className="account-what">{servicesLabel(row.services)} · {row.treatment_duration_minutes} min</span>
         {pay && <span className={`account-pay${pay.tone ? ` account-pay--${pay.tone}` : ''}`}>{pay.text}</span>}
-        <span className={`chip chip--${row.booking_status === 'awaiting_transfer' && row.pay_after_date ? 'wait' : CHIP[row.booking_status] || 'done'} account-status`}>{statusText(row.booking_status, row.pay_after_date)}</span>
+        <span className={`chip chip--${row.booking_status === 'awaiting_transfer' && (row.pay_after_date || row.waiting_for_reply) ? 'wait' : CHIP[row.booking_status] || 'done'} account-status`}>{statusText(row.booking_status, row.pay_after_date, row.waiting_for_reply)}</span>
       </button>
     </li>
   }

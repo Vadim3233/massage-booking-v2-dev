@@ -9,7 +9,7 @@ import SendReminder from './SendReminder.jsx'
 
 // How a booking was made, in words. A booking made by a client's own AI assistant (through the connector at /mcp) is 'ai_assistant'.
 const SOURCE_NAMES = { web: 'Online booking', ai_assistant: "Client's AI assistant" }
-export default function BookingDetails({ booking: b, close, payment, lifecycle, review, address, contact, openClient, returnFocus, history }) {
+export default function BookingDetails({ booking: b, close, health, payment, lifecycle, review, address, contact, openClient, returnFocus, history }) {
   const ref = useRef(null)
   const [reminding, setReminding] = useState(false)
   useEffect(() => {
@@ -36,6 +36,7 @@ export default function BookingDetails({ booking: b, close, payment, lifecycle, 
           : <span className={`chip chip--${state.chip} admin-status ${state.tone}`}>{state.text}</span>}</p>
         <address className="admin-where">{b.address_snapshot}</address>
         <nav className="admin-contact-actions" aria-label="Quick contact">{contactLinks(b).map(link => <a key={link.key} href={link.href} {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Icon name={link.icon} />{link.label}</a>)}</nav></section>
+      {health}
       {payment && <section className="admin-next"><h3>Payment</h3>{payment}</section>}
       {lifecycle && <section className="admin-next"><h3>Appointment</h3>{lifecycle}</section>}
       {review}

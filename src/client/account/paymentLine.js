@@ -24,8 +24,10 @@ export function paymentLine(row, { upcoming = false, today = '' } = {}) {
     if (row.payment_status === 'paid' && Number(row.refund_due_gbp) > 0) add(`Refund of ${money(row.refund_due_gbp)} on its way`, 'due')
     else if (row.payment_status === 'refunded') add('Refunded')
   } else if (total) {
+    // Vadim has still to reply to this request, so nothing is asked for yet (ADR-126).
+    if (row.waiting_for_reply && upcoming && (['awaiting_transfer', 'awaiting_verification'].includes(row.payment_status) || (row.payment_status === 'paid' && Number(row.balance_due_gbp) > 0))) add(`${total} · Nothing to pay yet`)
     // Paid, then made longer: what is still to come in shows until Vadim has it.
-    if (row.payment_status === 'paid' && Number(row.balance_due_gbp) > 0) add(`${total} · ${money(row.balance_due_gbp)} still to pay`, 'due')
+    else if (row.payment_status === 'paid' && Number(row.balance_due_gbp) > 0) add(`${total} · ${money(row.balance_due_gbp)} still to pay`, 'due')
     else if (row.payment_status === 'paid' && gift) add(Number(row.amount_gbp) > 0 ? `Gift voucher + ${owed} · Paid` : 'Paid by gift voucher', 'ok')
     else if (row.payment_status === 'paid') add(`${total} · Paid`, 'ok')
     else if (row.payment_status === 'approved' && upcoming) add(`${owed} · Pay in cash at your appointment`, 'due')

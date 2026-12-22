@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -52,6 +52,7 @@ test('New test client rotates the anonymous identity and preserves the booking h
 
   const generatedEmail = await page.getByLabel('Email address', { exact: true }).inputValue()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
 
   const clients = await unwrap(fixture.admin.from('clients').select('auth_user_id,normalized_email').eq('normalized_email', generatedEmail))

@@ -9,6 +9,7 @@ import { buildCalendarFile, calendarHref } from '../calendarFile.js'
 import { friendlyError } from '../friendlyError.js'
 import { money } from '../bookingDraft.js'
 import { shortDay } from '../payAfter.js'
+import { HEALTH_WAIT } from '../healthCheck.js'
 
 // After a booking: the offer to book the next sessions now, with the rule that each is paid for after the one before (ADR-097).
 function AnotherSession({ again }) {
@@ -56,6 +57,16 @@ export default function ConfirmationStep({ id, api, bank, quote, again }) {
     <p className="fine"><a href="https://vadmassage.com">Contact Vadim</a></p>
   </>
   const bankTransfer = booking.booking_payments.method === 'bank_transfer'
+  // Vadim looks at a health note before he confirms: a booking a voucher pays in full, or cash.
+  if (booking.health?.state === 'ask') return <>
+    <DrawnTick />
+    <h1 tabIndex={-1}>I've <em>received</em> your request</h1>
+    <p className="lede">{HEALTH_WAIT} Your time is kept, and I'll let you know as soon as it's confirmed. There is nothing to pay now.</p>
+    <TelegramBox />
+    <BookingSummary booking={booking} quote={quote} emailHint />
+    <a className="btn btn--quiet btn--block" href={`/account?booking=${booking.id}`}>Change or cancel this appointment</a>
+    <p className="fine"><a href="https://vadmassage.com">Contact Vadim</a></p>
+  </>
   // A later session not confirmed yet: it is confirmed with the earlier one (or by Vadim, with the switch off), and nothing is paid yet.
   if (after) return <>
     <DrawnTick />
