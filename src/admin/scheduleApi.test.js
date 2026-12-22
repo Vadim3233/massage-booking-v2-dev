@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { clock, createScheduleApi, daysBetween, groupBlocks, hoursLine, timeOptions, usualHoursFor, validateBlock, validateHours, weekdayOf } from './scheduleApi.js'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { clock, createScheduleApi, daysBetween, groupBlocks, hoursLine, planFreedDays, timeOptions, usualHoursFor, validateBlock, validateHours, weekdayOf } from './scheduleApi.js'
 
 describe('time choices', () => {
   it('offers whole and half hours, with midnight only as an end time', () => {
@@ -211,5 +211,66 @@ describe('the bookings that a change to the hours would leave outside them', () 
   })
   it('says nothing is in the way when the database finds nothing', async () => {
     expect(await ask([], 0, 1440)).toEqual([])
+  })
+})
+
+describe('freeing some days of a block over several days', () => {
+  const row = (id, date, start = 0, end = 1440) => ({ id, group_id: 'g1', date, start_minutes: start, end_minutes: end })
+  const christmas = ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']
+    .map((date, index) => row(`r${index}`, date))
+  let counter
+  const ids = () => `new-${++counter}`
+  beforeEach(() => { counter = 0 })
+
+  it('frees a day in the middle and splits the rest in two, the first part keeping the block', () => {
+    expect(planFreedDays(christmas, ['2026-12-28'], ids)).toEqual({ remove: ['r5'], regroup: [{ group_id: 'new-1', ids: ['r6', 'r7', 'r8', 'r9', 'r10'] }] })
+  })
+  it('frees the first or the last day by just making the block shorter', () => {
+    expect(planFreedDays(christmas, ['2026-12-23'], ids)).toEqual({ remove: ['r0'], regroup: [] })
+    expect(planFreedDays(christmas, ['2027-01-02'], ids)).toEqual({ remove: ['r10'], regroup: [] })
+  })
+  it('frees several days, next to each other or not, into as many parts as are left', () => {
+    expect(planFreedDays(christmas, ['2026-12-28', '2026-12-29', '2027-01-01', '2026-12-25'], ids)).toEqual({
+      remove: ['r2', 'r5', 'r6', 'r9'],
+      regroup: [{ group_id: 'new-1', ids: ['r3', 'r4'] }, { group_id: 'new-2', ids: ['r7', 'r8'] }, { group_id: 'new-3', ids: ['r10'] }],
+    })
+  })
+  it('keeps the times of a block that starts and ends part-way through a day, and each part then reads as an ordinary block', () => {
+    const rows = [row('a', '2031-08-04', 840), row('b', '2031-08-05'), row('c', '2031-08-06'), row('d', '2031-08-07', 0, 600)]
+    const plan = planFreedDays(rows, ['2031-08-05'], ids)
+    expect(plan).toEqual({ remove: ['b'], regroup: [{ group_id: 'new-1', ids: ['c', 'd'] }] })
+    const after = rows.filter(item => !plan.remove.includes(item.id)).map(item => plan.regroup.some(part => part.ids.includes(item.id)) ? { ...item, group_id: 'new-1' } : item)
+    expect(groupBlocks(after).map(({ start_date, start_minutes, end_date, end_minutes }) => ({ start_date, start_minutes, end_date, end_minutes }))).toEqual([
+      { start_date: '2031-08-04', start_minutes: 840, end_date: '2031-08-04', end_minutes: 1440 },
+      { start_date: '2031-08-06', start_minutes: 0, end_date: '2031-08-07', end_minutes: 600 },
+    ])
+  })
+  it('moves the later parts to their own block before it frees any day', async () => {
+    const steps = []
+    const client = { from: table => {
+      const call = { table, steps: [] }
+      steps.push(call)
+      const proxy = new Proxy({}, { get: (_, method) => method === 'then'
+        ? resolve => resolve({ data: call.steps[0][0] === 'select' ? christmas : [], error: null })
+        : (...args) => { call.steps.push([method, args]); return proxy } })
+      return proxy
+    } }
+    await createScheduleApi(client).freeBlockDays('g1', ['2026-12-28'])
+    expect(steps.map(call => call.steps[0][0])).toEqual(['select', 'update', 'delete'])
+    expect(steps[1].steps[1]).toEqual(['in', ['id', ['r6', 'r7', 'r8', 'r9', 'r10']]])
+    expect(steps[2].steps[1]).toEqual(['in', ['id', ['r5']]])
+  })
+  it('changes nothing when the block was changed elsewhere: a day asked for is no longer in it, or nothing would be left', async () => {
+    const calls = []
+    const client = rows => ({ from: () => { const proxy = new Proxy({}, { get: (_, method) => method === 'then' ? resolve => resolve({ data: rows, error: null }) : () => { calls.push(method); return proxy } }); return proxy } })
+    const two = christmas.slice(0, 2)
+    await expect(createScheduleApi(client(two)).freeBlockDays('g1', ['2026-12-28'])).rejects.toThrow('already changed')
+    await expect(createScheduleApi(client(two)).freeBlockDays('g1', ['2026-12-23', '2026-12-24'])).rejects.toThrow('already changed')
+    expect(calls).not.toContain('update')
+    expect(calls).not.toContain('delete')
+  })
+  it('says so plainly when the block has already gone', async () => {
+    const client = { from: () => { const proxy = new Proxy({}, { get: (_, method) => method === 'then' ? resolve => resolve({ data: [], error: null }) : () => proxy }); return proxy } }
+    await expect(createScheduleApi(client).freeBlockDays('g1', ['2026-12-28'])).rejects.toThrow('already changed')
   })
 })

@@ -424,6 +424,13 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR #8 (`20261014100000_schedule_control.sql`, `20261019200000_block_ranges.sql`, ADR-024, ADR-031), PR #9, PR #21 (ADR-039), PR #32.
 - **For a general app:** nothing specific.
 
+### Free one day from a block over several days
+- **What it does:** Tap a block that covers several days (say "Christmas Holidays", 23 Dec to 2 Jan). Its days show as ticked pills. Untick Mon 28 and tap "Free 1 day": that day opens again with its normal (or special) hours, and the rest stays blocked as two blocks with the same label and notes. The sheet says what the freed day will be like before saving. Untick every day and it offers to remove the whole block.
+- **Also:** in the Day view, a booking that sits inside blocked time, outside the day's hours or on a day off gets a small amber line ("Inside your "Christmas Holidays" · Outside your hours (14:30–18:30)"). Vadim can still book there; the line just makes it visible.
+- **Why:** Vadim wanted to work one day of his Christmas break without re-making the block by hand, and a booking he had added inside the break went unnoticed.
+- **Built in:** PR (this one), ADR-125, no SQL.
+- **For a general app:** nothing specific.
+
 ### Day settings for one date
 - **What it does:** Every day has a Day settings page: hours, Chain or Flexible, first appointment and its release, blocked time, all for that one date. Saving goes back to where it was opened.
 - **Why:** Change one day without touching the usual week.

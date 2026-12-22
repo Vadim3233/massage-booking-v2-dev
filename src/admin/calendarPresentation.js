@@ -180,3 +180,22 @@ export function dayTimeline(data, date, now) {
   const order = { booking: 1, block: 2, hold: 3, buffer: 4, free: 5 }
   return { ...context, rows: rows.sort((a, b) => a.start - b.start || order[a.kind] - order[b.kind]) }
 }
+
+// A booking the Admin put where clients could not book: inside blocked time or a personal event, or outside the day's hours. The Admin may
+// book there on purpose, so nothing stops it, but the Day view says so, so a holiday block or the hours can be put right (ADR-125).
+const ACTIVE = ['confirmed', 'completed', 'awaiting_payment_verification', 'awaiting_cash_approval', 'awaiting_transfer']
+export function bookingOutsideNotes(booking, blocks, hours, date) {
+  if (!ACTIVE.includes(booking.booking_status)) return []
+  const start = booking.start_minutes, end = booking.start_minutes + booking.treatment_duration_minutes
+  const notes = []
+  for (const block of blocks || []) {
+    if (block.date && block.date !== date) continue
+    if (!['blocked', 'personal_event'].includes(block.kind) || block.start_minutes >= end || block.end_minutes <= start) continue
+    const name = block.title || (block.kind === 'personal_event' ? 'personal event' : 'blocked time')
+    const note = `Inside your ${block.title ? `"${name}"` : name}`
+    if (!notes.includes(note)) notes.push(note)
+  }
+  if (hours && !hours.available) notes.push('On a day you are not working')
+  else if (hours?.available && (start < hours.start_minutes || end > hours.end_minutes)) notes.push(`Outside your hours (${time(hours.start_minutes)}–${time(hours.end_minutes)})`)
+  return notes
+}

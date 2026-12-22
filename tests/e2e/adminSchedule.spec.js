@@ -13,6 +13,7 @@ test.afterEach(async () => {
   await f.admin.from('working_hours_overrides').delete().eq('note', 'Late start')
   await f.admin.from('calendar_blocks').delete().eq('title', 'Dentist')
   await f.admin.from('calendar_blocks').delete().eq('title', 'Summer break')
+  await f.admin.from('calendar_blocks').delete().eq('title', 'Winter break')
   await f?.cleanup()
 })
 
@@ -355,6 +356,65 @@ test('a holiday over several days, starting and ending part-way through a day, i
   await dialog.getByRole('button', { name: 'Yes, remove' }).click()
   await expect(page.locator('.admin-blocked-time li', { hasText: 'Summer break' })).toHaveCount(0)
   expect((await f.admin.from('calendar_blocks').select('id').eq('title', 'Summer break')).data).toHaveLength(0)
+})
+
+test('one day of a block over several days is freed by unticking it, and the rest stays blocked in two parts', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 760 })
+  await f.authorize()
+  const days = [130, 131, 132, 133, 134].map(dayAhead)
+  const group = crypto.randomUUID()
+  await f.admin.from('calendar_blocks').insert(days.map(date => ({ group_id: group, date, start_minutes: 0, end_minutes: 1440, kind: 'blocked', title: 'Winter break', notes: 'Family' })))
+  await usualFor(days[2], { start_minutes: 870, end_minutes: 1110 })
+  await signIn(page, `/admin?date=${days[2]}`)
+  await page.getByRole('button', { name: /Winter break/ }).first().click()
+  const dialog = page.locator('dialog.admin-action')
+  const pills = dialog.getByRole('group', { name: /Days blocked/ })
+  await expect(pills.getByRole('checkbox')).toHaveCount(5)
+  await expect(pills.locator('.admin-block-day.is-here')).toHaveCount(1)
+  // A change to the other boxes is saved first, so it is never lost by freeing a day.
+  await dialog.getByLabel('Label (optional)').fill('Winter break!')
+  await expect(pills.getByRole('checkbox').first()).toBeDisabled()
+  await expect(dialog).toContainText('To free a day, save your other changes first.')
+  await dialog.getByLabel('Label (optional)').fill('Winter break')
+  await expect(pills.getByRole('checkbox').first()).toBeEnabled()
+  await pills.locator('.admin-block-day.is-here input').uncheck()
+  await expect(dialog.locator('.admin-freed-days')).toContainText('will be open for bookings again (14:30–18:30)')
+  await expect(dialog.getByLabel('End date')).toBeDisabled()
+  expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.screenshot({ path: 'test-results/admin-free-block-day-360.png' })
+  await dialog.getByRole('button', { name: 'Free 1 day' }).click()
+  await expect(dialog).toHaveCount(0)
+  const rows = (await f.admin.from('calendar_blocks').select('date,group_id,title,notes').eq('title', 'Winter break').order('date')).data
+  expect(rows.map(row => row.date)).toEqual([days[0], days[1], days[3], days[4]])
+  expect(rows.every(row => row.notes === 'Family')).toBe(true)
+  expect(rows[0].group_id).toBe(group)
+  expect(rows[1].group_id).toBe(group)
+  expect(rows[2].group_id).not.toBe(group)
+  expect(rows[3].group_id).toBe(rows[2].group_id)
+
+  // The later part is now its own block of two days; unticking both removes it, after asking.
+  await page.goto(`/admin?date=${days[3]}`)
+  await page.getByRole('button', { name: /Winter break/ }).first().click()
+  await expect(pills.getByRole('checkbox')).toHaveCount(2)
+  for (const box of await pills.getByRole('checkbox').all()) await box.uncheck()
+  await dialog.getByRole('button', { name: 'Remove it all' }).click()
+  await expect(dialog).toContainText('Every day is unticked')
+  await dialog.getByRole('button', { name: 'Yes, remove' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect((await f.admin.from('calendar_blocks').select('date').eq('title', 'Winter break').order('date')).data.map(row => row.date)).toEqual([days[0], days[1]])
+})
+
+test('a booking inside blocked time gets a quiet amber line in the Day view', async ({ page }) => {
+  await f.authorize()
+  const booking = f.bookings[0]
+  await f.admin.from('calendar_blocks').insert({ group_id: crypto.randomUUID(), date: booking.date, start_minutes: 0, end_minutes: 1440, kind: 'blocked', title: 'Winter break' })
+  await signIn(page, `/admin?date=${booking.date}`)
+  const note = page.locator('.admin-outside-note')
+  await expect(note.first()).toContainText('Inside your "Winter break"')
+  await page.screenshot({ path: 'test-results/admin-outside-note.png' })
+  await f.admin.from('calendar_blocks').delete().eq('title', 'Winter break')
+  await page.getByRole('button', { name: 'Refresh calendar' }).click()
+  await expect(page.locator('.admin-outside-note', { hasText: 'Winter break' })).toHaveCount(0)
 })
 
 test('a clash warning and the remove question are brought into view above the buttons on a short screen', async ({ page }) => {
