@@ -33,7 +33,7 @@ function Request({ request, busy, act, bookFor }) {
   </li>
 }
 
-export default function Waitlist({ api = waitlistApi, bookFor }) {
+export default function Waitlist({ api = waitlistApi, bookFor, changed }) {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -47,7 +47,7 @@ export default function Waitlist({ api = waitlistApi, bookFor }) {
   }, [api, attempt, closed])
   async function act(request, action, note) {
     setBusy(true); setError(''); setMessage('')
-    try { await api.update(request.id, action, note); setMessage('Saved.'); setAttempt(value => value + 1) }
+    try { await api.update(request.id, action, note); setMessage('Saved.'); changed?.(); setAttempt(value => value + 1) }
     catch (failure) { setError(failure.message); setAttempt(value => value + 1) }
     finally { setBusy(false) }
   }

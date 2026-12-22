@@ -49,7 +49,7 @@ export function summariseAlert(alert) {
   const repeat = /^Next repeat booking for (.+)$/.exec(title)
   if (repeat) return line('Next repeat booking', 'booking', repeat[1])
   if (title === 'Is this the same person?') return { what: title, kind: 'people', who: '', amount: '' }
-  if (title === 'Someone joined the waitlist') return line('Joined the waitlist', 'booking', nameBefore(body))
+  if (title === 'Someone joined the waitlist' || /^Waitlist: .+ wants /.test(title)) return line('Joined the waitlist', 'booking', nameBefore(body))
   return { what: title || 'Alert', kind: 'other', who: '', amount: '' }
 }
 

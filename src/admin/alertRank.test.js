@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rankOf, todoLine } from './alertRank.js'
+import { rankOf, settledItem, todoLine } from './alertRank.js'
 
 const item = (unreadIds, bookingId, event_type = 'booking.created', more = {}) => ({ unreadIds, line: { bookingId }, head: { event_type, payload: {}, ...more } })
 describe('how alerts rank', () => {
@@ -15,6 +15,15 @@ describe('how alerts rank', () => {
     expect(rankOf(item(['a'], 'b1', 'booking.rescheduled'), todo)).toBe('orange')
     expect(rankOf(item(['a'], 'b1', 'booking.health_answered'), todo)).toBe('orange')
     expect(rankOf(item(['a'], 'b1', 'booking.health_answered'), [{ id: 'b1', kind: 'booking', reason: 'health' }])).toBe('red')
+  })
+  it('keeps someone on the waitlist red while they wait, and history after', () => {
+    const joined = { unreadIds: ['a'], line: {}, head: { event_type: 'waitlist.joined', payload: { waitlist_id: 'w1' } } }
+    const waiting = [{ id: 'w1', kind: 'waitlist', reason: 'waitlist' }]
+    expect(rankOf(settledItem(joined, waiting), waiting)).toBe('red')
+    expect(rankOf(settledItem(joined, []), [])).toBe('green')
+    expect(todoLine({ ...waiting[0], name: 'Wendy', date: '2027-01-18', start_minutes: 1020, until_minutes: 1110 })).toMatchObject({ what: 'Waitlist: wants a time', amount: '' })
+    expect(todoLine({ ...waiting[0], name: 'Wendy', date: '2027-01-18', start_minutes: 1020, until_minutes: 1110 }).who).toMatch(/^Wendy · .*18 Jan · 17:00 to 18:30$/)
+    expect(todoLine({ ...waiting[0], name: 'Wendy', date: '2027-01-18', start_minutes: 0, until_minutes: 1440 }).who).toMatch(/Any time of day$/)
   })
   it('says what to do, for whom and how much', () => {
     expect(todoLine({ reason: 'refund', name: 'Sam Lee', date: '2027-01-18', start_minutes: 900, amount: 90 })).toMatchObject({ what: 'Refund to send', amount: '£90.00' })

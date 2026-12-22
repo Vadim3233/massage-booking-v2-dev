@@ -3,6 +3,7 @@ import Calendar from './Calendar.jsx'
 import { useUnreadAlerts } from './useUnreadAlerts.js'
 import { useNewBookings } from './useNewBookings.js'
 import NewBookings from './NewBookings.jsx'
+import { waitlistApi } from './waitlistApi.js'
 import { useToCheck } from './useToCheck.js'
 import { today } from './calendarPresentation.js'
 import { forgetDraftFor } from './adminBookingDraft.js'
@@ -72,7 +73,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const [opener, setOpener] = useState(null)
   const [unreadAlerts, refreshAlerts] = useUnreadAlerts()
   const [toCheck, refreshToCheck] = useToCheck(revision)
-  const [newBookings, bookingSeen, refreshNewBookings] = useNewBookings(revision)
+  const [newBookings, bookingSeen, refreshNewBookings, waiting] = useNewBookings(revision)
   // Something was dealt with on another page: the card, and both numbers, are read again at once.
   const settled = useCallback(() => { refreshAlerts(); refreshNewBookings(); refreshToCheck() }, [refreshAlerts, refreshNewBookings, refreshToCheck])
   const [fabCompact, setFabCompact] = useState(false)
@@ -239,7 +240,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {calendarSurface && <nav className="admin-calendar-views" aria-label="Calendar views">
         {[['day', 'Day'], ['week', narrow ? '3 days' : 'Week'], ['month', 'Month'], ['agenda', 'Agenda']].map(([view, text]) => <a key={view} href={view === 'day' ? '/admin/day' : VIEW_PATHS[view]} aria-current={currentView === view ? 'page' : undefined} onClick={event => { if (plainClick(event)) { event.preventDefault(); openView(view) } }}>{text}</a>)}
       </nav>}
-      {calendarSurface && <NewBookings rows={newBookings} open={openBooking} seen={id => { bookingSeen(id).then(refreshAlerts, failure => toast(failure.message)) }} />}
+      {calendarSurface && <NewBookings rows={newBookings} waiting={waiting} openWaitlist={() => navigate('/admin/waitlist')} offered={id => waitlistApi.update(id, 'offered').then(() => { toast('Marked as offered. It stays in Waitlist.'); settled() }, failure => { toast(failure.message); settled() })} open={openBooking} seen={id => { bookingSeen(id).then(refreshAlerts, failure => toast(failure.message)) }} />}
       {surface === '/admin' && <Calendar newIds={newIds} key={date || 'today'} initialDate={date} signOut={signOut} openBooking={openBooking} openDay={day => openDaySettings(day, `/admin?date=${day}`)} openHours={openDayHours} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/week' && <WeekView key={`week-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/week?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/month' && <MonthView newIds={newIds} key={`month-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/month?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
@@ -277,7 +278,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/google-calendar' && <GoogleCalendarSettings />}
       {surface === '/admin/settings/family-alerts' && <FamilyAlertsSettings />}
       {surface === '/admin/visitors' && <Visitors openClient={id => navigate(`/admin/clients/${id}`)} openRules={() => navigate('/admin/settings/rules')} />}
-      {surface === '/admin/waitlist' && <Waitlist bookFor={request => newBooking(request.requested_date, request.client_id)} />}
+      {surface === '/admin/waitlist' && <Waitlist changed={settled} bookFor={request => newBooking(request.requested_date, request.client_id)} />}
       {!creating && !match && !['/admin', '/admin/agenda', '/admin/week', '/admin/month', '/admin/day-settings', '/admin/day-hours', '/admin/review', '/admin/alerts', '/admin/more', '/admin/clients', ...SETTINGS_PAGES].includes(surface) && !profile && !combining && <section className="admin-review"><h1>Admin page not found</h1><a href="/admin">Back to Calendar</a></section>}
       </main>
       {match && <BookingDestination key={match[1]} id={match[1]} close={close} returnFocus={opener} changed={() => setRevision(value => value + 1)} openPage={path => { headingFocusWanted.current = true; navigate(path) }} />}
