@@ -302,7 +302,7 @@ describe('the endpoint', () => {
   it('runs for the right caller and returns only counts', async () => {
     const response = reply(); await handle(request(), response, deps)
     expect(response.out.statusCode).toBe(200)
-    expect(JSON.parse(response.out.body)).toEqual({ claimed: 1, sent: 1, failed: 0, channels: ['telegram', 'email'], repeats: { made: 2, clashes: 0, ended: 0 }, reminders: { made: 2 }, nextPayments: { made: 1 }, reviews: { made: 3 }, weekly: { due: false }, gifts: { made: 1 } })
+    expect(JSON.parse(response.out.body)).toEqual({ claimed: 1, sent: 1, failed: 0, channels: ['telegram', 'email'], repeats: { made: 2, clashes: 0, ended: 0 }, reminders: { made: 2 }, dayBefore: { made: 4 }, healthCleared: { made: 0 }, nextPayments: { made: 1 }, reviews: { made: 3 }, weekly: { due: false }, gifts: { made: 1 } })
     expect(response.out.body).not.toMatch(/SECRET|service-key/)
   })
   it('still sends messages when the repeating-bookings job fails, without saying why', async () => {

@@ -99,7 +99,6 @@ test('a saved number that cannot be right opens the lock when Continue finds it'
   await toDetails(page)
   await expect(phone(page)).not.toBeEditable()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
-  await reserve(page)
   await expect(page.getByRole('alert').filter({ hasText: "That number doesn't look right" })).toBeVisible()
   await expect(phone(page)).toBeEditable()
   await expect(phone(page)).toBeFocused()
