@@ -22,7 +22,7 @@ function load(date, version) {
   const promise = api.loadCalendarRange(date, shiftDate(date, 1)).finally(() => { if (inFlight?.promise === promise) inFlight = null })
   inFlight = { key, promise }; return promise
 }
-export default function Calendar({ signOut, openBooking, openDay, openHours, revision, initialDate, onDate }) {
+export default function Calendar({ signOut, openBooking, openDay, openHours, revision, initialDate, onDate, newIds }) {
   const [date, setDate] = useState(() => initialDate || today())
   // The day last read stays on screen while it is read again, so a change never blanks the page or loses the place.
   const [loaded, setLoaded] = useState(null)
@@ -120,7 +120,7 @@ export default function Calendar({ signOut, openBooking, openDay, openHours, rev
         <CancelledToggle bookings={data.bookings} on={showCancelled} change={setShowCancelled} />
         <ol role="list" className="admin-timeline" aria-label="Day timeline">
           {rows.map(row => <li key={`${row.kind}-${row.id}`} className={`admin-timeline-row admin-timeline-${row.kind}`} data-start={row.start}>
-            {row.kind === 'booking' ? <><BookingCard booking={row.booking} open={() => openBooking(row.booking.id)} changed={reread} now={new Date(now)} /><OutsideNotes notes={bookingOutsideNotes(row.booking, data.blocks, timeline.hours, date)} /></> : row.kind === 'offer' ? <button className="admin-timeline-entry offer admin-offer-button" onClick={() => setOfferDialog({ offer: row.offer })}>
+            {row.kind === 'booking' ? <><BookingCard booking={row.booking} isNew={newIds?.has(row.booking.id)} open={() => openBooking(row.booking.id)} changed={reread} now={new Date(now)} /><OutsideNotes notes={bookingOutsideNotes(row.booking, data.blocks, timeline.hours, date)} /></> : row.kind === 'offer' ? <button className="admin-timeline-entry offer admin-offer-button" onClick={() => setOfferDialog({ offer: row.offer })}>
                 <span>{isUsualPrice(row.offer) ? 'Offered' : 'Special offer'} · {offerPrice(row.offer)}</span>
                 <small>{time(row.start)} – {time(row.end)} · open until {londonClock(new Date(row.offer.closes_at))} · tap to share</small>
             </button> : offerable(row) ? <button className="admin-timeline-entry free admin-free-button" onClick={() => setOfferDialog({ free: roomAround(rows, row) })}>

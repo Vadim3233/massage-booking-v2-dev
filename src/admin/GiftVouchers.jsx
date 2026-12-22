@@ -179,7 +179,7 @@ function BannerSwitch() {
 }
 
 // More › Gift vouchers: the ones waiting for a transfer (mark them paid), the ones ready to use, the used ones, and making one by hand.
-export default function GiftVouchers({ openBooking }) {
+export default function GiftVouchers({ openBooking, changed }) {
   const [list, setList] = useState(null)
   const [options, setOptions] = useState(null)
   const [error, setError] = useState('')
@@ -195,7 +195,7 @@ export default function GiftVouchers({ openBooking }) {
   // Says whether it worked, so the small forms close once the change is made (and stay open when it is not).
   async function act(action, message) {
     setBusy(true)
-    try { await action(); toast(message); setAttempt(value => value + 1); return true } catch (failure) { toast(failure.message); return false } finally { setBusy(false) }
+    try { await action(); toast(message); setAttempt(value => value + 1); changed?.(); return true } catch (failure) { toast(failure.message); return false } finally { setBusy(false) }
   }
   if (error && !list) return <section className="admin-review"><h1>Gift vouchers</h1><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
   if (!list || !options) return <section className="admin-review"><p role="status">Loading…</p></section>

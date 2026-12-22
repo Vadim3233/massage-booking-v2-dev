@@ -201,6 +201,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** text in every box is at least 16px, checked in the browser (the real size on screen, not the one written in the code).
 - **Where:** PR #179.
 
+### A new booking was lost among 79 alerts
+- **What went wrong:** Vadim got the Telegram message about a booking, but could not see it in the app. The Alerts number said 79 and the booking was one line in the list.
+- **Why:** an alert was only "read" when opened on the Alerts page. Confirming, checking a payment or cancelling elsewhere left its alert unread, so the number only ever grew and stopped meaning anything.
+- **Rule:** a number on a badge counts only what still needs the person, and goes down by itself when the thing is dealt with, wherever that happens. What needs action is worked out from the booking itself, not from whether a message was opened. The most important event of the business gets its own place on the first screen. And when a list of what needs doing cannot be loaded, say so: an empty list must never look like "all clear".
+- **Where:** ADR-127, `20270107100000_new_booking_card.sql`.
+
 ### The person booking was called "Guest 1"
 - **What went wrong:** the client had already given their name, but "Who is it?" offered "Guest 1" and "Guest 2".
 - **Why:** names were only used when typed again on the preferences step.

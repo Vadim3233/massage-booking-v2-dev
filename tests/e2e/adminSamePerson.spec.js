@@ -116,7 +116,7 @@ test('a guest who registers later is not turned away, and the Admin is asked bef
   expect((await f.admin.from('bookings').select('client_id').eq('client_id', login)).data).toHaveLength(1)
   await expect(nav(page).getByLabel(/unread/)).toHaveCount(0)
   await nav(page).getByRole('link', { name: 'Alerts' }).click()
-  await expect(page.locator('.admin-alerts li.is-unread')).toHaveCount(0)
+  await expect(page.locator('.admin-alerts li.is-orange')).toHaveCount(0)
 })
 
 test('"Decide later" changes nothing, and "No, different people" is remembered', async ({ page }) => {

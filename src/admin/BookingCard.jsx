@@ -28,9 +28,10 @@ import SendReminder from './SendReminder.jsx'
 // Cash agreed for the appointment is not income until it is received: once the appointment has started, the card offers Cash received
 // (the same action as Mark payment received on the booking), after a question, so it is one tap from the list. A confirmed booking whose
 // bank transfer is still to come ("Confirm, pay later") offers Mark paid the same way once the appointment is over (before that, the booking has it).
+// `isNew`: a client booking that has not been seen or decided yet (ADR-127) says "New" beside its time.
 // `remind` (the Agenda only): today's and tomorrow's confirmed appointments still to come get a small "Remind" beside Directions, opening the
 // ready-written WhatsApp reminder (SendReminder) without opening the booking.
-export default function BookingCard({ booking, open, now, tag, changed, remind }) {
+export default function BookingCard({ booking, open, now, tag, isNew, changed, remind }) {
   const [reminding, setReminding] = useState(false)
   const [refunding, setRefunding] = useState(false)
   const refundable = Boolean(changed) && lifecycleActions(booking).includes('refund')
@@ -78,6 +79,7 @@ export default function BookingCard({ booking, open, now, tag, changed, remind }
     <button className={`admin-card ${booking.booking_status === 'cancelled' ? 'cancelled' : ''}`} data-chip={state.chip} data-variant={state.variant} onClick={open}>
       <span className="admin-card-when">
         <span className="admin-card-times">{time(booking.start_minutes)}<span aria-hidden="true"> – </span><span className="admin-sr-only"> to </span>{time(bookingEnd(booking))}</span>
+        {isNew && <em className="admin-new-tag">New</em>}
         {tag && <em className="admin-next-tag">{tag}</em>}
         {/* How many people and how long each ("1 person · 120 min", "3 people · 3 × 60 min"), so a group can never be mistaken for one long session. */}
         <span className="admin-card-length">{booking.booking_sessions?.length ? peopleShort([...booking.booking_sessions].sort((a, b) => a.position - b.position).map(session => session.duration_minutes)) : `${booking.treatment_duration_minutes} min`}{extra && <span className="admin-card-extra"> {extra}</span>}</span>
