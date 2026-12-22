@@ -67,6 +67,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** anything a visitor can do without signing in needs a limit (here: 4 held times at once per internet connection, or per account for AI assistants).
 - **Where:** PR #167, ADR-118.
 
+### A safety question could be walked round (found before it went live)
+- **What went wrong:** the new health check stopped a client at the front door but had side doors. Adding a person and answering "none" took away a note Vadim had still to look at. "Nothing has changed" skipped back past a booking for a child to the parent's older answer, and could carry a "not now" answer into a new booking. Payment details for a later session, an extra or a voucher still went out as if all was fine.
+- **Why:** each path was checked on its own. Nobody asked "what else can change this, or send a message about it, while we wait?"
+- **Rule:** when something waits for the owner's yes, only the owner may end the wait, whatever the client does next. List every message and every button that touches that booking and check each one while it waits. "Same as last time" may only use the very latest answer.
+- **Where:** found by the independent check, fixed in the same PR as the feature (ADR-126).
+
 ## 2. Money and payments
 
 ### A gift voucher booking with something left to pay could not be marked paid
