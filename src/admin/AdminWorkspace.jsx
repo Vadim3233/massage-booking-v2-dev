@@ -72,7 +72,9 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const [opener, setOpener] = useState(null)
   const [unreadAlerts, refreshAlerts] = useUnreadAlerts()
   const [toCheck, refreshToCheck] = useToCheck(revision)
-  const [newBookings, bookingSeen] = useNewBookings(revision)
+  const [newBookings, bookingSeen, refreshNewBookings] = useNewBookings(revision)
+  // Something was dealt with on another page: the card, and both numbers, are read again at once.
+  const settled = useCallback(() => { refreshAlerts(); refreshNewBookings(); refreshToCheck() }, [refreshAlerts, refreshNewBookings, refreshToCheck])
   const [fabCompact, setFabCompact] = useState(false)
   const guard = useRef(null)
   const viewedDay = useRef(undefined)
@@ -125,7 +127,8 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   useEffect(() => { if (openId) bookingSeen(openId).then(refreshAlerts, () => {}) }, [openId, bookingSeen, refreshAlerts])
   // A decision made on a booking also settles its alerts, so the number is read again with everything else.
   useEffect(() => { if (revision) refreshAlerts() }, [revision, refreshAlerts])
-  const newIds = new Set(newBookings.map(row => row.id))
+  const newIds = new Set(newBookings.filter(row => row.is_new !== false).map(row => row.id))
+  const cardIds = new Set(newBookings.map(row => row.id))
   const calendarSurface = ['/admin', '/admin/agenda', '/admin/week', '/admin/month'].includes(surface)
   const daySettingsSurface = surface === '/admin/day-settings'
   const daySettingsBack = (!match && route.returnTo) || (date ? `/admin?date=${date}` : '/admin')
@@ -243,13 +246,13 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {daySettingsSurface && <AdminLink className="admin-back-link" href={daySettingsBack} navigate={navigate}>← {daySettingsBack === '/admin/agenda' ? 'Agenda' : 'Day'}</AdminLink>}
       {daySettingsSurface && <DaySettings key={`settings-${date}`} date={date} revision={revision} openBooking={openBooking} changed={() => setRevision(value => value + 1)} done={() => navigate(daySettingsBack)} />}
       {dayHoursSurface && <DayHoursGrid key={`hours-${date}`} date={date} changed={() => setRevision(value => value + 1)} done={() => navigate(daySettingsBack)} />}
-      {surface === '/admin/agenda' && <Agenda newIds={newIds} home={agendaHome} openBooking={openBooking} openDay={day => openDaySettings(day, '/admin/agenda')} revision={revision} toCheck={toCheck} checked={() => { setRevision(value => value + 1); refreshToCheck() }} seeAll={() => navigate('/admin/review')} />}
+      {surface === '/admin/agenda' && <Agenda newIds={newIds} cardIds={cardIds} home={agendaHome} openBooking={openBooking} openDay={day => openDaySettings(day, '/admin/agenda')} revision={revision} toCheck={toCheck} checked={() => { setRevision(value => value + 1); refreshToCheck() }} seeAll={() => navigate('/admin/review')} />}
       {creating && <AdminNewBooking initialDate={date} initialClientId={clientParam} ownerId={ownerId} registerGuard={registerGuard} onCancel={() => navigate(route.returnTo || '/admin')} onCreated={created} openClient={openClientFromBooking} />}
-      {surface === '/admin/review' && <PaymentReview openBooking={openBooking} revision={revision} changed={refreshToCheck} />}
+      {surface === '/admin/review' && <PaymentReview openBooking={openBooking} revision={revision} changed={settled} />}
       {surface === '/admin/clients' && <Clients openClient={id => navigate(`/admin/clients/${id}`)} openCombine={openCombine} />}
       {profile && <ClientProfile key={profile[1]} id={profile[1]} back={route.fromBooking ? () => window.history.back() : () => navigate('/admin/clients')} backLabel={route.fromBooking ? 'Back to the booking' : 'Clients'} openBooking={openBooking} newBooking={(clientId, day) => newBooking(day || today(), clientId)} openCombine={openCombine} onDeleted={deletedId => { forgetDraftFor(ownerId, deletedId); refreshAlerts() }} />}
       {combining && <CombineClients key={`${pairA}:${pairB}`} a={pairA} b={pairB} back={() => navigate('/admin/clients')} openClient={id => navigate(`/admin/clients/${id}`)} resolved={refreshAlerts} />}
-      {surface === '/admin/alerts' && <Alerts openBooking={openBooking} openPage={path => navigate(path)} changed={refreshAlerts} unread={unreadAlerts} />}
+      {surface === '/admin/alerts' && <Alerts openBooking={openBooking} openPage={path => navigate(path)} changed={settled} unread={unreadAlerts} />}
       {surface === '/admin/more' && <section className="admin-review"><h1>More</h1>
         {MORE_GROUPS.map(([title, links]) => <section key={title} aria-label={title}><h2 className="admin-group-title">{title}</h2>
           <ul role="list" className="admin-menu">{links.map(([path, text]) => <li key={path}><AdminLink href={path} navigate={navigate}>{text}</AdminLink></li>)}</ul></section>)}
@@ -267,7 +270,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/book-with-ai' && <BookWithAiSettings />}
       {surface === '/admin/settings/link' && <ShareLink />}
       {surface === '/admin/income' && <Income openBooking={openBooking} openDay={day => navigate(`/admin?date=${day}`)} openHours={openDayHours} />}
-      {surface === '/admin/gifts' && <GiftVouchers openBooking={openBooking} />}
+      {surface === '/admin/gifts' && <GiftVouchers openBooking={openBooking} changed={settled} />}
       {surface === '/admin/settings/share-message' && <ShareMessageSettings />}
       {surface === '/admin/settings/google-reviews' && <ReviewSettings />}
       {surface === '/admin/help' && <HelpPage />}

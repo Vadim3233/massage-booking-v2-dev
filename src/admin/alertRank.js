@@ -18,5 +18,10 @@ export function todoLine(row) {
   return { what, kind, who: [row.name || 'A client', row.date && `${dateLabel(row.date)} ${time(row.start_minutes)}`].filter(Boolean).join(' \u00b7 '), amount: row.amount == null ? '' : money(row.amount) }
 }
 
-// `todo` holds the ids of the red ones. A line about one of them is not said again as something new: it is already at the top.
-export const rankOf = (item, todo) => (!item.unreadIds.length ? 'green' : todo.has(item.line.bookingId) || todo.has(item.head.payload?.gift_voucher_id) ? 'red' : 'orange')
+// What a red one already says, so its own alert is not listed or counted again (the same list as admin_unread_notification_count). Other news about
+// the same booking, such as a move, is still new.
+const ASKS = ['booking.created', 'booking.confirmed_pay_after', 'booking.cash_requested', 'booking.transfer_declared', 'booking.extra_reported']
+const says = (red, { line, head }) => (red.kind === 'gift' ? red.id === head.payload?.gift_voucher_id || red.id === head.gift_voucher_id
+  : red.id === line.bookingId && (ASKS.includes(head.event_type) || (head.event_type === 'booking.health_answered' && red.reason === 'health')))
+// `todo` holds the red ones, as the database lists them.
+export const rankOf = (item, todo) => (!item.unreadIds.length ? 'green' : todo.some(red => says(red, item)) ? 'red' : 'orange')

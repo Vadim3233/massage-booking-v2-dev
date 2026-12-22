@@ -8,6 +8,9 @@ describe('the new booking card', () => {
     expect(newBookingLine(row)).toMatch(/18 Jan.* · 15:00 · £250/)
     expect(newBookingReason(row)).toBe('Health note to check')
   })
+  it('does not call an old booking new when its client mentions something later', () => {
+    expect(newBookingTitle({ ...row, is_new: false })).toBe('Needs you')
+  })
   it('is quieter about one that needs nothing', () => {
     expect(newBookingTitle({ ...row, needs_yes: false })).toBe('New booking')
     expect(newBookingReason({ reason: 'transfer_due' })).toBe('Waiting for their bank transfer')

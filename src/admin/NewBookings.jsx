@@ -10,10 +10,11 @@ export default function NewBookings({ rows, open, seen }) {
   if (!rows.length) return null
   const list = all ? rows : rows.slice(0, SHOWN)
   return <section className="admin-new-bookings" aria-label="New bookings">
-    <ul role="list">{list.map(row => <li key={row.id} className="admin-new-booking">
+    <ul role="list">{list.map(row => <li key={row.id} className="new-booking-card">
       <p className="admin-new-booking-kind">{newBookingTitle(row)}</p>
       <h2>{row.name || 'A client'}</h2>
       <p>{newBookingLine(row)}</p>
+      {row.place && <p>{row.place}</p>}
       {newBookingReason(row) && <p className={row.needs_yes ? 'admin-new-booking-needs' : 'admin-new-booking-note'}>{newBookingReason(row)}</p>}
       <div className="admin-new-booking-buttons">
         <button type="button" className="is-open" aria-label={`Open the booking of ${row.name || 'a client'}`} onClick={() => open(row.id)}>Open booking</button>

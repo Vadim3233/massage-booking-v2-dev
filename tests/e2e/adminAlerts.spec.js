@@ -146,3 +146,29 @@ test('what needs him is red and stays through Clear all; the rest goes, and is k
   await red.locator('button').click()
   await expect(page.locator('dialog.admin-details')).toBeVisible()
 })
+
+test('when what needs him cannot be read, the page says so instead of All clear, and dealing with it updates the calendar at once', async ({ page }) => {
+  await f.prepare(1, 'cash', 'awaiting_cash_approval', 'awaiting_approval')
+  await f.authorize()
+  let fail = true
+  await page.route('**/rpc/admin_alert_todo', route => (fail ? route.fulfill({ status: 500, contentType: 'application/json', body: '{"code":"XX000","message":"x"}' }) : route.fallback()))
+  await signIn(page)
+  await expect(page.getByText('Could not check what needs you.')).toBeVisible()
+  await expect(page.getByText('All clear.', { exact: false })).toHaveCount(0)
+  fail = false
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Needs you' }).locator('li')).toHaveCount(1)
+  // Clear all also clears the card of a booking that only needed to be seen.
+  await emit('booking.created', f.bookings[0].id, { booking_status: 'awaiting_transfer' })
+  await nav(page).getByRole('link', { name: 'Calendar' }).click()
+  const cards = page.getByRole('region', { name: 'New bookings' })
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.reload()
+  await expect(cards.getByRole('button', { name: /^Seen/ })).toHaveCount(1)
+  await nav(page).getByRole('link', { name: 'Alerts' }).click()
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page.getByText('Nothing else new.')).toBeVisible()
+  await nav(page).getByRole('link', { name: 'Calendar' }).click()
+  await expect(cards.locator('li')).toHaveCount(1)
+  await expect(cards.getByRole('button', { name: /^Seen/ })).toHaveCount(0, { timeout: 5000 })
+})

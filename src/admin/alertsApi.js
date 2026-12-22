@@ -2,9 +2,9 @@ import { supabase } from '../lib/supabase.js'
 import { dateLabel, shiftDate, today } from './calendarPresentation.js'
 
 export function createAlertsApi(client) {
-  async function call(name, args) {
+  async function call(name, args, message = 'Could not load your alerts. Please retry.') {
     const { data, error } = await client.rpc(name, args)
-    if (error) throw new Error('Could not load your alerts. Please retry.')
+    if (error) throw new Error(message)
     return data
   }
   return {
@@ -12,9 +12,15 @@ export function createAlertsApi(client) {
     unread: async () => Number(await call('admin_unread_notification_count')),
     // The client bookings for the card at the top of the calendar, and marking one seen (ADR-127).
     newBookings: async () => (await call('admin_new_bookings')) || [],
-    markSeen: id => call('admin_mark_booking_seen', { p_booking_id: id }),
-    // What needs the Admin now, the red ones on the Alerts page. Null when the database cannot say (its update is not applied yet).
-    todo: async () => { const { data, error } = await client.rpc('admin_alert_todo'); return error ? null : data || [] },
+    markSeen: id => call('admin_mark_booking_seen', { p_booking_id: id }, 'Could not mark it seen. Please try again.'),
+    // What needs the Admin now, the red ones on the Alerts page. Null when the database cannot say (its update is not applied yet);
+    // any other failure is thrown, so a weak signal never reads as "nothing needs you".
+    todo: async () => {
+      const { data, error } = await client.rpc('admin_alert_todo')
+      if (error && ['PGRST202', '42883'].includes(error.code)) return null
+      if (error) throw new Error('Could not check what needs you. Please retry.')
+      return data || []
+    },
     markRead: ids => call('admin_mark_notifications_read', { p_ids: ids ?? null }),
   }
 }

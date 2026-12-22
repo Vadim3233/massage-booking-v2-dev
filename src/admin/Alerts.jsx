@@ -58,8 +58,9 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  // The red ones. Null until read, or when the database cannot say yet: the page is then as it was, without them.
-  const [todo, setTodo] = useState(null)
+  // The red ones. Undefined until read; null when the database cannot say yet (its update is not applied): the page is then as it was, without them.
+  const [todo, setTodo] = useState(undefined)
+  const [todoError, setTodoError] = useState('')
   const hasList = useRef(false)
   const reread = useCallback(() => setAttempt(value => value + 1), [])
   const quiet = useQuietRetry(reread)
@@ -93,7 +94,8 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
   }, [api, attempt, quiet, filter, search])
   useEffect(() => {
     let live = true
-    api.todo().then(list => { if (live) setTodo(list) }, () => {})
+    // A failure keeps the ones on screen and says so: it must never look as if nothing needs him.
+    api.todo().then(list => { if (live) { setTodo(list); setTodoError('') } }, failure => { if (live) setTodoError(failure.message) })
     return () => { live = false }
   }, [api, attempt, unreadCount])
   useReturnRefresh(reread)
@@ -138,11 +140,11 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
   }
 
   const items = useMemo(() => mergeRepeats(rows || []), [rows])
-  const todoIds = useMemo(() => new Set((todo || []).map(row => row.id)), [todo])
+  const reds = useMemo(() => todo || [], [todo])
   // A red one is at the top already, so in "New" its own line is not listed again.
-  const listed = filter === 'new' ? items.filter(item => rankOf(item, todoIds) !== 'red') : items
-  const red = ['new', 'all'].includes(filter) ? (todo || []).filter(row => (row.name || '').toLowerCase().includes(search.toLowerCase())) : []
-  const anyUnread = unreadCount > todoIds.size || items.some(item => item.unreadIds.length)
+  const listed = filter === 'new' ? items.filter(item => rankOf(item, reds) !== 'red') : items
+  const red = ['new', 'all'].includes(filter) ? reds.filter(row => (row.name || '').toLowerCase().includes(search.toLowerCase())) : []
+  const anyUnread = unreadCount > reds.length || items.some(item => item.unreadIds.length)
   return <section className="admin-review" aria-labelledby="alerts-title">
     <header className="admin-review-heading"><div><h1 id="alerts-title">Alerts</h1><p>Everything that happened, when, and who did it.</p></div>
       <button onClick={() => { quiet.asked(); reread(); changed() }} aria-label="Refresh alerts"><Icon name="refresh" size={20} /></button></header>
@@ -157,17 +159,18 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     </div>
     {!full && <p className="admin-detail-hint">Showing alerts only. The full record (what you and the app did) appears once the database update is applied.</p>}
     {error && <p role="alert">{error} <button onClick={() => { quiet.asked(); reread() }}>Retry alerts</button></p>}
+    {todoError && !error && <p role="alert">{todoError} <button onClick={() => { quiet.asked(); reread() }}>Retry</button></p>}
     {!rows && !error && <p role="status">Loading alerts…</p>}
     {red.length > 0 && <section className="admin-alerts-todo" aria-labelledby="alerts-todo">
       <header><h2 id="alerts-todo">{RANK_WORDS.red}</h2><span>{red.length}</span></header>
-      <ul role="list" className="admin-alerts">{red.map(row => { const line = todoLine(row); return <li key={row.id} className="is-red">
+      <ul role="list" className="admin-alerts">{red.map(row => { const line = todoLine(row); return <li key={`${row.id}-${row.reason}`} className="is-red">
         <button type="button" className="admin-alert-row" onClick={() => (row.kind === 'gift' ? openPage?.('/admin/gifts') : openBooking(row.id))}>
           <span className={`admin-alert-icon is-${line.kind}`}><Icon name={ICONS[line.kind] || 'bell'} size={18} /></span>
           <span className="admin-alert-text"><strong>{line.what}</strong><span className="activity-sub"><span>{line.who}</span></span></span>
           <span className="admin-alert-side">{line.amount && <b>{line.amount}</b>}<Icon name="right" size={16} /></span>
         </button></li> })}</ul>
     </section>}
-    {rows && !listed.length && !(red.length > 0 && filter === 'all') && <p>{search ? `Nothing for "${search}".` : filter === 'new' ? red.length ? 'Nothing else new.' : 'All clear. Everything that happened is under Everything.' : 'Nothing yet. New bookings and changes will appear here.'}</p>}
+    {rows && (todo !== undefined || filter !== 'new') && !todoError && !listed.length && !(red.length > 0 && filter === 'all') && <p>{search ? `Nothing for "${search}".` : filter === 'new' ? red.length ? 'Nothing else new.' : todo === null ? 'Nothing new.' : 'All clear. Everything that happened is under Everything.' : 'Nothing yet. New bookings and changes will appear here.'}</p>}
     {listed.length > 0 && linesByDay(listed).map(day => <section key={day.date} className={`admin-alerts-day ${day.name === 'Today' ? 'is-today' : ''}`} aria-labelledby={`alerts-${day.date}`}>
       <header className="admin-agenda-day-heading">
         <h2 id={`alerts-${day.date}`}><span className="day-name">{day.name}</span>{day.rest ? ` · ${day.rest}` : ''}</h2>
@@ -178,7 +181,7 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
         const isOpen = opened.has(item.id)
         const target = line.bookingId || adminPageFromLink(line.link)
         const detailsId = `alert-${item.id}`
-        const rank = rankOf(item, todoIds)
+        const rank = rankOf(item, reds)
         const tone = `is-${rank}${rank === 'green' && !line.alert ? ' is-quiet' : ''}`
         return <li key={item.id} className={`${tone} ${isOpen ? 'is-open' : ''}`}>
           <button type="button" className="admin-alert-row" aria-expanded={isOpen} aria-controls={isOpen ? detailsId : undefined} onClick={() => toggle(item)}>
