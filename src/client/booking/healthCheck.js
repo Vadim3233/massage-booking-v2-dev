@@ -23,7 +23,7 @@ export function healthOutcome(form, answer) {
 // Which "not yet" message to show. The ones that need a doctor come first.
 export function healthStop(form, answer) {
   const found = Object.keys(answer.picks).map(code => choiceFor(form, code)).filter(choice => choice?.outcome === 'stop').map(choice => choice.stop)
-  const key = ['clot', 'doctor'].find(one => found.includes(one)) || found[0]
+  const key = ['clot', 'doctor', 'bp'].find(one => found.includes(one)) || found[0]
   return key ? form.wording.stop[key] : null
 }
 
@@ -40,17 +40,6 @@ export function togglePick(answer, code, people) {
 export function togglePerson(answer, code, position) {
   const now = answer.picks[code] || []
   return { ...answer, picks: { ...answer.picks, [code]: now.includes(position) ? now.filter(one => one !== position) : [...now, position].sort() } }
-}
-
-// "It's small and can be covered": the same people, now something for Vadim to look at.
-export function coverPick(form, answer) {
-  const picks = { ...answer.picks }
-  for (const code of Object.keys(picks)) {
-    const choice = choiceFor(form, code)
-    const covered = choice?.outcome === 'stop' && form.wording.stop[choice.stop].covered_code
-    if (covered) { picks[covered] = picks[code]; delete picks[code] }
-  }
-  return { ...answer, picks }
 }
 
 // The sentences an adult ticks for somebody under 18.

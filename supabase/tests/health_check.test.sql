@@ -75,7 +75,7 @@ select throws_ok($$select * from pg_temp.book(1, '{"version":0,"kind":"answer","
 select throws_ok($$select * from pg_temp.book(1, '{"version":1,"kind":"no_change"}')$$, '22023', 'Please answer the health question.', 'No change needs an earlier answer');
 select throws_ok($$select * from pg_temp.book(1, '{"version":1,"kind":"answer","people":[]}')$$, '22023', 'Please answer the health question for each person.', 'Each person needs an answer');
 select throws_ok($$select * from pg_temp.book(1, pg_temp.answer('made_up'))$$, '22023', 'Please answer the health question again.', 'An unknown answer is refused');
-select throws_ok($$select * from pg_temp.book(1, pg_temp.answer('bp_high') - 'consent')$$, '22023', 'Please tick the box so I can keep your health note.', 'A health note needs consent');
+select throws_ok($$select * from pg_temp.book(1, pg_temp.answer('bp_low') - 'consent')$$, '22023', 'Please tick the box so I can keep your health note.', 'A health note needs consent');
 insert into made select 1, * from pg_temp.book(1, pg_temp.none());
 select is((select concat_ws(' ', booking_status, payment_status, health_check) from made where n = 1), 'awaiting_transfer awaiting_transfer none', 'None of these: booked as always');
 select is((select b.booking_id from pg_temp.book(1, pg_temp.answer('heart')) b), pg_temp.id(1), 'The same press twice gives the same booking');
@@ -98,7 +98,7 @@ select throws_ok($$update public.health_check_versions set wording = '{}'$$, '42
 -- Green
 -- ---------------------------------------------------------------------------------------------
 select pg_temp.as_user(2);
-insert into made select 2, * from pg_temp.book(2, pg_temp.answer('bp_high', 'allergy'));
+insert into made select 2, * from pg_temp.book(2, pg_temp.answer('bp_low', 'allergy'));
 select is(pg_temp.state(2), 'awaiting_transfer awaiting_transfer note', 'Green books as usual, with a note');
 select is(jsonb_array_length(public.get_my_booking(pg_temp.id(2))->'health'->'answers'->0->'labels'), 2, 'Signed in, the client sees what they said');
 select pg_temp.as_user(2, '{"is_anonymous":true}');
@@ -150,7 +150,7 @@ select is(pg_temp.state(7) || ' ' || (public.admin_booking_health(pg_temp.id(7))
 
 -- Orange, then nothing changed, before any yes: it still asks.
 select pg_temp.as_user(4);
-insert into made select 8, * from pg_temp.book(8, pg_temp.answer('skin_small'));
+insert into made select 8, * from pg_temp.book(8, pg_temp.answer('heart'));
 insert into made select 9, * from pg_temp.book(9, '{"version":1,"kind":"no_change"}');
 select is(pg_temp.state(9), 'awaiting_transfer awaiting_transfer ask', 'Nothing changed is still orange until Vadim has said yes');
 
@@ -158,7 +158,7 @@ select is(pg_temp.state(9), 'awaiting_transfer awaiting_transfer ask', 'Nothing 
 -- Red
 -- ---------------------------------------------------------------------------------------------
 select throws_ok($$select * from pg_temp.book(10, pg_temp.answer('clot_now'))$$, '22023', 'Please choose a later date, once it is fine to have a massage.', 'Red cannot be booked');
-select throws_ok($$select * from pg_temp.book(10, pg_temp.answer('bp_high', 'skin_catching'))$$, '22023', null, 'not even beside a green answer');
+select throws_ok($$select * from pg_temp.book(10, pg_temp.answer('bp_low', 'skin_catching'))$$, '22023', null, 'not even beside a green answer');
 reset role;
 select is((select count(*)::int from public.bookings where date = pg_temp.day(10)), 0, 'and no booking is left behind');
 

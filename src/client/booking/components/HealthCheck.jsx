@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { guestLabel } from '../../../booking/guestNames.js'
-import { agreements, choiceFor, coverPick, healthOutcome, healthStop, isRegular, newHealthAnswer, showsIcons, toggleAgreed, togglePerson, togglePick } from '../healthCheck.js'
+import { agreements, choiceFor, healthOutcome, healthStop, isRegular, newHealthAnswer, showsIcons, toggleAgreed, togglePerson, togglePick } from '../healthCheck.js'
 
 // Line drawings for each, in the app's slate blue. Decoration: each has its words under it.
 const DRAWINGS = {
@@ -34,9 +34,6 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
   const open = wording.items.find(item => item.key === openKey)
   const outcome = healthOutcome(form, answer)
   const stop = healthStop(form, answer)
-  const coveredCode = choice => choice.stop && wording.stop[choice.stop].covered_code
-  const isPicked = choice => Boolean(answer.picks[choice.code] || answer.picks[coveredCode(choice)])
-  const pick = choice => change(answer.picks[coveredCode(choice)] ? togglePick(answer, coveredCode(choice), names.length) : togglePick(answer, choice.code, names.length))
   return <section className="health" aria-labelledby="health-title">
     <h2 id="health-title">{many ? wording.title_many : wording.title}</h2>
     <p className="health-hint">{hint || (isRegular(form) ? 'Tap what applies now.' : wording.hint)}</p>
@@ -45,7 +42,7 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
       <Drawing name={item.key} /><span>{item.label}</span></button>)}</div>
     {open && <div className="health-ask" role="group" aria-label={open.label}>
       <p>{open.question}</p>
-      <div className="preference-chips">{open.choices.filter(choice => !choice.hidden).map(choice => <button type="button" key={choice.code} className="preference-chip" aria-pressed={isPicked(choice)} onClick={() => pick(choice)}>{choice.label}</button>)}</div>
+      <div className="preference-chips">{open.choices.map(choice => <button type="button" key={choice.code} className="preference-chip" aria-pressed={Boolean(answer.picks[choice.code])} onClick={() => change(togglePick(answer, choice.code, names.length))}>{choice.label}</button>)}</div>
     </div>}
     {picked.length > 0 && <ul role="list" className="health-told">{picked.map(code => { const choice = choiceFor(form, code); return <li key={code}>
       <span><b>{choice.item}:</b> {choice.label}</span>
@@ -56,7 +53,6 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
       <p><strong>{stop.title}</strong></p>
       {later && <><p>{stop.body}</p>
         <button type="button" className="btn--primary btn--block" onClick={later}>Choose a later date</button></>}
-      {later && stop.covered && <button type="button" className="btn--block" onClick={() => change(coverPick(form, answer))}>{stop.covered}</button>}
     </div>}
     {outcome === 'ask' && later && <p className="health-box health-box--ask" role="status">{wording.ask}</p>}
     {!(stop && later) && agreements(form, answer).map(choice => <label className="check" key={choice.code}><input type="checkbox" checked={answer.agreed.includes(choice.code)} onChange={() => change(toggleAgreed(answer, choice.code))} />{choice.agree}</label>)}

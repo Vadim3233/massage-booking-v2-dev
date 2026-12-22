@@ -3,7 +3,7 @@
 --
 --   green  (note)  books as usual, Vadim sees a note on the booking
 --   orange (ask)   the time is kept as a request, and the client pays only after Vadim says it is fine
---   red    (stop)  not booked online: a clot now (GP first), or a skin infection that can be caught (a later date, or "small and covered": ask)
+--   red    (stop)  not booked online, a later date is offered instead: a clot now, blood pressure out of control, a contagious skin infection and so on
 --
 -- What was answered is kept as a record that can only be added to, never changed. Only the Admin reads it (a signed-in client sees their own on their
 -- own booking). No message, calendar entry or alert ever names a condition.
@@ -85,16 +85,18 @@ insert into public.health_check_versions(version, wording) values (1, $json${
   "stop": {
     "doctor": {"title": "Thanks for telling me. Please check with your doctor first.", "body": "It's best to wait after a heart attack or stroke. Once your doctor says massage is fine, pick a date and I'll be glad to see you. Nothing to pay now."},
     "clot": {"title": "Thanks for telling me. Please check with your GP first.", "body": "Massage isn't safe with a clot now or recently. Once your GP says it's fine, pick a date and I'll be glad to see you. Nothing to pay now."},
-    "skin": {"title": "Thanks for telling me.", "body": "Skin infections can pass on through oil, hands and towels, so it's best to wait until it has cleared, usually 1–2 weeks. Pick a date after that. Nothing to pay now.", "covered": "It's small and can be covered: ask Vadim", "covered_code": "skin_small"}
+    "skin": {"title": "Thanks for telling me.", "body": "Skin infections can pass on through oil, hands and towels, so it's best to wait until it has cleared, usually 1–2 weeks. Pick a date after that. Nothing to pay now."},
+    "bp": {"title": "Thanks for telling me. Please check your blood pressure first.", "body": "It's best to wait until it's under control. Once your GP or pharmacist says massage is fine, pick a date and I'll be glad to see you. Nothing to pay now."},
+    "pregnant": {"title": "Thanks for telling me. I offer pregnancy massage from 15 weeks.", "body": "Pick a date when you'll be 15 weeks or more and I'll be glad to see you. Nothing to pay now."}
   },
   "items": [
     {"key": "pregnant", "label": "Pregnant", "question": "Which one, on the day of your visit?", "choices": [
-      {"code": "pregnant_early", "label": "Under 15 weeks", "outcome": "ask"},
+      {"code": "pregnant_early", "label": "Under 15 weeks", "outcome": "stop", "stop": "pregnant"},
       {"code": "pregnant_later", "label": "15 weeks or more", "outcome": "ask"},
       {"code": "breastfeeding", "label": "Breastfeeding", "outcome": "note"}]},
     {"key": "heart", "label": "Heart or blood pressure", "question": "Which one?", "choices": [
-      {"code": "bp_high", "label": "High blood pressure, under control", "outcome": "note"},
-      {"code": "bp_high_unsure", "label": "High blood pressure, not controlled or not sure", "outcome": "ask"},
+      {"code": "bp_high", "label": "High blood pressure, under control", "outcome": "ask"},
+      {"code": "bp_high_unsure", "label": "High blood pressure, not controlled or not sure", "outcome": "stop", "stop": "bp"},
       {"code": "bp_low", "label": "Low blood pressure", "outcome": "note"},
       {"code": "heart", "label": "Heart condition or pacemaker", "outcome": "ask"},
       {"code": "heart_recent", "label": "Heart attack or stroke in the last 6 months", "outcome": "stop", "stop": "doctor"}]},
@@ -108,9 +110,8 @@ insert into public.health_check_versions(version, wording) values (1, $json${
       {"code": "implant_new", "label": "Implant or new joint, under 3 months", "outcome": "ask"},
       {"code": "implant", "label": "Implant or new joint, over 3 months", "outcome": "note"}]},
     {"key": "skin", "label": "Skin infection or rash", "question": "Which one?", "choices": [
-      {"code": "skin_catching", "label": "Catching (ringworm, scabies, impetigo, cold sore)", "outcome": "stop", "stop": "skin"},
-      {"code": "skin_small", "label": "Catching, but small and can be covered", "outcome": "ask", "hidden": true},
-      {"code": "skin_other", "label": "Not catching (eczema, psoriasis)", "outcome": "note"}]},
+      {"code": "skin_catching", "label": "Contagious, can spread by touch (ringworm, scabies, impetigo, cold sore)", "outcome": "stop", "stop": "skin"},
+      {"code": "skin_other", "label": "Not contagious (eczema, psoriasis)", "outcome": "note"}]},
     {"key": "other", "label": "Something else", "question": "Which one?", "choices": [
       {"code": "diabetes", "label": "Diabetes", "outcome": "note"},
       {"code": "epilepsy", "label": "Epilepsy", "outcome": "note"},

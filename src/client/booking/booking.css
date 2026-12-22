@@ -125,6 +125,7 @@
 .action-summary { flex: 0 1 auto; max-width: 46%; }
 /* On a short screen (a phone on its side, or zoomed right in) a stuck bar would cover the page, so it stays where it is. */
 @media (max-height: 520px) { .action-bar { position: static; } }
+.action-bar--still { position: static; }
 .action-summary { display: grid; gap: 1px; min-width: 0; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.3; }
 .action-summary b { color: var(--ink); font-size: 15px; }
 .action-summary b.figure { color: var(--primary); font-size: 24px; line-height: 1.1; }

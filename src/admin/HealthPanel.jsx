@@ -45,7 +45,7 @@ export default function HealthPanel({ booking, refresh, api = healthApi }) {
     </div>)}
     {summary?.cleared && <p className="admin-health-cleared">{summary.cleared}</p>}
     {summary && waiting && <>
-      <p>{confirmed ? 'This booking is already confirmed. If all is fine, the client gets a short email saying so.' : 'The client has been told not to pay yet. Message or call them first if you need to know more.'}</p>
+      <p>{confirmed ? 'This booking is already confirmed. If all is fine, the client gets a short email saying so.' : 'The client knows you will reply before they pay. Message or call them first if you need to know more.'}</p>
       <label className="admin-health-note">Your note, only you see it (optional)<input type="text" maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></label>
       <button type="button" className="btn--primary" disabled={busy} onClick={goAhead}>{busy ? 'Saving…' : confirmed ? 'Fine to go ahead' : 'Fine to go ahead, confirm it'}</button>
       <p className="admin-detail-hint">Not fine? Move or cancel it under Appointment below.</p>

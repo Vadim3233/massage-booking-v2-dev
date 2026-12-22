@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -46,6 +46,7 @@ const editButton = (page) => page.getByRole('button', { name: 'Edit my details' 
 // The page shows before the booking is saved, so wait for it, and clearing up finds it and never races it.
 async function continueToPayment(page) {
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('heading', { name: 'One last step' })).toBeVisible()
   await expect.poll(async () => (await bookings()).length).toBe(1)
 }
@@ -98,6 +99,7 @@ test('a saved number that cannot be right opens the lock when Continue finds it'
   await toDetails(page)
   await expect(phone(page)).not.toBeEditable()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await reserve(page)
   await expect(page.getByRole('alert').filter({ hasText: "That number doesn't look right" })).toBeVisible()
   await expect(phone(page)).toBeEditable()
   await expect(phone(page)).toBeFocused()

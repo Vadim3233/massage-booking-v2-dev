@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { agreements, coverPick, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, newHealthAnswer, toggleAgreed, togglePerson, togglePick } from './healthCheck.js'
+import { agreements, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, newHealthAnswer, toggleAgreed, togglePerson, togglePick } from './healthCheck.js'
 
 // The real wording, as the database will hold it, so a change of colour or words there is tried here too.
 const sql = readFileSync('supabase/migrations/20270106100000_health_check.sql', 'utf8')
@@ -8,7 +8,7 @@ const wording = JSON.parse(sql.split('$json$')[1])
 const form = { version: 1, wording, last: null }
 const regular = { ...form, last: { at: '2026-10-01T10:00:00Z', ask: false } }
 const choices = wording.items.flatMap(item => item.choices)
-const codeWith = outcome => choices.find(choice => choice.outcome === outcome && !choice.agree && !choice.hidden).code
+const codeWith = outcome => choices.find(choice => choice.outcome === outcome && !choice.agree).code
 const pick = (code, people = 1) => togglePick(newHealthAnswer(), code, people)
 
 describe('the wording', () => {
@@ -16,9 +16,14 @@ describe('the wording', () => {
     expect(new Set(choices.map(choice => choice.code)).size).toBe(choices.length)
     for (const choice of choices) expect(['note', 'ask', 'stop'], choice.code).toContain(choice.outcome)
   })
-  it('has a "not yet" message for every red answer, and an answer behind "small and covered"', () => {
+  it('has a "not yet" message for every red answer', () => {
     for (const choice of choices.filter(one => one.outcome === 'stop')) expect(wording.stop[choice.stop]?.body, choice.code).toBeTruthy()
-    for (const stop of Object.values(wording.stop).filter(one => one.covered)) expect(choices.some(choice => choice.code === stop.covered_code)).toBe(true)
+  })
+  it('has the colours Vadim chose on 22 December 2026', () => {
+    const of = outcome => choices.filter(choice => choice.outcome === outcome).map(choice => choice.code).sort()
+    expect(of('stop')).toEqual(['bp_high_unsure', 'clot_now', 'heart_recent', 'pregnant_early', 'skin_catching'])
+    expect(of('ask')).toEqual(['age_16_17', 'bp_high', 'cancer', 'heart', 'implant_new', 'injury_recent', 'pregnant_later', 'under_16'])
+    expect(of('note')).toEqual(['allergy', 'bp_low', 'breastfeeding', 'clot_past', 'diabetes', 'epilepsy', 'implant', 'injury_old', 'medication', 'other', 'skin_other', 'thinners'])
   })
   it('keeps to the words Vadim asked for', () => expect(JSON.stringify(wording)).not.toMatch(/unfortunately|hygiene|linen|DBS|—/i))
 })
@@ -44,11 +49,6 @@ describe('a new client', () => {
     expect(healthStop(form, both).title).toBeTruthy()
   })
   it('can take an answer back', () => expect(togglePick(pick('epilepsy'), 'epilepsy', 1).picks).toEqual({}))
-  it('turns a catching rash into a question for Vadim when it is small and covered', () => {
-    const covered = coverPick(form, pick('skin_catching'))
-    expect(covered.picks).toEqual({ skin_small: [1] })
-    expect(healthOutcome(form, covered)).toBe('ask')
-  })
   it('says who, when there are several people', () => {
     const answer = { ...pick('epilepsy', 2), consent: true }
     expect(healthProblem(form, answer)).toMatch(/who it is about/)

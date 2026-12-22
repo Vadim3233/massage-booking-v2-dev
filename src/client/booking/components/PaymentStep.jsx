@@ -17,11 +17,11 @@ import { HEALTH_WAIT, healthButton, healthPayload, healthProblem, healthOutcome,
 // For a later session (`after` is the earlier one), the bank transfer is made after that session.
 // Cash is for returning clients and clients Vadim trusts (`cashOk` true); a new client (false) sees only the bank transfer, and why.
 // While that is still being asked (null), only the bank transfer is shown.
-function MethodChoice({ cash, locked, choose, after, cashOk = true }) {
+function MethodChoice({ cash, locked, choose, after, waiting, cashOk = true }) {
   return <section aria-labelledby="method-title">
     <h2 className="section-title" id="method-title">{after ? 'How would you like to pay for it?' : 'How would you like to pay?'}</h2>
     <div className="tiles tiles--methods">
-      <button type="button" className="tile" aria-pressed={!cash} disabled={locked} onClick={() => cash && choose()}><span className="tile-title">Bank transfer</span><span className="tile-note">{after ? `After your ${shortDay(after.date)} session` : 'Pay now with your reference'}</span></button>
+      <button type="button" className="tile" aria-pressed={!cash} disabled={locked} onClick={() => cash && choose()}><span className="tile-title">Bank transfer</span><span className="tile-note">{after ? `After your ${shortDay(after.date)} session` : waiting ? 'After I confirm your appointment' : 'Pay now with your reference'}</span></button>
       {cashOk === true && <button type="button" className="tile" aria-pressed={cash} disabled={locked} onClick={() => !cash && choose()}><span className="tile-title">Cash</span><span className="tile-note">{after ? 'At this appointment' : 'Pay at your appointment'}</span></button>}
     </div>
     {cashOk === false && <p className="fine">{FIRST_VISIT_NOTE}</p>}
@@ -101,7 +101,8 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
             {outcome !== 'stop' && <>
               {asking && form && <p className="fine health-trust">Insured. Table and face cushion cleaned, fresh face cover and washed hands for every client. Nut-free oil if you ask.</p>}
               {health.problem && <p role="alert" className="error">{health.problem}</p>}
-              <div className="action-bar"><button className="btn--primary btn--lg btn--block" onClick={reserve}>{draft.pending ? 'Try again' : form ? healthButton(form, answer) : freeGift ? 'Book my appointment' : 'Reserve appointment'}</button></div>
+              {/* With the question on the page the button stays under it, not stuck to the bottom of the screen: nobody can say "none of these apply" before seeing them all. */}
+              <div className={asking && form ? 'action-bar action-bar--still' : 'action-bar'}><button className="btn--primary btn--lg btn--block" onClick={reserve}>{draft.pending ? 'Try again' : form ? healthButton(form, answer) : freeGift ? 'Book my appointment' : 'Reserve appointment'}</button></div>
               <button className="btn--quiet" onClick={store.retryQuote}>Refresh price</button>
             </>}
           </>}
@@ -120,8 +121,8 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
     <h1 tabIndex={-1}>I've <em>received</em> your request</h1>
     <p role="status" className="reserved"><span className="reserved-dot" aria-hidden="true" />Your appointment time is reserved for you.</p>
     <p className="lede">{waitNote} Please don't make a transfer yet. Once your appointment is confirmed, I'll email you the amount and the bank details.</p>
-    <MethodChoice cash={cash} locked={Boolean(draft.paymentPending)} choose={switchMethod} cashOk={cash || cashOk} />
-    <BookingSummary booking={booking} quote={quote} />
+    {cashOk === true && <MethodChoice cash={cash} locked={Boolean(draft.paymentPending)} choose={switchMethod} waiting />}
+    <BookingSummary booking={booking} paymentLabel="Nothing to pay until I confirm" quote={quote} />
     <a className="btn btn--quiet btn--block" href={`/account?booking=${booking.id}`}>Change the time or cancel this booking</a>
     <p className="fine"><a href="https://vadmassage.com">Contact Vadim</a></p>
   </>
