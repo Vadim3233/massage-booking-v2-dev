@@ -2,7 +2,11 @@ import { test, expect } from '@playwright/test'
 import { paymentReviewFixture } from '../paymentReviewFixture.js'
 
 let f
-test.beforeEach(async () => { f = await paymentReviewFixture() })
+// Bookings waiting for the client, so nothing is red (needs the Admin) unless a test makes it so.
+test.beforeEach(async () => {
+  f = await paymentReviewFixture()
+  for (const index of [0, 1]) await f.prepare(index, 'bank_transfer', 'awaiting_transfer', 'awaiting_transfer')
+})
 test.afterEach(async () => { await f?.cleanup() })
 
 async function signIn(page, path = '/admin/alerts') {
@@ -42,9 +46,9 @@ test('a new booking shows as an unread badge and an alert that opens the exact b
   await emit('booking.created', f.bookings[2].id, { booking_status: 'awaiting_transfer' })
   await page.getByRole('button', { name: 'Refresh alerts' }).click()
   await expect(nav(page).getByLabel('1 unread')).toBeVisible()
-  await page.getByRole('button', { name: 'Mark all as read' }).click()
+  await page.getByRole('button', { name: 'Clear all' }).click()
   await expect(nav(page).getByLabel(/unread/)).toHaveCount(0)
-  await expect(page.locator('.admin-alerts li.is-unread')).toHaveCount(0)
+  await expect(page.locator('.admin-alerts li.is-orange')).toHaveCount(0)
 })
 
 test('each thing that happened to a booking is its own line, with what happened before it', async ({ page }) => {
@@ -64,7 +68,7 @@ test('each thing that happened to a booking is its own line, with what happened 
   await expect(list.first()).toContainText('Earlier on this booking')
   await expect(list.first()).toContainText('New booking request')
   // The line stops being new at once; the other one is still new.
-  await expect(page.locator('.admin-alerts li.is-unread')).toHaveCount(1)
+  await expect(page.locator('.admin-alerts li.is-orange')).toHaveCount(1)
   await expect(nav(page).getByLabel('1 unread')).toBeVisible()
   await list.first().getByRole('button', { name: 'Open booking' }).click()
   await expect(page.locator('dialog.admin-details')).toBeVisible()
@@ -78,7 +82,7 @@ test('with nothing to report the page says so kindly, and the navigation fits a 
   await page.setViewportSize({ width: 320, height: 640 })
   await f.authorize()
   await signIn(page)
-  await expect(page.getByText('Nothing yet. New bookings and changes will appear here.')).toBeVisible()
+  await expect(page.getByText('All clear. Everything that happened is under Everything.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   const boxes = await nav(page).locator('a, button').evaluateAll(items => items.map(item => { const r = item.getBoundingClientRect(); return [r.left, r.right] }))
   expect(boxes.every(([left, right]) => left >= 0 && right <= 320)).toBe(true)
@@ -89,7 +93,7 @@ test('only events the Admin needs to hear about create alerts, and never the Adm
   await emit('booking.completed', f.bookings[0].id)
   await emit('booking.cancelled', f.bookings[0].id, { initiated_by: 'admin' })
   await signIn(page)
-  await expect(page.getByText('Nothing yet.')).toBeVisible()
+  await expect(page.getByText('All clear.', { exact: false })).toBeVisible()
   await emit('booking.cancelled', f.bookings[1].id, { initiated_by: 'client', source: 'client', late_fee_due_gbp: 85, refund_due_gbp: 0 })
   await page.getByRole('button', { name: 'Refresh alerts' }).click()
   await expect(page.locator('.admin-alerts li')).toHaveCount(1)
@@ -105,6 +109,7 @@ test('alerts sit under the day they were raised on, with the time on each card',
   const earlier = new Date(Date.now() - 3 * 86400000).toISOString()
   const moved = await f.admin.from('notification_deliveries').update({ created_at: earlier }).eq('link_path', `/admin/bookings/${f.bookings[1].id}`)
   expect(moved.error).toBeNull()
+  expect((await f.admin.from('event_outbox').update({ created_at: earlier }).eq('aggregate_id', f.bookings[1].id)).error).toBeNull()
   await signIn(page)
   const days = page.locator('.admin-alerts-day')
   await expect(days).toHaveCount(2)
@@ -114,5 +119,30 @@ test('alerts sit under the day they were raised on, with the time on each card',
   await expect(days.last().locator('li')).toHaveCount(1)
   // The day is in the heading, so a card only needs the time.
   await expect(days.last().locator('li .admin-alert-side small')).toHaveText(/^\d\d:\d\d$/)
-  await expect(days.last().locator('li.is-unread')).toHaveCount(1)
+  await expect(days.last().locator('li.is-orange')).toHaveCount(1)
+})
+
+test('what needs him is red and stays through Clear all; the rest goes, and is kept under Everything', async ({ page }) => {
+  await f.prepare(1, 'cash', 'awaiting_cash_approval', 'awaiting_approval')
+  await f.authorize()
+  await emit('booking.created', f.bookings[0].id, { booking_status: 'awaiting_transfer' })
+  await emit('booking.cash_requested', f.bookings[1].id)
+  await signIn(page)
+  const red = page.getByRole('region', { name: 'Needs you' }), orange = page.locator('.admin-alerts li.is-orange')
+  await expect(red.locator('li')).toHaveCount(1)
+  await expect(red).toContainText('Wants to pay cash')
+  await expect(orange).toHaveCount(1)
+  await expect(nav(page).getByLabel('2 unread')).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.screenshot({ path: 'test-results/alerts-ranked.png' })
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(orange).toHaveCount(0)
+  await expect(page.getByText('Nothing else new.')).toBeVisible()
+  await expect(red.locator('li')).toHaveCount(1)
+  await expect(nav(page).getByLabel('1 unread')).toBeVisible()
+  await page.getByRole('button', { name: 'Everything', exact: true }).click()
+  await expect(page.locator('.admin-alerts li.is-green')).toHaveCount(2)
+  await page.screenshot({ path: 'test-results/alerts-everything.png' })
+  await red.locator('button').click()
+  await expect(page.locator('dialog.admin-details')).toBeVisible()
 })

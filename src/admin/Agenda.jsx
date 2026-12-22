@@ -8,6 +8,9 @@ import { agendaDays, mergeExtras, specialCount } from './agendaDays.js'
 import { AwayBanner, DayNotes, QuietDays, TimedBlock } from './AgendaParts.jsx'
 import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
 import BookingCard from './BookingCard.jsx'
+import { healthWaiting } from './healthNote.js'
+import { extraOwed } from './paymentReviewApi.js'
+import { reviewAmount } from './reviewClients.js'
 import { listedBookings, useShowCancelled } from './cancelledBookings.js'
 import { clientName, dateLabel, dayHeading, daySummary, money, nextUp, shiftDate, time, today } from './calendarPresentation.js'
 
@@ -83,8 +86,15 @@ function ToCheck({ toCheck, checked, seeAll }) {
   </section>
 }
 
+// A health note to look at is on the card above already, and has nothing to confirm here, so it is not listed twice.
+function withoutCarded(toCheck, newIds) {
+  if (!toCheck || !newIds?.size) return toCheck
+  const needs = toCheck.needs.filter(booking => !(healthWaiting(booking) && newIds.has(booking.id)))
+  return needs.length === toCheck.needs.length ? toCheck : { ...toCheck, needs, total: needs.reduce((sum, booking) => sum + reviewAmount(booking, extraOwed), 0) }
+}
+
 // `home` goes up each time Calendar (or the Agenda tab) is pressed: the list then starts from today again, however far back it was opened up.
-export default function Agenda({ openBooking, openDay, revision, toCheck, checked, seeAll, home = 0 }) {
+export default function Agenda({ openBooking, openDay, revision, toCheck, checked, seeAll, newIds, home = 0 }) {
   // What is on screen stays on screen while it is read again, so nothing flashes and the scroll position holds.
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -223,7 +233,7 @@ export default function Agenda({ openBooking, openDay, revision, toCheck, checke
     {error && <div role={data ? 'status' : 'alert'} className="error"><p>{data ? 'Could not refresh the agenda just now.' : 'Could not load the agenda. Please check your connection and try again.'}</p><button className="btn--small" onClick={() => { quiet.asked(); reread() }}>Try again</button></div>}
 
     {data && <>
-      <ToCheck toCheck={toCheck} checked={checked} seeAll={seeAll} />
+      <ToCheck toCheck={withoutCarded(toCheck, newIds)} checked={checked} seeAll={seeAll} />
       <div className="admin-agenda-actions">
         <button className="btn--quiet btn--small admin-agenda-earlier" disabled={Boolean(paging)} onClick={() => extend('older')}>{paging === 'older' ? 'Loading earlier…' : 'Earlier appointments'}</button>
         <button className="btn--quiet btn--small" disabled={refreshing} onClick={() => { quiet.asked(); setRefreshing(true); reread() }}><Icon name="refresh" size={18} />{refreshing ? ' Refreshing…' : ' Refresh'}</button>
@@ -254,7 +264,7 @@ export default function Agenda({ openBooking, openDay, revision, toCheck, checke
             {!group.bookings.length && <p className="admin-agenda-empty"><strong>{group.hours?.available === false || group.away ? 'A day off.' : 'A free day.'}</strong>Nothing is booked.</p>}
             {group.rows.length > 0 && <ol role="list" className="admin-timeline" aria-label={`Appointments${group.rows.some(row => row.kind === 'block') ? ' and blocked time' : ''} for ${full}`}>
               {group.rows.map(({ kind, booking, row: blocked }) => kind === 'block' ? <TimedBlock key={`block-${blocked.id}`} row={blocked} open={openBlock} /> : <li key={booking.id} className="admin-timeline-row admin-timeline-booking">
-                <BookingCard booking={booking} open={() => openBooking(booking.id)} changed={reread} remind now={new Date(now)} tag={upNext?.id === booking.id ? (upNext.now ? 'Now' : 'Next') : null} />
+                <BookingCard booking={booking} isNew={newIds?.has(booking.id)} open={() => openBooking(booking.id)} changed={reread} remind now={new Date(now)} tag={upNext?.id === booking.id ? (upNext.now ? 'Now' : 'Next') : null} />
               </li>)}
             </ol>}
           </section>

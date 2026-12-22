@@ -60,6 +60,7 @@ export function createActivityApi(client, alerts = createAlertsApi(client), life
     // Vadim's "why" for the move he has just made. The move is saved either way.
     noteLast: (bookingId, eventType, note) => call('admin_note_last_event', { p_booking_id: bookingId, p_event_type: eventType, p_note: note }, 'the note'),
     markRead: alerts.markRead,
+    todo: alerts.todo,
   }
 }
 export const activityApi = createActivityApi(supabase)

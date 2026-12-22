@@ -10,6 +10,11 @@ export function createAlertsApi(client) {
   return {
     list: (limit = 50) => call('admin_list_notifications', { p_limit: limit }),
     unread: async () => Number(await call('admin_unread_notification_count')),
+    // The client bookings for the card at the top of the calendar, and marking one seen (ADR-127).
+    newBookings: async () => (await call('admin_new_bookings')) || [],
+    markSeen: id => call('admin_mark_booking_seen', { p_booking_id: id }),
+    // What needs the Admin now, the red ones on the Alerts page. Null when the database cannot say (its update is not applied yet).
+    todo: async () => { const { data, error } = await client.rpc('admin_alert_todo'); return error ? null : data || [] },
     markRead: ids => call('admin_mark_notifications_read', { p_ids: ids ?? null }),
   }
 }

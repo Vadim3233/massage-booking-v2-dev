@@ -1,10 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import Calendar from './Calendar.jsx'
 import { useUnreadAlerts } from './useUnreadAlerts.js'
+import { useNewBookings } from './useNewBookings.js'
+import NewBookings from './NewBookings.jsx'
 import { useToCheck } from './useToCheck.js'
 import { today } from './calendarPresentation.js'
 import { forgetDraftFor } from './adminBookingDraft.js'
 import Icon from '../ui/icons.jsx'
+import { toast } from '../ui/toast.js'
 import ToastHost from '../ui/ToastHost.jsx'
 import './agenda.css'
 import './calendarViews.css'
@@ -69,6 +72,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const [opener, setOpener] = useState(null)
   const [unreadAlerts, refreshAlerts] = useUnreadAlerts()
   const [toCheck, refreshToCheck] = useToCheck(revision)
+  const [newBookings, bookingSeen] = useNewBookings(revision)
   const [fabCompact, setFabCompact] = useState(false)
   const guard = useRef(null)
   const viewedDay = useRef(undefined)
@@ -116,6 +120,12 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const pairParams = new URLSearchParams(context?.split('?')[1])
   const [pairA, pairB] = [pairParams.get('a') || '', pairParams.get('b') || '']
   const combining = surface === '/admin/clients/combine' && /^[0-9a-f-]{36}$/i.test(pairA) && /^[0-9a-f-]{36}$/i.test(pairB) && pairA.toLowerCase() !== pairB.toLowerCase()
+  // Opening a booking, from wherever, is seeing it: its alerts are read and its card goes (unless it still needs a yes).
+  const openId = match ? match[1] : null
+  useEffect(() => { if (openId) bookingSeen(openId).then(refreshAlerts, () => {}) }, [openId, bookingSeen, refreshAlerts])
+  // A decision made on a booking also settles its alerts, so the number is read again with everything else.
+  useEffect(() => { if (revision) refreshAlerts() }, [revision, refreshAlerts])
+  const newIds = new Set(newBookings.map(row => row.id))
   const calendarSurface = ['/admin', '/admin/agenda', '/admin/week', '/admin/month'].includes(surface)
   const daySettingsSurface = surface === '/admin/day-settings'
   const daySettingsBack = (!match && route.returnTo) || (date ? `/admin?date=${date}` : '/admin')
@@ -226,13 +236,14 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {calendarSurface && <nav className="admin-calendar-views" aria-label="Calendar views">
         {[['day', 'Day'], ['week', narrow ? '3 days' : 'Week'], ['month', 'Month'], ['agenda', 'Agenda']].map(([view, text]) => <a key={view} href={view === 'day' ? '/admin/day' : VIEW_PATHS[view]} aria-current={currentView === view ? 'page' : undefined} onClick={event => { if (plainClick(event)) { event.preventDefault(); openView(view) } }}>{text}</a>)}
       </nav>}
-      {surface === '/admin' && <Calendar key={date || 'today'} initialDate={date} signOut={signOut} openBooking={openBooking} openDay={day => openDaySettings(day, `/admin?date=${day}`)} openHours={openDayHours} revision={revision} onDate={rememberDay} />}
+      {calendarSurface && <NewBookings rows={newBookings} open={openBooking} seen={id => { bookingSeen(id).then(refreshAlerts, failure => toast(failure.message)) }} />}
+      {surface === '/admin' && <Calendar newIds={newIds} key={date || 'today'} initialDate={date} signOut={signOut} openBooking={openBooking} openDay={day => openDaySettings(day, `/admin?date=${day}`)} openHours={openDayHours} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/week' && <WeekView key={`week-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/week?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
-      {surface === '/admin/month' && <MonthView key={`month-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/month?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
+      {surface === '/admin/month' && <MonthView newIds={newIds} key={`month-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/month?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
       {daySettingsSurface && <AdminLink className="admin-back-link" href={daySettingsBack} navigate={navigate}>← {daySettingsBack === '/admin/agenda' ? 'Agenda' : 'Day'}</AdminLink>}
       {daySettingsSurface && <DaySettings key={`settings-${date}`} date={date} revision={revision} openBooking={openBooking} changed={() => setRevision(value => value + 1)} done={() => navigate(daySettingsBack)} />}
       {dayHoursSurface && <DayHoursGrid key={`hours-${date}`} date={date} changed={() => setRevision(value => value + 1)} done={() => navigate(daySettingsBack)} />}
-      {surface === '/admin/agenda' && <Agenda home={agendaHome} openBooking={openBooking} openDay={day => openDaySettings(day, '/admin/agenda')} revision={revision} toCheck={toCheck} checked={() => { setRevision(value => value + 1); refreshToCheck() }} seeAll={() => navigate('/admin/review')} />}
+      {surface === '/admin/agenda' && <Agenda newIds={newIds} home={agendaHome} openBooking={openBooking} openDay={day => openDaySettings(day, '/admin/agenda')} revision={revision} toCheck={toCheck} checked={() => { setRevision(value => value + 1); refreshToCheck() }} seeAll={() => navigate('/admin/review')} />}
       {creating && <AdminNewBooking initialDate={date} initialClientId={clientParam} ownerId={ownerId} registerGuard={registerGuard} onCancel={() => navigate(route.returnTo || '/admin')} onCreated={created} openClient={openClientFromBooking} />}
       {surface === '/admin/review' && <PaymentReview openBooking={openBooking} revision={revision} changed={refreshToCheck} />}
       {surface === '/admin/clients' && <Clients openClient={id => navigate(`/admin/clients/${id}`)} openCombine={openCombine} />}

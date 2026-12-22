@@ -125,7 +125,7 @@ test.describe('the Admin works the waitlist', () => {
     const request = await addRequest({ client_id: owner })
     await f.admin.from('event_outbox').insert({ event_type: 'waitlist.joined', aggregate_type: 'waitlist', aggregate_id: request.id, payload: { from_minutes: 0, to_minutes: 1440, duration_minutes: 60 } })
     await signIn(page, '/admin/alerts')
-    const alert = page.locator('.admin-alerts li').filter({ hasText: 'Someone joined the waitlist' })
+    const alert = page.locator('.admin-alerts li').filter({ hasText: 'Joined the waitlist' })
     await alert.locator('.admin-alert-row').click()
     await expect(alert).toContainText('E2E Waiting Wendy')
     await alert.getByRole('button', { name: 'Open waitlist' }).click()

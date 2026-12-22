@@ -1,8 +1,7 @@
 import Icon from '../ui/icons.jsx'
 
 // The icon for each kind of line. The day is in the heading above the lines, so a line only needs the time.
-const ICONS = { cash: 'cash', bank: 'bank', gift: 'gift', booking: 'calendar', cancel: 'cross', people: 'users', other: 'bell', move: 'move',
-  edit: 'edit', clock: 'clock', check: 'check', pin: 'pin', receipt: 'receipt', send: 'send' }
+import { ICONS } from './alertRank.js'
 
 // Old value crossed out, new value in bold: "Fri 20 Nov 10:00 → Sat 21 Nov 14:00".
 export function Changes({ changes }) {

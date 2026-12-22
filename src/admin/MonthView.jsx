@@ -30,7 +30,7 @@ function entryLabel(entry, date) {
 
 // The month as a grid of six weeks, like a wall calendar (ADR-112). On a computer each day lists its first entries and a tap on a line opens it;
 // the date opens the Day view. On a phone the whole day is one button that opens its list in a card from the bottom, and two fingers make the weeks taller.
-export default function MonthView({ initialDate, openBooking, openDayView, openHours, revision, onDate }) {
+export default function MonthView({ initialDate, openBooking, openDayView, openHours, revision, onDate, newIds }) {
   const narrow = useNarrow()
   const [anchor, setAnchor] = useState(() => initialDate || today())
   const grid = useMemo(() => monthGrid(anchor), [anchor])
@@ -200,7 +200,7 @@ export default function MonthView({ initialDate, openBooking, openDayView, openH
         {!pickedDay.entries.length && <p className="calview-sheet-empty">{pickedDay.open ? 'Nothing booked yet. Open the day to offer a free time.' : 'Enjoy your day off.'}</p>}
         <ul role="list" className="calview-sheet-list">
           {pickedDay.entries.map(entry => <li key={`${entry.kind}-${entry.id}`}>
-            {entry.kind === 'booking' ? <BookingCard booking={entry.booking} open={() => openBooking(entry.booking.id)} changed={range.reread} now={new Date(now)} />
+            {entry.kind === 'booking' ? <BookingCard booking={entry.booking} isNew={newIds?.has(entry.booking.id)} open={() => openBooking(entry.booking.id)} changed={range.reread} now={new Date(now)} />
               : entry.kind === 'offer' ? <button className="admin-timeline-entry offer admin-offer-button" onClick={() => setOfferDialog({ date: picked, offer: entry.offer })}><span>Special offer · {offerPrice(entry.offer)}</span><small>{time(entry.start)} – {time(entry.end)} · tap to share</small></button>
               : <button className="admin-timeline-entry block admin-block-button" onClick={() => setBlockDialog({ date: picked, block: entry.block })}><span>{entry.title}</span><small>{time(entry.start)} – {time(entry.end)} · tap to change</small></button>}
           </li>)}

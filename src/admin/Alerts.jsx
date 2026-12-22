@@ -4,13 +4,14 @@ import { activityApi } from './activityApi.js'
 import { clock, describeLine, linesByDay, mergeRepeats, stamp } from './activityLine.js'
 import { openLabel } from './alertSummary.js'
 import { LineBody, WhoChip } from './ActivityParts.jsx'
+import { ICONS, rankOf, RANK_WORDS, todoLine } from './alertRank.js'
 import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
 import Icon from '../ui/icons.jsx'
 
 // Alerts, now the record of what happened (ADR-107): everything that happened to bookings, clients and gift vouchers, newest first, with
 // who did it. A client's action that raised an alert has the gold ring until it is read, as before; what Vadim did and what the app did by
 // itself is there too, quieter. Tap a line to read it all, see what happened earlier to the same booking, and open it.
-const FILTERS = [['all', 'Everything'], ['new', 'Needs you'], ['bookings', 'Bookings'], ['money', 'Money'], ['gifts', 'Gifts'], ['mine', 'By me']]
+const FILTERS = [['new', 'New'], ['all', 'Everything'], ['bookings', 'Bookings'], ['money', 'Money'], ['gifts', 'Gifts'], ['mine', 'By me']]
 const PAGE = 50
 const CHANNEL = { email: 'email', telegram: 'Telegram' }
 
@@ -48,7 +49,7 @@ function Earlier({ bookingId, before, api, openBooking }) {
 }
 
 export default function Alerts({ openBooking, openPage, changed, unread: unreadCount = 0, api = activityApi }) {
-  const [filter, setFilter] = useState('all')
+  const [filter, setFilter] = useState('new')
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState('')
   const [rows, setRows] = useState(null)
@@ -57,6 +58,8 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  // The red ones. Null until read, or when the database cannot say yet: the page is then as it was, without them.
+  const [todo, setTodo] = useState(null)
   const hasList = useRef(false)
   const reread = useCallback(() => setAttempt(value => value + 1), [])
   const quiet = useQuietRetry(reread)
@@ -88,6 +91,11 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     })
     return () => { live = false }
   }, [api, attempt, quiet, filter, search])
+  useEffect(() => {
+    let live = true
+    api.todo().then(list => { if (live) setTodo(list) }, () => {})
+    return () => { live = false }
+  }, [api, attempt, unreadCount])
   useReturnRefresh(reread)
 
   async function older() {
@@ -130,10 +138,14 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
   }
 
   const items = useMemo(() => mergeRepeats(rows || []), [rows])
-  const anyUnread = unreadCount > 0 || items.some(item => item.unreadIds.length)
+  const todoIds = useMemo(() => new Set((todo || []).map(row => row.id)), [todo])
+  // A red one is at the top already, so in "New" its own line is not listed again.
+  const listed = filter === 'new' ? items.filter(item => rankOf(item, todoIds) !== 'red') : items
+  const red = ['new', 'all'].includes(filter) ? (todo || []).filter(row => (row.name || '').toLowerCase().includes(search.toLowerCase())) : []
+  const anyUnread = unreadCount > todoIds.size || items.some(item => item.unreadIds.length)
   return <section className="admin-review" aria-labelledby="alerts-title">
     <header className="admin-review-heading"><div><h1 id="alerts-title">Alerts</h1><p>Everything that happened, when, and who did it.</p></div>
-      <button onClick={() => { quiet.asked(); reread() }} aria-label="Refresh alerts"><Icon name="refresh" size={20} /></button></header>
+      <button onClick={() => { quiet.asked(); reread(); changed() }} aria-label="Refresh alerts"><Icon name="refresh" size={20} /></button></header>
     <div className="activity-filters" role="group" aria-label="Show">
       {FILTERS.map(([key, text]) => <button key={key} type="button" className="activity-filter" aria-pressed={filter === key} onClick={() => { setFilter(key); setOpened(new Set()) }}>
         {text}{key === 'new' && unreadCount > 0 && <em> {unreadCount > 99 ? '99+' : unreadCount}</em>}</button>)}
@@ -141,13 +153,22 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     <div className="activity-tools">
       <label className="activity-search"><span className="admin-sr-only">Search by name</span>
         <input type="search" placeholder="Search by name" value={typed} onChange={event => setTyped(event.target.value)} /></label>
-      <button className="btn--tonal btn--small" disabled={!anyUnread} onClick={markAll}>Mark all as read</button>
+      <button className="btn--tonal btn--small" disabled={!anyUnread} onClick={markAll}>Clear all</button>
     </div>
     {!full && <p className="admin-detail-hint">Showing alerts only. The full record (what you and the app did) appears once the database update is applied.</p>}
     {error && <p role="alert">{error} <button onClick={() => { quiet.asked(); reread() }}>Retry alerts</button></p>}
     {!rows && !error && <p role="status">Loading alerts…</p>}
-    {rows && !rows.length && <p>{search ? `Nothing for "${search}".` : filter === 'new' ? 'Nothing new. You are up to date.' : 'Nothing yet. New bookings and changes will appear here.'}</p>}
-    {items.length > 0 && linesByDay(items).map(day => <section key={day.date} className={`admin-alerts-day ${day.name === 'Today' ? 'is-today' : ''}`} aria-labelledby={`alerts-${day.date}`}>
+    {red.length > 0 && <section className="admin-alerts-todo" aria-labelledby="alerts-todo">
+      <header><h2 id="alerts-todo">{RANK_WORDS.red}</h2><span>{red.length}</span></header>
+      <ul role="list" className="admin-alerts">{red.map(row => { const line = todoLine(row); return <li key={row.id} className="is-red">
+        <button type="button" className="admin-alert-row" onClick={() => (row.kind === 'gift' ? openPage?.('/admin/gifts') : openBooking(row.id))}>
+          <span className={`admin-alert-icon is-${line.kind}`}><Icon name={ICONS[line.kind] || 'bell'} size={18} /></span>
+          <span className="admin-alert-text"><strong>{line.what}</strong><span className="activity-sub"><span>{line.who}</span></span></span>
+          <span className="admin-alert-side">{line.amount && <b>{line.amount}</b>}<Icon name="right" size={16} /></span>
+        </button></li> })}</ul>
+    </section>}
+    {rows && !listed.length && !(red.length > 0 && filter === 'all') && <p>{search ? `Nothing for "${search}".` : filter === 'new' ? red.length ? 'Nothing else new.' : 'All clear. Everything that happened is under Everything.' : 'Nothing yet. New bookings and changes will appear here.'}</p>}
+    {listed.length > 0 && linesByDay(listed).map(day => <section key={day.date} className={`admin-alerts-day ${day.name === 'Today' ? 'is-today' : ''}`} aria-labelledby={`alerts-${day.date}`}>
       <header className="admin-agenda-day-heading">
         <h2 id={`alerts-${day.date}`}><span className="day-name">{day.name}</span>{day.rest ? ` · ${day.rest}` : ''}</h2>
         <span>{day.items.length} {day.items.length === 1 ? 'thing' : 'things'}{day.unread ? ` · ${day.unread} new` : ''}</span>
@@ -157,7 +178,8 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
         const isOpen = opened.has(item.id)
         const target = line.bookingId || adminPageFromLink(line.link)
         const detailsId = `alert-${item.id}`
-        const tone = item.unreadIds.length ? 'is-unread' : line.alert ? 'is-read' : 'is-quiet'
+        const rank = rankOf(item, todoIds)
+        const tone = `is-${rank}${rank === 'green' && !line.alert ? ' is-quiet' : ''}`
         return <li key={item.id} className={`${tone} ${isOpen ? 'is-open' : ''}`}>
           <button type="button" className="admin-alert-row" aria-expanded={isOpen} aria-controls={isOpen ? detailsId : undefined} onClick={() => toggle(item)}>
             <LineBody line={{ ...line, unread: item.unreadIds.length > 0 }} side={<span className="admin-alert-side">{line.amount && <b>{line.amount}</b>}<small>{clock(head.at)}</small></span>} />
