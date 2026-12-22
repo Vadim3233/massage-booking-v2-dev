@@ -10,7 +10,7 @@ const at = (html, text) => { const index = html.indexOf(text); expect(index, `"$
 describe('the HTML version of a client email', () => {
   it('carries the words of the message in their order, with the title as the heading and its last word emphasised', () => {
     const html = make()
-    expect(html).toMatch(/<h1 [^>]*>Your appointment is <em style="font-style:italic;color:#345b73">confirmed<\/em><\/h1>/)
+    expect(html).toMatch(/<h1 [^>]*>Your appointment is <em style="font-style:italic;color:#173a5e">confirmed<\/em><\/h1>/)
     // What is on the page, in order (the page's own title and the hidden preview line are not part of it).
     const page = html.replace(/<head>[\s\S]*<\/head>/, '').replace(/<div style="display:none[^>]*>[^<]*<\/div>/, '')
     const order = ['VadMassage', 'Your appointment is', 'Thank you.', 'I have received your payment.', BUTTON_LABEL, 'Warm wishes,', 'Just reply to this email'].map((text) => at(page, text))
@@ -130,7 +130,7 @@ describe('the HTML version of a client email', () => {
   })
 
   it('copes with a title of one word, an empty title and an empty message', () => {
-    expect(make({ title: 'Hello' })).toContain('<em style="font-style:italic;color:#345b73">Hello</em>')
+    expect(make({ title: 'Hello' })).toContain('<em style="font-style:italic;color:#173a5e">Hello</em>')
     expect(() => make({ title: '', body: '' })).not.toThrow()
     expect(() => make({ title: undefined, body: undefined, url: undefined })).not.toThrow()
   })

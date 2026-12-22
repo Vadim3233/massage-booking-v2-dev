@@ -7,7 +7,7 @@
   .admin-content:has(> .calview) { max-width: 1400px; }
 }
 
-.calview { padding: 4px 8px 24px; --tone-ok: var(--ok-rail); --tone-wait: var(--wait-rail); --tone-needs: var(--needs-rail); --tone-owed: var(--cancel-rail); }
+.calview { padding: 4px 8px 24px; --tone-ok: var(--ok-rail); --tone-wait: var(--wait-rail); --tone-needs: var(--needs-rail); --tone-owed: var(--accent); }
 .calview-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 8px 10px; }
 .calview-toolbar h1 { font: 600 24px/1.2 var(--font-display); color: var(--ink); margin: 0 4px; white-space: nowrap; }
 .calview-spacer { flex: 1 1 auto; }
@@ -40,7 +40,7 @@
 .tone-owed .calview-mark, .calview-mark.tone-owed { background: var(--tone-owed); }
 .tone-cancel .calview-mark, .tone-noshow .calview-mark { background: transparent; border: 1.5px solid var(--muted); box-sizing: border-box; }
 .is-block .calview-mark, .calview-mark.is-block { border-radius: 2px; background: var(--block-rail); }
-.is-offer .calview-mark, .calview-mark.is-offer { background: transparent; border: 1.5px dashed var(--accent); box-sizing: border-box; }
+.is-offer .calview-mark, .calview-mark.is-offer { background: transparent; border: 1.5px dashed var(--primary); box-sizing: border-box; }
 
 /* ---------- Month ---------- */
 .calview-grid { --calview-cols: 7; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; touch-action: pan-x pan-y; }
@@ -69,11 +69,11 @@ button.calview-num:hover { background: var(--primary-soft); }
 .calview-entry { display: flex; align-items: center; gap: 5px; width: 100%; min-width: 0; min-height: 22px; padding: 1px 4px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 12px/1.35 var(--font-ui); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 button.calview-entry:hover { background: var(--primary-soft); }
 .calview-entry.is-block { background: var(--block-bg); color: var(--block-ink); }
-.calview-entry.is-offer { border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--action-strong); }
+.calview-entry.is-offer { border: 1px dashed var(--primary); background: var(--surface); color: var(--primary); }
 .calview-entry.tone-cancel, .calview-entry.tone-noshow { color: var(--muted); text-decoration: line-through; }
-.calview-entry svg { flex: 0 0 auto; color: var(--accent-ink); }
+.calview-entry svg { flex: 0 0 auto; color: var(--primary); }
 .calview-tag { flex: 0 0 auto; margin-left: auto; padding: 0 5px; border-radius: 6px; background: var(--needs-bg); color: var(--needs-ink); font-size: 10px; font-weight: 700; text-decoration: none; }
-.tone-owed .calview-tag { background: var(--cancel-bg); color: var(--action-strong); }
+.tone-owed .calview-tag { background: var(--accent-soft); color: var(--accent-ink); }
 .calview-more { align-self: flex-start; min-height: 24px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--primary); font: 600 12px/1 var(--font-ui); cursor: pointer; }
 .calview-more:hover { text-decoration: underline; }
 .calview-away { display: block; margin: 0 -6px; padding: 2px 8px; background: var(--done-rail); color: var(--on-primary); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -106,10 +106,10 @@ button.calview-entry:hover { background: var(--primary-soft); }
 .calview-month.is-narrow .calview-entry .calview-mark, .calview-month.is-narrow .calview-entry svg { display: none; }
 .calview-month.is-narrow .calview-entry.tone-wait { border-left-color: var(--tone-wait); background: var(--done-bg); color: var(--done-ink); }
 .calview-month.is-narrow .calview-entry.tone-needs { border-left-color: var(--tone-needs); background: var(--needs-bg); color: var(--needs-ink); }
-.calview-month.is-narrow .calview-entry.tone-owed { border-left-color: var(--tone-owed); background: var(--cancel-bg); color: var(--action-strong); }
+.calview-month.is-narrow .calview-entry.tone-owed { border-left-color: var(--tone-owed); background: var(--accent-soft); color: var(--accent-ink); }
 .calview-month.is-narrow .calview-entry.tone-cancel, .calview-month.is-narrow .calview-entry.tone-noshow { border-left-color: var(--line-strong); background: var(--cancel-surface); color: var(--muted); }
 .calview-month.is-narrow .calview-entry.is-block { border-left-color: var(--block-rail); background: var(--block-bg); color: var(--block-ink); }
-.calview-month.is-narrow .calview-entry.is-offer { border: 1px dashed var(--accent); background: var(--accent-soft); color: var(--action-strong); }
+.calview-month.is-narrow .calview-entry.is-offer { border: 1px dashed var(--primary); background: var(--surface); color: var(--primary); }
 .calview-month.is-narrow .calview-more { min-height: 0; padding: 0 3px; font-size: 10.5px; }
 .calview-month.is-narrow .calview-away { margin: 0 -1px; padding: 1px 3px; font-size: 10.5px; }
 .calview-month.is-narrow .calview-offword { padding: 0 3px; color: var(--sunrise-ink-soft); font-size: 10.5px; font-weight: 600; }
@@ -164,10 +164,10 @@ button.calview-entry:hover { background: var(--primary-soft); }
 .calview-box small { flex-basis: 100%; font-size: 11px; font-weight: 700; }
 .calview-box.tone-wait { border-color: var(--tone-wait); background: var(--done-bg); color: var(--done-ink); }
 .calview-box.tone-needs { border-color: var(--tone-needs); background: var(--needs-bg); color: var(--needs-ink); }
-.calview-box.tone-owed { border-color: var(--tone-owed); background: var(--cancel-bg); color: var(--action-strong); }
+.calview-box.tone-owed { border-color: var(--tone-owed); background: var(--accent-soft); color: var(--accent-ink); }
 .calview-box.tone-cancel, .calview-box.tone-noshow { border-style: dashed; border-color: var(--line-strong); background: var(--cancel-surface); color: var(--muted); text-decoration: line-through; z-index: 2; }
 .calview-box.is-block { border-color: var(--block-rail); background: var(--block-bg); color: var(--block-ink); }
-.calview-box.is-offer { border: 1.5px dashed var(--accent); background: var(--accent-soft); color: var(--action-strong); }
+.calview-box.is-offer { border: 1.5px dashed var(--primary); background: var(--surface); color: var(--primary); }
 .calview-box.is-travel { z-index: 2; border: 0; background: repeating-linear-gradient(135deg, var(--buffer-bg) 0 6px, var(--line) 6px 12px); color: var(--ink-soft); font-size: 11px; cursor: default; }
 .calview-box.is-hold { border: 1px dashed var(--wait-rail); background: var(--surface); color: var(--ink-soft); cursor: default; }
 .calview-box:hover:is(button) { filter: brightness(.97); }

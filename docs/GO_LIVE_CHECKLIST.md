@@ -178,6 +178,8 @@ A client's **Your bookings** list now has one quiet line under each booking that
 
 ## New: a calmer, more premium look (2026-10-16)
 
+_The colours described here were replaced by navy and gold on 22 December 2026 (ADR-128)._
+
 The booking pages, a client's account pages and the whole Admin share one new look: warm ivory pages, white cards, **slate blue** (instead of green) for buttons, links and whatever is selected, and **midnight navy** headings. The gold is gone, including the app icon on a phone's home screen: remove the app from the home screen and add it again to get the new icon.
 
 - **Same meaning, same colour, always with words.** Sage is confirmed or paid, amber means you need to act, terracotta on peach is cancelled or be careful, deep red is an error or something that cannot be undone.

@@ -13,8 +13,8 @@ const dayText = date => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', week
 function page(title, body) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title><style>
-:root{color-scheme:light dark;--bg:#f7f5f2;--card:#fff;--text:#1f2a28;--muted:#5d6966;--accent:#2f6f62;--on-accent:#fff;--line:#d9dedc}
-@media (prefers-color-scheme:dark){:root{--bg:#141917;--card:#1d2422;--text:#e8eeec;--muted:#a7b3b0;--accent:#8fd1c0;--on-accent:#10211d;--line:#33403c}}
+:root{color-scheme:light dark;--bg:#f8f9fb;--card:#fff;--text:#12283f;--muted:#5c6b7b;--accent:#173a5e;--on-accent:#fff;--line:#dae0e7}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1b2a;--card:#172a40;--text:#e9eef5;--muted:#a9b6c5;--accent:#e0b24f;--on-accent:#12283f;--line:#31465f}}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:420px;margin:0 auto;padding:32px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
