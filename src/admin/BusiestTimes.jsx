@@ -155,7 +155,7 @@ function WeekGrid({ cells, wanted }) {
         </td>)}
       </tr>)}</tbody>
     </table>
-    {wanted?.some(row => row.some(Boolean)) && <figcaption className="admin-detail-hint">An orange edge: people wanted that time when it was full (last 90 days).</figcaption>}
+    {wanted?.some(row => row.some(Boolean)) && <figcaption className="admin-detail-hint">A dark yellow edge: people wanted that time when it was full (last 90 days).</figcaption>}
   </figure>
 }
 

@@ -62,7 +62,7 @@
   --done-ink: #3d4f5f; --done-bg: #e8edf1; --done-rail: #3d4f5f;
   --cancel-ink: #59616d; --cancel-bg: #eceef1; --cancel-rail: #8790a0; --cancel-surface: #f6f7f8;
   --noshow-ink: #7a2740; --noshow-bg: #f7e1e7; --noshow-rail: #b04566;
-  --needs-tint: #fff9e6; --needs-badge: #f6c445; --needs-outline: rgb(184 121 26 / .3);
+  --needs-tint: #fff9e6; --needs-badge: #f6c445; --needs-outline: rgb(176 127 0 / .3);
   /* The Admin's booking boxes (cards, the To check list, a client's bookings). Two pale tints carry the meaning, each with a darker edge and rail, text darkened
      to match, and a chip a little deeper than the tint: sage = settled (confirmed and paid, or cash approved); yellow (the --sand names) = still waiting on money, or on the
      Admin's say. Completed, cancelled and no-show bookings keep their own colours above. */
@@ -77,8 +77,8 @@
   --grid-booking-bg: #4a5c9e; --grid-booking-ink: #ffffff; --grid-travel-bg: #e6eaf7; --grid-travel-ink: #34437a;
   --alert-dot: #a8321f;
   /* Day off in the Agenda: a sunrise. */
-  --sunrise-top: #ffe7b8; --sunrise-mid: #ffd5a3; --sunrise-low: #f9c1a0; --sunrise-ink: #12283f; --sunrise-ink-soft: #2e4256; --sunrise-line: #efb98d;
-  --sun-face: #ffc857; --sun-ray: #ffb347; --sun-cheek: #f79a6b; --sun-features: #7a4a1c;
+  --sunrise-top: #fff3c9; --sunrise-mid: #ffe9a3; --sunrise-low: #ffdb7a; --sunrise-ink: #12283f; --sunrise-ink-soft: #2e4256; --sunrise-line: #ecc95a;
+  --sun-face: #ffc857; --sun-ray: #f6b32e; --sun-cheek: #f79a6b; --sun-features: #12283f;
   /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep navy. No words sit on these. */
   --heat-0: #eef2f7; --heat-1: #d1d8df; --heat-2: #a2b0bf; --heat-3: #6f859b; --heat-4: #335271;
 

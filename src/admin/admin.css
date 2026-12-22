@@ -133,8 +133,8 @@
 .admin-shell .admin-timeline-entry.block.admin-block-button { min-height: 52px; border: 0; border-left: 4px solid var(--block-rail); border-radius: var(--radius-sm); justify-content: flex-start; align-items: flex-start; flex-direction: column; font-weight: 600; background: var(--block-bg); color: var(--block-ink); }
 /* Special-price offers: a free stretch still to come can be tapped to offer it; an open offer is a gold dashed block until someone books it. */
 .admin-shell .admin-timeline-entry.free.admin-free-button { width: 100%; min-height: 44px; border: 1px dashed var(--sage-line); text-align: left; justify-content: flex-start; font-weight: 400; background: var(--free-bg); color: var(--ok-ink); }
-.admin-shell .admin-timeline-entry.offer.admin-offer-button { width: 100%; min-height: 52px; text-align: left; display: grid; gap: 2px; justify-content: stretch; border: 1.5px dashed var(--sand-rail); border-radius: var(--radius-sm); font-weight: 600; background: var(--sand-bg); color: var(--sand-ink); }
-.admin-timeline-entry.offer small { color: var(--sand-ink-soft); font-weight: 400; }
+.admin-shell .admin-timeline-entry.offer.admin-offer-button { width: 100%; min-height: 52px; text-align: left; display: grid; gap: 2px; justify-content: stretch; border: 1.5px dashed var(--primary); border-radius: var(--radius-sm); font-weight: 600; background: var(--surface); color: var(--primary); }
+.admin-timeline-entry.offer small { color: var(--ink-soft); font-weight: 400; }
 .admin-card-health { color: var(--sand-ink); font-weight: 600; white-space: nowrap; }
 .admin-card-offer { color: var(--sand-ink); font-weight: 600; white-space: nowrap; }
 .admin-offer-lengths { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 0; padding: 0; margin: 0; }
@@ -689,15 +689,15 @@
 .admin-income-bar { display: block; width: 100%; max-width: 40px; height: calc(var(--share) * 120px); min-height: 2px; border-radius: 6px 6px 2px 2px; background: var(--sage-rail); }
 .admin-income-bar-label { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
 .admin-income-bars.is-year .admin-income-bar-label, .admin-income-bars.is-tax_year .admin-income-bar-label { font-size: 10px; }
-.admin-income-owed { margin: 16px 0; padding: 12px 14px; border-radius: var(--radius); background: var(--sand-bg); border: 1px solid var(--sand-line); }
-.admin-income-owed summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-weight: 600; color: var(--sand-ink); cursor: pointer; }
+.admin-income-owed { margin: 16px 0; padding: 12px 14px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid var(--accent); }
+.admin-income-owed summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-weight: 600; color: var(--accent-ink); cursor: pointer; }
 .admin-income-section { margin-top: 16px; }
 .admin-income-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-income-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
 .admin-shell .admin-income-list button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-card); text-align: left; color: var(--ink); }
 .admin-income-list button > span:first-child { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .admin-income-list strong { overflow-wrap: anywhere; }
-.admin-income-count { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--sand-rail); color: var(--surface); font: 700 13px/1 var(--font-ui); }
+.admin-income-count { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--accent); color: var(--surface); font: 700 13px/1 var(--font-ui); }
 .admin-income-list small { color: var(--ink-soft); font-size: 13px; overflow-wrap: anywhere; }
 .admin-income-list .figure { font-weight: 600; white-space: nowrap; }
 
@@ -794,12 +794,12 @@
 .admin-visit-steps { display: flex; gap: 4px; }
 .admin-visit-steps i { width: 14px; height: 6px; border-radius: 3px; background: var(--heat-0); }
 .admin-visit.is-booked .admin-visit-steps i.is-on { background: var(--sage-rail); }
-.admin-visit.is-no_time .admin-visit-steps i.is-on, .admin-visit.is-asked .admin-visit-steps i.is-on { background: var(--cancel-rail); }
+.admin-visit.is-no_time .admin-visit-steps i.is-on, .admin-visit.is-asked .admin-visit-steps i.is-on { background: var(--accent); }
 .admin-visit.is-payment .admin-visit-steps i.is-on { background: var(--needs-rail); }
 .admin-visit.is-looked .admin-visit-steps i.is-on { background: var(--primary-mid); }
 .admin-visit-pill { padding: 3px 9px; border-radius: var(--radius-pill); font: 600 12px/1.3 var(--font-ui); white-space: nowrap; }
 .admin-visit-pill.is-booked { background: var(--ok-bg); color: var(--ok-ink); }
-.admin-visit-pill.is-no_time, .admin-visit-pill.is-asked { background: var(--cancel-bg); color: var(--cancel-ink); }
+.admin-visit-pill.is-no_time, .admin-visit-pill.is-asked { background: var(--accent-soft); color: var(--accent-ink); }
 .admin-visit-pill.is-payment { background: var(--needs-bg); color: var(--needs-ink); }
 .admin-visit-pill.is-looked { background: var(--done-bg); color: var(--done-ink); }
 .admin-visit-detail { margin: 0 0 12px calc(3em + 10px); padding: 8px 12px 8px 30px; border-radius: var(--radius-sm); background: var(--paper); color: var(--ink-soft); font-size: 13px; }
@@ -853,7 +853,7 @@
 .admin-shell .admin-calendar-views a:active { transform: scale(.96); }
 
 /* Design refresh, stage 2 (2026-11-08): the same navy band on every Admin page, not only the ones with a page heading box.
-   The pages below were still opening on the ivory page: More, Day settings, Edit hours, New booking, a client's page and Same person?.
+   The pages below were still opening on the plain page: More, Day settings, Edit hours, New booking, a client's page and Same person?.
    Their heading (and the line under it) now sits on the navy band too, and the "← More / ← Day / ← Clients" link above a heading
    joins the band in white, so every page opens the same way. Only how things look. */
 

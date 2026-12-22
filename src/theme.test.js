@@ -33,7 +33,8 @@ const TEXT = [
   // The tints the Day view and the cards sit on: a card that needs the Admin, a block of time, travel, free time, a pressed pale button, the alert badge.
   ['--ink', '--needs-tint'], ['--ink-soft', '--needs-tint'], ['--muted', '--needs-tint'], ['--needs-ink', '--needs-tint'],
   ['--block-ink', '--block-bg'], ['--ink-soft', '--buffer-bg'], ['--ok-ink', '--free-bg'], ['--primary', '--primary-line'], ['--ink', '--needs-badge'],
-  ['--on-primary', '--ink'], ['--ink-soft', '--hairline'],
+  ['--on-primary', '--ink'], ['--ink-soft', '--hairline'], ['--on-primary', '--accent'],
+  ['--sunrise-ink', '--sunrise-low'], ['--sunrise-ink-soft', '--sunrise-low'],
   // The client booking pages: navy on the gold main button (and pressed), white on the treatment cards; the navy band's
   // sand highlight and pale-blue second line.
   ['--on-action', '--action'], ['--on-action', '--action-strong'], ['--on-primary', '--tile-second'], ['--on-primary', '--tile-third'],

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { guestLabel } from '../../../booking/guestNames.js'
 import { agreements, choiceFor, healthOutcome, healthStop, isRegular, newHealthAnswer, showsIcons, toggleAgreed, togglePerson, togglePick } from '../healthCheck.js'
 
-// Line drawings for each, in the app's slate blue. Decoration: each has its words under it.
+// Line drawings for each, in the app's navy. Decoration: each has its words under it.
 const DRAWINGS = {
   pregnant: <><circle cx="14" cy="6" r="3" /><path d="M12 11c-2 3-2 8-1 12v5M12 11c5 0 9 3 9 7s-3 5-5 5v5" /></>,
   heart: <><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z" /><path d="M7 15h5l2-4 3 7 2-3h6" /></>,
