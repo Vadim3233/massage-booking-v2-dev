@@ -63,7 +63,7 @@
 .admin-timeline-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; margin: 8px 0; }
 .admin-row-body { display: grid; gap: 8px; min-width: 0; }
 .share-link { margin: 12px 0; }
-.share-link input { font-size: 15px; text-overflow: ellipsis; }
+.share-link input { font-size: 16px; text-overflow: ellipsis; }
 .share-more { margin-top: 18px; }
 .admin-next-tag { margin-top: 4px; padding: 3px 7px; border-radius: var(--radius-xs); background: var(--primary-soft); color: var(--primary); font: 600 11px/1 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; font-style: normal; }
 .admin-shell .admin-card { --rail: var(--primary); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; align-items: start; justify-items: stretch; width: 100%; gap: 2px 10px; padding: 8px 12px 6px 17px; border: 0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); color: var(--ink); font: 400 15px/1.35 var(--font-ui); text-align: left; overflow: hidden; }
@@ -1071,7 +1071,7 @@
 .admin-gift-edit { margin-top: 10px; padding: 12px; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--line-strong); display: grid; gap: 8px; }
 .admin-gift-edit .admin-field { margin: 0; }
 .client-gift-bought { margin: 8px 0 0; padding-left: 18px; }
-.gift-shop-link input { font-size: 15px; text-overflow: ellipsis; }
+.gift-shop-link input { font-size: 16px; text-overflow: ellipsis; }
 .admin-gift-refund { color: var(--danger); }
 
 /* Extra time (ExtendDialog.jsx, BookingActions.jsx, BookingCard.jsx) */
@@ -1099,7 +1099,7 @@
 .activity-filter[aria-pressed="true"] em { color: var(--needs-bg); }
 .activity-tools { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
 .activity-search { flex: 1 1 auto; min-width: 0; }
-.activity-search input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 15px/1.2 var(--font-ui); }
+.activity-search input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 16px/1.2 var(--font-ui); }
 .activity-tools > button { flex: none; }
 .admin-alerts > li.is-quiet { background: transparent; box-shadow: 0 0 0 1px var(--hairline); }
 .admin-alerts > li.is-quiet .admin-alert-text strong { font-weight: 550; color: var(--ink-soft); }

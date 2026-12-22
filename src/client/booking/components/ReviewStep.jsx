@@ -3,7 +3,7 @@ import RollingFigure from './RollingFigure.jsx'
 import { money, timeLabel, durationOf } from '../bookingDraft.js'
 import { quoteParams } from '../bookingApi.js'
 import { dayParts } from '../dateStrip.js'
-import { guestLabel } from '../../../booking/guestNames.js'
+import { bookerName, guestLabel, sessionNames } from '../../../booking/guestNames.js'
 import { bookingSentence, peopleSentence, treatmentNoun } from '../../../booking/bookingWords.js'
 import { giftLines } from '../giftCode.js'
 import { GiftPriceLines } from './GiftPanel.jsx'
@@ -78,6 +78,7 @@ export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, 
   const area = catalogue.areas.find((item) => item.id === draft.areaId)?.name
   const service = catalogue.services.find((item) => item.id === draft.serviceId)?.name
   const many = draft.sessions.length > 1
+  const names = sessionNames(draft.sessions, bookerName(draft.details))
   // A special-price offer fixes the time, the length and one person, so those cannot be changed here.
   const fixed = Boolean(draft.offer)
   const row = (label, text, step) => <div><dt>{label}</dt><dd><span className="row-text">{text}</span>{step != null && <button className="btn--quiet btn--small" aria-label={`Change ${label.toLowerCase()}`} onClick={() => navigate(step)}>Change</button>}</dd></div>
@@ -108,8 +109,8 @@ export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, 
       <summary><span className="more-title">Your preferences</span><span className="more-hint">{chosenCount ? `${chosenCount} chosen` : 'Optional'}</span></summary>
       <div className="more-body">
         {draft.sessions.map((session, index) => <div className="person" key={index}>
-          {many && <h2 className="person-title">{guestLabel(index)} · {session.duration_minutes} minutes</h2>}
-          {many && <label>Name for {guestLabel(index)} (optional)<input value={session.recipient_name} placeholder={guestLabel(index)} maxLength={120} onChange={(event) => sessionEdit(index, { recipient_name: event.target.value })} /></label>}
+          {many && <h2 className="person-title">{names[index]}{index === 0 && names[0] === guestLabel(0) ? ' (you)' : ''} · {session.duration_minutes} minutes</h2>}
+          {many && <label>Name for {guestLabel(index)} (optional)<input value={session.recipient_name} placeholder={names[index]} maxLength={120} onChange={(event) => sessionEdit(index, { recipient_name: event.target.value })} /></label>}
           <PreferenceGroups preferences={catalogue.preferences} conflicts={catalogue.conflicts} selectedIds={session.preference_ids} change={(preference_ids) => sessionEdit(index, { preference_ids })} />
         </div>)}
       </div>

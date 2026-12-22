@@ -10,6 +10,7 @@ import { bookingPayReference } from '../../../lib/payReference.js'
 import BookingSummary from './BookingSummary.jsx'
 import { postcodeOf } from '../../../lib/address.js'
 import { payAfterChoice, sessionDay, shortDay } from '../payAfter.js'
+import { bookerName, sessionNames } from '../../../booking/guestNames.js'
 import HealthCheck from './HealthCheck.jsx'
 import { HEALTH_WAIT, healthButton, healthPayload, healthProblem, healthOutcome, newHealthAnswer } from '../healthCheck.js'
 
@@ -97,7 +98,7 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
         : loading ? (health.failed ? <div role="alert" className="error"><p>I couldn't load the last question. Please check your connection.</p><button type="button" className="btn--small" onClick={() => setHealthAttempt(healthAttempt + 1)}>Try again</button></div>
           : <div className="skeleton-rows" role="status"><span className="sr-only">Loading the last question…</span><span className="skeleton" /><span className="skeleton" /></div>)
           : <>
-            {form && asking && <HealthCheck form={form} names={draft.sessions.map((session) => session.recipient_name)} answer={answer} change={(next) => setHealth({ ...health, answer: next, problem: '' })} later={chooseTimeAgain} />}
+            {form && asking && <HealthCheck form={form} names={sessionNames(draft.sessions, bookerName(draft.details))} answer={answer} change={(next) => setHealth({ ...health, answer: next, problem: '' })} later={chooseTimeAgain} />}
             {outcome !== 'stop' && <>
               {asking && form && <p className="fine health-trust">Insured. Table and face cushion cleaned, fresh face cover and washed hands for every client. Nut-free oil if you ask.</p>}
               {health.problem && <p role="alert" className="error">{health.problem}</p>}

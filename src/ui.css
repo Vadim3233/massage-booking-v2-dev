@@ -50,7 +50,12 @@
 }
 :where(.booking-shell, .admin-shell) textarea { min-height: 96px; resize: vertical; }
 :where(.booking-shell, .admin-shell) :where(input, select, textarea):focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
-:where(.booking-shell, .admin-shell) :where(input, select, textarea)::placeholder { color: var(--muted); opacity: 1; }
+/* An iPhone zooms the whole page in when a box with text under 16px is tapped, and leaves it zoomed. The boxes take their font from the label around
+   them (14px), so their size is set here again, with more weight than index.css's font: inherit. Never go below 16px. */
+input:where(:not([type=checkbox], [type=radio], [type=range], [type=file])), select, textarea { font-size: 16px; }
+/* An example in an empty box must never look like something already filled in: lighter weight than typed text, and slanted on the client's pages. */
+:where(.booking-shell, .admin-shell) :where(input, select, textarea)::placeholder { color: var(--muted); opacity: 1; font-weight: 400; letter-spacing: normal; text-transform: none; }
+:where(.booking-shell) :where(input, textarea)::placeholder { font-style: italic; }
 :where(.booking-shell, .admin-shell) :where(input[type=checkbox], input[type=radio]) { width: 24px; height: 24px; accent-color: var(--primary); flex-shrink: 0; }
 .admin-field, .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); margin: 12px 0; }
 .field-hint, .admin-detail-hint { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.45; }

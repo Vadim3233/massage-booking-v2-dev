@@ -28,7 +28,7 @@ export function GiftCodeEntry() {
   return <div className="gift-code-entry">
     {!open ? <button type="button" className="gift-code-open" aria-expanded="false" onClick={() => setOpen(true)}>Have a gift card? <span>Enter your code</span></button>
       : <form onSubmit={event => { event.preventDefault(); if (clean.length === 8) window.location.assign(`/?gift=${clean}`) }}>
-        <label className="field">Gift card code<input autoFocus value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="7K3M-QX9P" onChange={event => setCode(event.target.value)} /></label>
+        <label className="field">Gift card code<input autoFocus value={code} maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="Example: 7K3M-QX9P" onChange={event => setCode(event.target.value)} /></label>
         <button type="submit" className="btn--gift" disabled={clean.length !== 8}>Book with this code</button>
       </form>}
   </div>

@@ -53,7 +53,10 @@ test('an orange answer is a request: no bank details until Vadim says yes', asyn
   await shot(page, 'orange')
   await tap(page, 'Send my request')
   await expect(page.getByRole('alert')).toContainText('who it is about')
-  await page.getByRole('group', { name: /Who is it about/ }).getByRole('button').nth(1).click()
+  // The first person is the client, by name: they have said who they are already.
+  const who = page.getByRole('group', { name: /Who is it about/ }).getByRole('button')
+  await expect(who).toHaveText([/^(?!Guest)\S+/, 'Guest 2'])
+  await who.nth(1).click()
   await tap(page, 'Send my request')
   await expect(page.getByRole('alert')).toContainText('tick the box')
   await page.getByLabel(/happy for Vadim to keep/).check()

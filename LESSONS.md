@@ -1,6 +1,6 @@
 # VadMassage booking app: lessons learned
 
-Last updated: 11 December 2026 (first version, from every fix up to PR #172).
+Last updated: 22 December 2026 (fixes from the first iPhone test of the health check).
 
 `FEATURES.md` says **what** the app does. This file says **what went wrong** while building it, **why**, and the **rule** that stops it happening again. It is written for Vadim's separate therapist app: before building a feature there, read the lessons for that area here, so the new app starts with the fix instead of the bug.
 
@@ -188,6 +188,24 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **What went wrong:** in the iPhone test, the recipient opened the gift on the same phone that would need to scan its QR code.
 - **Rule:** anything shown on a phone needs a tap-able button and a Copy button, not only a QR code.
 - **Where:** PR #155.
+
+### An example phone number looked like a number already filled in
+- **What went wrong:** the empty Contact number box on the booking page showed "07700 900123" in bold, like typed text. A client could think their number was already there. The gift pages did the same with "Mum", "Anna" and a sample code.
+- **Why:** the example was a bare value with no word saying so, and it took the heavy weight of the box's label.
+- **Rule:** an example inside a box starts with "Example:" and looks lighter than what a person types.
+- **Where:** PR #179.
+
+### The booking page became too large on an iPhone
+- **What went wrong:** in Vadim's iPhone test on 22 December 2026, the page after the contact details was zoomed in and cut off on the right, and had to be zoomed out by hand.
+- **Why:** an iPhone zooms in whenever a box with text smaller than 16px is tapped, and stays zoomed on the next page. The boxes were meant to be 16px, but a stronger rule made them copy their label's 14px.
+- **Rule:** text in every box is at least 16px, checked in the browser (the real size on screen, not the one written in the code).
+- **Where:** PR #179.
+
+### The person booking was called "Guest 1"
+- **What went wrong:** the client had already given their name, but "Who is it?" offered "Guest 1" and "Guest 2".
+- **Why:** names were only used when typed again on the preferences step.
+- **Rule:** never ask for, or hide, something the client has already told us.
+- **Where:** PR #179.
 
 ## 5. Database changes and going live
 
