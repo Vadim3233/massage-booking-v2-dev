@@ -351,8 +351,8 @@
 
 /* Design refresh, stage 2. */
 
-/* The main button on the client pages is terracotta (--action), so the next step stands out from the navy. The Admin keeps navy. */
-.booking-flow .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-primary); box-shadow: var(--shadow-action); }
+/* The main button on the client pages is gold (--action), so the next step stands out from the navy. The Admin keeps navy. */
+.booking-flow .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: var(--shadow-action); }
 .booking-flow .btn--primary:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
 
 /* The welcome: the header, the progress line and the introduction run together as one navy band, with Vadim's photo in it. */
@@ -407,10 +407,10 @@
 .welcome-gift-text .welcome-gift-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: min(100%, 320px); max-width: none; min-height: 52px; margin-top: 10px; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--gift-e2c27a), var(--gift-d9b25c) 55%, var(--gift-b8913f)); color: var(--ink); font-size: 17px; font-weight: 700; box-shadow: 0 1px 0 var(--gift-gloss) inset, 0 3px 8px var(--gift-button-shadow); }
 @media (prefers-reduced-motion: reduce) { .welcome-gift, .welcome-gift:hover, .welcome-gift:active { transform: none; transition: none; } }
 
-/* Treatments: each card its own colour from the palette (navy, terracotta, sage), white words on it. */
+/* Treatments: each card its own colour from the palette (navy and two blues), white words on it. */
 .tiles--treatments .tile { --card: var(--primary); border-color: var(--card); background: var(--card); color: var(--on-primary); box-shadow: var(--shadow-1); }
-.tiles--treatments .tile:nth-child(3n+2) { --card: var(--accent-ink); }
-.tiles--treatments .tile:nth-child(3n) { --card: var(--sage-ink-soft); }
+.tiles--treatments .tile:nth-child(3n+2) { --card: var(--tile-second); }
+.tiles--treatments .tile:nth-child(3n) { --card: var(--tile-third); }
 .tiles--treatments .tile:hover,
 .tiles--treatments .tile:active { border-color: var(--card); background: var(--card); box-shadow: var(--shadow-2); }
 .tiles--treatments .tile-note,
@@ -552,7 +552,7 @@
 /* A special-price offer's link (/offer/<code>): the offer at the top, in the gold of something worth noticing. */
 .offer-card { display: grid; gap: 10px; margin: 0 0 22px; padding: 18px; border: 1.5px solid var(--sand-line); border-radius: var(--radius); background: var(--sand-bg); color: var(--sand-ink); }
 .offer-card h1 { margin: 0; color: var(--ink); }
-.offer-card h1 em { color: var(--accent-ink); }
+.offer-card h1 em { color: var(--primary); }
 .offer-card p { margin: 0; }
 .offer-tag { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--sand-chip); color: var(--sand-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .offer-when { font-weight: 600; color: var(--ink); }

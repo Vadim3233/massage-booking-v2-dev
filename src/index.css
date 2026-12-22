@@ -1,47 +1,51 @@
 /* The colours, type, shape and depth of the whole app, in one place. Every screen, the booking pages and the Admin alike, reads these, so a value
    changed here changes everywhere. src/theme.test.js checks that the text and interface colours below keep their contrast.
 
-   The look: warm ivory and white do most of the work, slate blue is the one interactive colour, midnight navy carries the headings, and sage,
-   powder blue and terracotta appear only where they mean something (settled, the brand's own tint, cancelled or to be careful with). */
+   The look (owner's choice, 2026-12-22): navy and gold. Cool white and white do most of the work, navy is the one interactive colour and carries the
+   headings, and gold is the next step: the main button, matching the gold signature and gift card. Green, yellow and rose appear only where they mean
+   something (settled, waiting, overdue). No brown anywhere: Vadim does not like it. */
 :root {
-  /* Text. Navy for what matters, two quieter slates for the rest; each reads at 4.5:1 or better on ivory, white, cream and powder blue. */
-  --ink: #142f46;
-  --ink-soft: #435467;
-  --muted: #636d78;
+  /* Text. Navy for what matters, two quieter slates for the rest; each reads at 4.5:1 or better on every ground below. */
+  --ink: #12283f;
+  --ink-soft: #4b5c6d;
+  --muted: #5c6876;
 
-  /* Page and surfaces. Ivory is the page, white the cards, cream the quiet areas, powder blue the brand's own tint. */
-  --paper: #faf8f5;
-  --paper-clear: rgb(250 248 245 / 0);
+  /* Page and surfaces. A cool white is the page, white the cards, --cream (now a pale blue-grey) the quiet areas, --primary-soft the brand's own tint. */
+  --paper: #f8f9fb;
+  --paper-clear: rgb(248 249 251 / 0);
   --surface: #ffffff;
-  --cream: #f4ede3;
+  --cream: #eef2f7;
 
-  /* Lines. Hairlines and tile borders are decoration; a field or anything tapped without another outline uses --control-border, 3:1 on ivory. */
-  --hairline: #e6e3df;
-  --line: #ddd8d1;
-  --line-strong: #c8c2b9;
-  --tile-border: #d3cec6;
+  /* Lines. Hairlines and tile borders are decoration; a field or anything tapped without another outline uses --control-border, 3:1 on the page. */
+  --hairline: #e3e8ee;
+  --line: #dae0e6;
+  --line-strong: #c2cad2;
+  --tile-border: #cfd6dd;
   --field-border: #7b8794;
   --control-border: #7b8794;
 
-  /* Brand: slate blue. White text on it is 7:1; --primary-strong is the pressed and hover colour. */
-  --primary: #345b73;
-  --primary-strong: #24465e;
-  --primary-soft: #e7f0f6;
-  --primary-line: #c3d5e1;
-  --primary-mid: #8aa5b8;
+  /* Brand: navy. White text on it is 11:1; --primary-strong is the pressed and hover colour. */
+  --primary: #173a5e;
+  --primary-strong: #0f2a47;
+  --primary-soft: #e6eef8;
+  --primary-line: #c5ced7;
+  --primary-mid: #8699ab;
   --on-primary: #ffffff;
   --on-primary-soft: rgb(255 255 255 / .82);
 
-  /* Terracotta on peach: cancelled bookings and things to be careful with. --accent-ink is the shade that is safe for small text. */
-  --accent: #a66a4d;
-  --accent-ink: #915d43;
-  --accent-soft: #f8e7de;
+  /* Rose: money overdue and things to be careful with. --accent-ink is the shade that is safe for small text. */
+  --accent: #c2475a;
+  --accent-ink: #a1304a;
+  --accent-soft: #fce9ec;
 
-  /* The client's main button (Continue, Review booking, Confirm): terracotta, so the next step stands out from the navy around it (owner's decision,
-     2026-11-08). Only the client booking pages use it; the Admin's main button stays navy. White on it is 5.5:1, on the pressed shade 7:1. */
-  --action: #915d43;
-  --action-strong: #7a4b35;
-  --shadow-action: 0 6px 16px -8px rgb(145 93 67 / .7);
+  /* The one big action (Continue, Review booking, Reserve; New booking in the Admin): gold, so the next step stands out from the navy around it. Its words
+     are navy (--on-action), 7.6:1; white on gold cannot be read. The Admin's other main buttons stay navy. Gold is for backgrounds, never for text on a pale page. */
+  --action: #e0b24f;
+  --action-strong: #cf9f38;
+  --on-action: #12283f;
+  --shadow-action: 0 6px 16px -8px rgb(224 178 79 / .8);
+  /* The treatment cards take turns: navy (--primary), then these two blues. White words on each. */
+  --tile-second: #2f6690; --tile-third: #4a5f7d;
   /* The thin diagonal lines across a full time, like a closed lane. Decoration only: the time's words keep --muted on the page. */
   --hatch-line: rgb(123 135 148 / .24);
 
@@ -52,31 +56,31 @@
   --danger-strong: #742621;
 
   /* Colour says whose turn it is: amber = you act, dashed = the client acts, sage = settled. Each status keeps its words, and its dot or shape, as well. */
-  --needs-ink: #6b4a12; --needs-bg: #faedcf; --needs-rail: #b8791a;
+  --needs-ink: #5a4700; --needs-bg: #fff0bf; --needs-rail: #b07f00;
   --wait-ink: #55606b; --wait-rail: #8591a0;
   --ok-ink: #587336; --ok-bg: #eaf0e5; --ok-rail: #789d4a;
   --done-ink: #3d4f5f; --done-bg: #e8edf1; --done-rail: #3d4f5f;
-  --cancel-ink: #915d43; --cancel-bg: #f8e7de; --cancel-rail: #a66a4d; --cancel-surface: #f6f4f1;
+  --cancel-ink: #59616d; --cancel-bg: #eceef1; --cancel-rail: #8790a0; --cancel-surface: #f6f7f8;
   --noshow-ink: #7a2740; --noshow-bg: #f7e1e7; --noshow-rail: #b04566;
-  --needs-tint: #fdf6e6; --needs-badge: #f2b84b; --needs-outline: rgb(184 121 26 / .3);
+  --needs-tint: #fff9e6; --needs-badge: #f6c445; --needs-outline: rgb(184 121 26 / .3);
   /* The Admin's booking boxes (cards, the To check list, a client's bookings). Two pale tints carry the meaning, each with a darker edge and rail, text darkened
-     to match, and a chip a little deeper than the tint: sage = settled (confirmed and paid, or cash approved); sand = still waiting on money, or on the
+     to match, and a chip a little deeper than the tint: sage = settled (confirmed and paid, or cash approved); yellow (the --sand names) = still waiting on money, or on the
      Admin's say. Completed, cancelled and no-show bookings keep their own colours above. */
   --sage-bg: #eaf3e6; --sage-hover: #e1eddb; --sage-line: #9cc092; --sage-rail: #66944d; --sage-chip: #d4e6c9; --sage-ink: #28461f; --sage-ink-soft: #46613f; --sage-hair: #cfe0c6;
-  --sand-bg: #fbf1df; --sand-hover: #f8e8c9; --sand-line: #e3be7c; --sand-rail: #b8791a; --sand-chip: #f4dca8; --sand-ink: #573b08; --sand-ink-soft: #6e5522; --sand-hair: #f0dcb6;
+  --sand-bg: #fff8e0; --sand-hover: #fff1c4; --sand-line: #ecd07a; --sand-rail: #b07f00; --sand-chip: #ffe39a; --sand-ink: #12283f; --sand-ink-soft: #415365; --sand-hair: #f3e3ac;
   --card-wash: rgb(255 255 255 / .7);
   --block-bg: #eaeef1; --block-ink: #3d4f5f; --block-rail: #7f8b96;
-  --free-bg: #f3f6ee; --buffer-bg: #f1eee9;
+  --free-bg: #f3f6ee; --buffer-bg: #eef2f7;
   /* Edit hours (ADR-080): a working half hour is a soft green with no words on it, a changed one has a dark green dashed edge, a booking is blue and its
      travel a pale blue. */
   --grid-open-bg: #cdebdd; --grid-open-line: #a6d6bf; --grid-open-ink: #0e3d32; --grid-changed: #1f6f5c; --grid-switch-on: #2f8a64;
   --grid-booking-bg: #4a5c9e; --grid-booking-ink: #ffffff; --grid-travel-bg: #e6eaf7; --grid-travel-ink: #34437a;
   --alert-dot: #a8321f;
   /* Day off in the Agenda: a sunrise. */
-  --sunrise-top: #ffe7b8; --sunrise-mid: #ffd5a3; --sunrise-low: #f9c1a0; --sunrise-ink: #5a3418; --sunrise-ink-soft: #6e4524; --sunrise-line: #efb98d;
+  --sunrise-top: #ffe7b8; --sunrise-mid: #ffd5a3; --sunrise-low: #f9c1a0; --sunrise-ink: #12283f; --sunrise-ink-soft: #2e4256; --sunrise-line: #efb98d;
   --sun-face: #ffc857; --sun-ray: #ffb347; --sun-cheek: #f79a6b; --sun-features: #7a4a1c;
-  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep terracotta. No words sit on these. */
-  --heat-0: #f3f0ec; --heat-1: #f6dccd; --heat-2: #ebb89b; --heat-3: #d08b66; --heat-4: #a6603f;
+  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep navy. No words sit on these. */
+  --heat-0: #eef2f7; --heat-1: #d1d8df; --heat-2: #a2b0bf; --heat-3: #6f859b; --heat-4: #335271;
 
   /* Type. */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
@@ -90,7 +94,7 @@
   --shadow-ring: 0 0 0 1px var(--hairline);
   --shadow-card: var(--shadow-ring), var(--shadow-1);
   --shadow-card-raised: var(--shadow-ring), var(--shadow-2);
-  --shadow-brand: 0 6px 16px -8px rgb(52 91 115 / .6);
+  --shadow-brand: 0 6px 16px -8px rgb(23 58 94 / .6);
   --shadow-up: 0 -6px 20px rgb(20 47 70 / .06);
   --scrim: rgb(20 47 70 / .46);
   --on-dark-wash: rgb(255 255 255 / .16);
@@ -105,14 +109,14 @@
   --wise: #9fe870; --wise-hover: #80e142; --wise-ink: #163300;
   /* Gift vouchers (ADR-101): the artwork's own colours (dark green, Christmas red, gold, cream). They stay the same in every theme, like a printed card. */
   --gift-0-0-0-35: rgba(0, 0, 0, .35); --gift-141414: #141414;
-  --gift-145-93-67-8: rgba(145, 93, 67, .8); --gift-1d3b2e: #1d3b2e; --gift-20-30-25-55: rgba(20, 30, 25, .55); --gift-217-178-92-55: rgba(217, 178, 92, .55);
+  --gift-1d3b2e: #1d3b2e; --gift-20-30-25-55: rgba(20, 30, 25, .55); --gift-217-178-92-55: rgba(217, 178, 92, .55);
   --gift-233a2d: #233a2d; --gift-243-217-164-35: rgba(243, 217, 164, .35); --gift-24324a: #24324a; --gift-251-243-228-75: rgba(251, 243, 228, .75);
   --gift-255-244-228-92: rgba(255, 244, 228, .92); --gift-255-251-247-94: rgba(255, 251, 247, .94); --gift-255-255-255-18: rgba(255, 255, 255, .18);
   --gift-2a1712: #2a1712; --gift-2f4a3a: #2f4a3a; --gift-3d5a73: #3d5a73; --gift-40-10-5-55: rgba(40, 10, 5, .55);
   --gift-4a4a42: #4a4a42; --gift-5a5160: #5a5160; --gift-5c3a30: #5c3a30; --gift-5c4210: #5c4210;
   --gift-5d6b62: #5d6b62; --gift-6a6470: #6a6470; --gift-7a2a24: #7a2a24; --gift-7b7466: #7b7466;
   --gift-7b8794: #7b8794; --gift-7f9e78: #7f9e78; --gift-7fb38a: #7fb38a; --gift-8a6a2c: #8a6a2c;
-  --gift-90-40-30-45: rgba(90, 40, 30, .45); --gift-9a8f78: #9a8f78; --gift-a06f22: #a06f22; --gift-a66a4d: #a66a4d;
+  --gift-90-40-30-45: rgba(90, 40, 30, .45); --gift-9a8f78: #9a8f78; --gift-a06f22: #a06f22; 
   --gift-a8782a: #a8782a; --gift-b23a33: #b23a33; --gift-b4593f: #b4593f;
   --gift-b8883a: #b8883a; --gift-b8913f: #b8913f; --gift-bfb39a: #bfb39a; --gift-c9302c: #c9302c;
   --gift-c9a052: #c9a052; --gift-c9a463: #c9a463; --gift-c9a95e: #c9a95e; --gift-c9b88e: #c9b88e;
