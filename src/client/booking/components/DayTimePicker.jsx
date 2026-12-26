@@ -102,14 +102,17 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
   // Full (faded) times are tucked away behind one button, so a client first sees only what can be booked (owner's choice, option D).
   // They open again on their own when one of them is being asked about.
   const [fullOpen, setFullOpen] = useState(false)
+  // A slow answer does not keep an empty place on the screen for ever.
+  const [wantedLate, setWantedLate] = useState('')
   const loadWantedRef = useRef(loadWanted)
   useEffect(() => { loadWantedRef.current = loadWanted })
   useEffect(() => {
     if (!viewDate || !loadWantedRef.current) return undefined
     let live = true
+    const late = setTimeout(() => setWantedLate(viewDate), 5000)
     loadWantedRef.current(viewDate).then((starts) => { if (live) setWanted((known) => ({ ...known, [viewDate]: starts || [] })) },
       () => { if (live) setWanted((known) => ({ [viewDate]: [], ...known })) })
-    return () => { live = false }
+    return () => { live = false; clearTimeout(late) }
   }, [viewDate, reloadKey])
   const view = viewDate ? days[viewDate] : null
   const free = view && !view.error ? view.slots : []
@@ -117,7 +120,7 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
   const showFull = fullOpen || asking?.date === viewDate
   const groups = groupSlots(showFull ? [...free, ...faded] : free)
   // The place of the "full times" button is kept until it is known whether there are any.
-  const fullPending = Boolean(loadWanted) && view && !view.error && !wanted[viewDate]
+  const fullPending = Boolean(loadWanted) && view && !view.error && !wanted[viewDate] && wantedLate !== viewDate
   const ghostGroups = ghostShape(viewDate, days)
   const shownKey = view && !view.error ? `${viewDate}:${free.length}` : ''
   const onDayShownRef = useRef(onDayShown)

@@ -14,7 +14,7 @@ export default function SettingsWelcome({ api = welcomeApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && !values) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!values) return <PageLoading rows={[84, 140, 84]} />
+  if (!values) return <PageLoading lines={1} rows={[84, 140, 84]} />
   const problem = validateWelcome(values)
   const change = patch => { setMessage(''); setValues({ ...values, ...patch }) }
   async function save(event) {

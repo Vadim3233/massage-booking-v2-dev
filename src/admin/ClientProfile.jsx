@@ -272,7 +272,7 @@ export default function ClientProfile({ id, back, backLabel = 'Clients', openBoo
   }
   if (error && !client) return <section className="admin-review"><p role="alert">{error}</p><button onClick={changed}>Try again</button><button onClick={back}>Back to Clients</button></section>
   if (client === false) return <section className="admin-review"><p>That client could not be found.</p><button onClick={back}>Back to Clients</button></section>
-  if (!client) return <PageLoading label="Loading client…" rows={[120, 180, 180]} />
+  if (!client) return <PageLoading label="Loading client…" back lines={1} rows={[120, 180, 180]} />
   const contactLinks = clientContactLinks(client)
   return <section className="admin-review admin-client-profile" aria-labelledby="client-name">
     <button className="admin-back-link" onClick={back}>← {backLabel}</button>

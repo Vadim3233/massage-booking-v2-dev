@@ -18,8 +18,10 @@ export default function GlidePill({ selector = '[aria-pressed=true]' }) {
     const next = { left: chosen.offsetLeft, right: row.clientWidth - chosen.offsetLeft - chosen.offsetWidth, top: chosen.offsetTop, bottom: row.clientHeight - chosen.offsetTop - chosen.offsetHeight }
     const before = last.current
     if (before && SIDES.every(side => before[side] === next[side])) return
-    // Sideways and, where the options take two lines, up or down. When only the screen or the font changes size it is simply there.
-    const glides = moving && before
+    // Sideways or, where the options take two lines, straight up or down. A diagonal would cross the words in between, and a change of
+    // screen or font size is not a choice: then it is simply there.
+    const across = before && before.left !== next.left && before.top !== next.top
+    const glides = moving && before && !across
     pill.current.dataset.x = !glides ? 'here' : next.left > before.left ? 'right' : 'left'
     pill.current.dataset.y = !glides ? 'here' : next.top > before.top ? 'down' : 'up'
     for (const side of SIDES) pill.current.style[side] = `${next[side]}px`

@@ -243,8 +243,9 @@ export default function AdminWorkspace({ signOut, ownerId }) {
         <GlidePill selector="[aria-current=page]" />
       </nav>}
       {calendarSurface && <NewBookings rows={newBookings} open={openBooking} seen={id => { bookingSeen(id).then(refreshAlerts, failure => toast(failure.message)) }} />}
+      {SETTINGS_PAGES.includes(surface) && <AdminLink className="admin-back-link" href="/admin/more" navigate={navigate}>← More</AdminLink>}
       {/* The first visit to a screen fetches it: meanwhile the calendar's views stay put, and any other page keeps its navy band (ADR-130). */}
-      <Suspense fallback={calendarSurface ? <Loading label="Loading Admin" /> : <PageLoading label="Loading Admin" />}>
+      <Suspense fallback={calendarSurface ? <Loading label="Loading Admin" /> : <PageLoading label="Loading Admin" back={Boolean(profile)} lines={profile ? 1 : 2} />}>
       {surface === '/admin' && <Calendar newIds={newIds} key={date || 'today'} initialDate={date} signOut={signOut} openBooking={openBooking} openDay={day => openDaySettings(day, `/admin?date=${day}`)} openHours={openDayHours} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/week' && <WeekView key={`week-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/week?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/month' && <MonthView newIds={newIds} key={`month-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/month?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
@@ -262,7 +263,6 @@ export default function AdminWorkspace({ signOut, ownerId }) {
         {MORE_GROUPS.map(([title, links]) => <section key={title} aria-label={title}><h2 className="admin-group-title">{title}</h2>
           <ul role="list" className="admin-menu">{links.map(([path, text]) => <li key={path}><AdminLink href={path} navigate={navigate}>{text}</AdminLink></li>)}</ul></section>)}
         <button className="btn--quiet" onClick={signOut}>Sign out</button></section>}
-      {SETTINGS_PAGES.includes(surface) && <AdminLink className="admin-back-link" href="/admin/more" navigate={navigate}>← More</AdminLink>}
       {surface === '/admin/schedule' && <ScheduleSettings />}
       {surface === '/admin/settings/services' && <ServicesSettings />}
       {surface === '/admin/settings/extras' && <ExtrasSettings />}

@@ -126,11 +126,11 @@ input:where(:not([type=checkbox], [type=radio], [type=range], [type=file])), sel
 .admin-review-heading.is-loading div { width: 100%; }
 .admin-review-heading.is-loading span { display: block; border-radius: var(--radius-xs); background: var(--on-dark-wash); }
 .admin-review-heading .band-title { width: 55%; height: 30px; }
-.admin-review-heading .band-line { width: 85%; height: 20px; margin-top: 8px; }
+.admin-review-heading.is-loading .band-line { width: 85%; margin-top: 8px; border-radius: 0; background: repeating-linear-gradient(to bottom, var(--on-dark-wash) 0 16px, transparent 16px 22px); }
 
 /* ---------- Menus that grow out of their button and fold back into it (ADR-130). Closed, they are hidden from everyone, taps and keyboard too. ---------- */
-.grow-menu { visibility: hidden; opacity: 0; transform: scale(.6); transform-origin: calc(100% - 22px) -6px; transition: transform 130ms ease-in, opacity 130ms ease-in, visibility 0s 130ms; }
-.grow-menu[data-open] { visibility: visible; opacity: 1; transform: none; transition: transform 220ms var(--ease), opacity 140ms var(--ease), visibility 0s; }
+.grow-menu { visibility: hidden; pointer-events: none; opacity: 0; transform: scale(.6); transform-origin: calc(100% - 22px) -6px; transition: transform 130ms ease-in, opacity 130ms ease-in, visibility 0s 130ms; }
+.grow-menu[data-open] { visibility: visible; pointer-events: auto; opacity: 1; transform: none; transition: transform 220ms var(--ease), opacity 140ms var(--ease), visibility 0s; }
 @keyframes grow { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 
 /* ---------- Sheets: dialogs rise gently into place where the browser supports it. ---------- */

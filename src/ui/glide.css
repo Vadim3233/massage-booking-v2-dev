@@ -15,6 +15,9 @@
 .length-chips[data-glide] > .chip-choice:not([aria-pressed=true])::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--surface); }
 @media (hover: hover) { .length-chips[data-glide] > .chip-choice:not(:disabled, [aria-pressed=true]):hover::before { background: var(--primary-soft); } }
 
+/* A chosen length that cannot be changed right now fades with its words. */
+.length-chips:has(> .chip-choice[aria-pressed=true]:disabled) > .glide-pill { opacity: .45; }
+
 /* Day / Week / Month / Agenda on the navy band. */
 .admin-calendar-views > .glide-pill { background: var(--surface); }
 .admin-shell .admin-calendar-views[data-glide] a[aria-current="page"] { background: transparent; }

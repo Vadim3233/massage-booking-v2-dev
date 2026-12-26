@@ -16,7 +16,7 @@ export default function SettingsWhatsApp({ api = whatsappApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && !values) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!values) return <PageLoading rows={[72, 72]} />
+  if (!values) return <PageLoading lines={4} rows={[72, 72]} />
   const { digits, problem } = checkWhatsApp(values)
   const change = patch => { setMessage(''); setValues({ ...values, ...patch }) }
   async function save(event) {

@@ -8,9 +8,10 @@ export function Loading({ label = 'Loading…', rows = [76, 76, 76] }) {
 }
 
 // A settings page on its way: the navy heading band is there from the start, with the fields under it.
-export function PageLoading({ label = 'Loading…', rows = [72, 72, 72] }) {
+// lines: how many lines the page's introduction takes on a phone, so the fields are where they will be. back: room for a back link above the title.
+export function PageLoading({ label = 'Loading…', rows = [72, 72, 72], lines = 2, back = false }) {
   return <section className="admin-review">
-    <header className="admin-review-heading is-loading" aria-hidden="true"><div><span className="band-title" /><span className="band-line" /></div></header>
+    <header className="admin-review-heading is-loading" aria-hidden="true" style={back ? { paddingTop: '50px' } : undefined}><div><span className="band-title" /><span className="band-line" style={{ height: `${4 + 22 * lines}px` }} /></div></header>
     <Loading label={label} rows={rows} />
   </section>
 }
