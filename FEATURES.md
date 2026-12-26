@@ -668,6 +668,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 
 ---
 
+### Small movements: times without the jump, a gliding choice, menus from their button
+- **What it does:** While times load, grey shapes in the size of the real time buttons hold their place, then fade into the times. When each person picks a different length, and on Vadim's Day / Week / Month / Agenda switch, the highlight glides to the new choice. In the Admin, "View options", the account menu and the quick hours box open out of the button that was tapped. All of it is off for people whose device asks for less motion.
+- **Why:** The two grey blocks used before were smaller than the times, so everything below jumped down when they arrived. The rest makes the app feel calm and finished.
+- **Built in:** PR (this one), ADR-130, no SQL. `src/ui/Loading.jsx`, `src/ui/GlidePill.jsx`, `src/ui/glide.css`.
+- **For a general app:** nothing to set; reuse as it is.
+
 ## 12. Behind the scenes
 
 ### Daily backup to Vadim's PC

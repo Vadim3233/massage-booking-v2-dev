@@ -11,3 +11,14 @@ export function groupSlots(starts) {
     .map(group => ({ key: group.key, label: group.label, slots: sorted.filter(start => start >= group.from && start < group.until) }))
     .filter(group => group.slots.length)
 }
+
+// How many times to draw in grey while a day loads: like the nearest day already known to have times, or, before any is known, two parts of
+// a day with two rows each (between a nearly full day and an empty one, so whatever comes moves things least).
+const USUAL_DAY = [6, 6]
+export function ghostShape(date, days) {
+  const known = Object.keys(days).filter(day => days[day].slots?.length)
+  if (!date || !known.length) return USUAL_DAY
+  const away = day => Math.abs(Date.parse(day) - Date.parse(date))
+  const nearest = known.reduce((best, day) => (away(day) < away(best) ? day : best))
+  return groupSlots(days[nearest].slots).map(group => group.slots.length)
+}

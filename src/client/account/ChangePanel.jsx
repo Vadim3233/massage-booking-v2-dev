@@ -7,6 +7,7 @@ import { guestLabel } from '../../booking/guestNames.js'
 import { hoursWords } from '../../booking/bookingWords.js'
 import DayTimePicker from '../booking/components/DayTimePicker.jsx'
 import { canAddPerson, lengthFits, LENGTHS, moneyLines, newPerson, peopleChanged, peopleFromBooking, personPrice, totalMinutes } from '../../booking/bookingChange.js'
+import GlidePill from '../../ui/GlidePill.jsx'
 
 const bookingApi = createBookingApi(supabase)
 
@@ -88,12 +89,12 @@ export default function ChangePanel({ booking, rules, done, back, api, catalogue
         {!person.service_id && <option value="">Choose a treatment</option>}
         {services.map(service => <option key={service.id} value={service.id}>{service.name}</option>)}
       </select></label>
-      <div className="length-chips" role="group" aria-label={`Length for person ${index + 1}`}>{LENGTHS.map(length => {
+      <div className="length-chips glide" role="group" aria-label={`Length for person ${index + 1}`}>{LENGTHS.map(length => {
         const price = personPrice(booking, { ...person, duration_minutes: length }, prices)
         return <button type="button" key={length} className="chip-choice" aria-pressed={Number(person.duration_minutes) === length}
           disabled={price === null || !lengthFits(people, index, length)} onClick={() => edit(index, { duration_minutes: length })}>
           {length} min{price !== null && ` · ${money(price)}`}</button>
-      })}</div>
+      })}<GlidePill /></div>
       {people.length > 1 && <button type="button" className="btn--quiet btn--small" onClick={() => setPeople(list => list.filter((_, i) => i !== index))}>Remove {person.recipient_name.trim() || `person ${index + 1}`}</button>}
     </fieldset>)}
     <p className="account-change-total">

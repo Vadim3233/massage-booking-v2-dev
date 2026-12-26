@@ -213,6 +213,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Rule:** never ask for, or hide, something the client has already told us.
 - **Where:** PR #179.
 
+### The page jumped when the times arrived
+- **What went wrong:** while times loaded, "Choose date and time" showed two grey blocks. The real times took much more room, so everything below jumped down just as a client might tap.
+- **Why it happened:** the loading shapes were a general size, not the size of what was coming.
+- **Rule:** a loading shape copies the rows and sizes of the real thing, including parts that arrive a moment later.
+- **Where:** PR (this one), ADR-130.
+
 ## 5. Database changes and going live
 
 ### Supabase stopped giving new tables their permissions automatically

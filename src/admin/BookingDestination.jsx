@@ -13,6 +13,7 @@ import { reminderDue } from './shareBooking.js'
 import { clientsApi } from './clientsApi.js'
 import { label } from './calendarPresentation.js'
 import { loadReviewResource, paymentReviewApi } from './paymentReviewApi.js'
+import { Loading } from '../ui/Loading.jsx'
 // The booking's payment reminder, once this client's other bookings that are still to be paid have been looked up, so that one message can cover
 // them all. If they cannot be looked up, the reminder is for this booking alone.
 function BookingPaymentReminder({ booking, api = clientsApi }) {
@@ -48,7 +49,7 @@ export default function BookingDestination({ id, close, changed, returnFocus, op
     try { const current = await paymentReviewApi.booking(id); if (version === readVersion.current) { setBooking(current); setError('') } }
     catch (error) { if (version === readVersion.current) setError('Could not load the current booking. Refresh before another action.'); throw error }
   }
-  if (!booking) return <section className="admin-review">{error ? <p role="alert">{error}</p> : <p role="status">Loading booking…</p>}<button onClick={() => setAttempt(value => value + 1)}>Retry booking</button><button onClick={close}>Back to Calendar</button></section>
+  if (!booking) return <section className="admin-review">{error ? <p role="alert">{error}</p> : <Loading label="Loading booking…" rows={[90, 160, 160]} />}<button onClick={() => setAttempt(value => value + 1)}>Retry booking</button><button onClick={close}>Back to Calendar</button></section>
   // Once the money has been received on a confirmed or completed booking there is a receipt to send. A booking that was cancelled, marked as
   // missed, or whose payment was refunded cannot have one made or sent, but a receipt made earlier is shown as a note.
   const canHaveReceipt = booking.booking_payments?.status === 'paid' && ['confirmed', 'completed'].includes(booking.booking_status)

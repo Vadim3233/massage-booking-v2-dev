@@ -17,6 +17,7 @@ import DeleteClient from './DeleteClient.jsx'
 import { deletedMessage } from './clientDelete.js'
 import { toast } from '../ui/toast.js'
 import { travelFeeApi, travelFeeBlock, travelFeeOutcome } from './travelFeeApi.js'
+import { Loading, PageLoading } from '../ui/Loading.jsx'
 
 const PAGE = 15
 const stamp = value => new Date(value).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', year: 'numeric' })
@@ -125,7 +126,7 @@ function History({ clientId, api, openBooking, version }) {
   }, [api, clientId, pages, version])
   return <section aria-labelledby="history-title"><h2 id="history-title">Bookings</h2>
     {error && <p role="alert">{error}</p>}
-    {!rows && !error && <p role="status">Loading bookings…</p>}
+    {!rows && !error && <Loading label="Loading bookings…" rows={[96, 96, 96]} />}
     {rows && !rows.length && <p>No bookings yet.</p>}
     {rows?.length > 0 && <ul role="list" className="admin-client-bookings">{rows.map(row => { const state = bookingState(row); const owing = [row.late_fee_status === 'due' ? `Late fee ${money(row.late_fee_due_gbp)} due` : '', Number(row.refund_due_gbp) > 0 ? `Refund ${money(row.refund_due_gbp)} to send` : ''].filter(Boolean).join(' · ')
       return <li key={row.id}><button onClick={() => openBooking(row.id)} data-variant={state.variant}>
@@ -271,7 +272,7 @@ export default function ClientProfile({ id, back, backLabel = 'Clients', openBoo
   }
   if (error && !client) return <section className="admin-review"><p role="alert">{error}</p><button onClick={changed}>Try again</button><button onClick={back}>Back to Clients</button></section>
   if (client === false) return <section className="admin-review"><p>That client could not be found.</p><button onClick={back}>Back to Clients</button></section>
-  if (!client) return <section className="admin-review"><p role="status">Loading client…</p></section>
+  if (!client) return <PageLoading label="Loading client…" back lines={1} rows={[120, 180, 180]} />
   const contactLinks = clientContactLinks(client)
   return <section className="admin-review admin-client-profile" aria-labelledby="client-name">
     <button className="admin-back-link" onClick={back}>← {backLabel}</button>

@@ -18,7 +18,7 @@ export function ViewOptions({ options, change, showCancelled, setShowCancelled, 
   ]
   return <div className="calview-options" ref={box} onKeyDown={event => { if (event.key === 'Escape' && open) { event.stopPropagation(); setOpen(false); box.current?.querySelector('button')?.focus() } }}>
     <button className="calview-pill" aria-label="View options" aria-expanded={open} aria-controls="calview-options-menu" onClick={() => setOpen(value => !value)}><span>View options</span><Icon name="down" size={16} /></button>
-    {open && <div id="calview-options-menu" className="calview-menu">
+    <div id="calview-options-menu" className="calview-menu grow-menu" data-open={open || undefined}>
       <p className="calview-menu-title">Show on the calendar</p>
       {ticks.map(([key, text, sub]) => <label key={key} className="calview-tick">
         <input type="checkbox" checked={options[key]} onChange={event => change(key, event.target.checked)} />
@@ -34,7 +34,7 @@ export function ViewOptions({ options, change, showCancelled, setShowCancelled, 
         <button aria-label="Bigger days" onClick={() => rowSize(24)}><Icon name="plus" size={18} /></button>
       </div>}
       <p className="calview-menu-note">Kept on this device.{rowSize ? ' Pinch the month with two fingers to change the day size too.' : ' Keys: T for today, ← → to move.'}</p>
-    </div>}
+    </div>
   </div>
 }
 

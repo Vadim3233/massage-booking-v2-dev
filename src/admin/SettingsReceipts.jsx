@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EMPTY_DETAILS, receiptsApi, validateReceiptDetails } from './receiptsApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // What is printed at the top of every new receipt. Nothing is made until these are saved.
 export default function SettingsReceipts({ api = receiptsApi }) {
@@ -15,7 +16,7 @@ export default function SettingsReceipts({ api = receiptsApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && !details) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!details) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (!details) return <PageLoading rows={[96, 72, 72, 72]} />
   const set = patch => { setMessage(''); setDetails({ ...details, ...patch }) }
   const problem = validateReceiptDetails(details)
   async function save(event) {

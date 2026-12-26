@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fillShareMessage, SHARE_BLANKS, SHARE_MESSAGE_LIMIT, shareMessageProblem, shareValues, STANDARD_SHARE_MESSAGE } from './shareBooking.js'
 import { shareMessageApi } from './shareMessageApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // A made-up booking, only to show how the wording reads: labelled as an example on the page.
 const EXAMPLE_BOOKING = {
@@ -26,7 +27,7 @@ export default function SettingsShareMessage({ api = shareMessageApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && text === null) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (text === null) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (text === null) return <PageLoading rows={[220, 60]} />
   const problem = shareMessageProblem(text)
   const change = value => { setMessage(''); setText(value) }
   // A blank goes in where the cursor is, and the cursor moves past it.

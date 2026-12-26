@@ -7,6 +7,7 @@ import { LineBody, WhoChip } from './ActivityParts.jsx'
 import { ICONS, rankOf, RANK_WORDS, todoLine } from './alertRank.js'
 import { useQuietRetry, useReturnRefresh } from './useReturnRefresh.js'
 import Icon from '../ui/icons.jsx'
+import { Loading } from '../ui/Loading.jsx'
 
 // Alerts, now the record of what happened (ADR-107): everything that happened to bookings, clients and gift vouchers, newest first, with
 // who did it. A client's action that raised an alert has the gold ring until it is read, as before; what Vadim did and what the app did by
@@ -160,7 +161,7 @@ export default function Alerts({ openBooking, openPage, changed, unread: unreadC
     {!full && <p className="admin-detail-hint">Showing alerts only. The full record (what you and the app did) appears once the database update is applied.</p>}
     {error && <p role="alert">{error} <button onClick={() => { quiet.asked(); reread() }}>Retry alerts</button></p>}
     {todoError && !error && <p role="alert">{todoError} <button onClick={() => { quiet.asked(); reread() }}>Retry</button></p>}
-    {!rows && !error && <p role="status">Loading alerts…</p>}
+    {!rows && !error && <Loading label="Loading alerts…" rows={[72, 72, 72, 72, 72, 72]} />}
     {red.length > 0 && <section className="admin-alerts-todo" aria-labelledby="alerts-todo">
       <header><h2 id="alerts-todo">{RANK_WORDS.red}</h2><span>{red.length}</span></header>
       <ul role="list" className="admin-alerts">{red.map(row => { const line = todoLine(row); return <li key={`${row.id}-${row.reason}`} className="is-red">

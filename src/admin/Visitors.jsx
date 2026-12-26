@@ -3,6 +3,7 @@ import { visitorsApi } from './visitorsApi.js'
 import { clientContactLinks } from './contactLinks.js'
 import { dateLabel, today } from './calendarPresentation.js'
 import Icon from '../ui/icons.jsx'
+import { Loading } from '../ui/Loading.jsx'
 import {
   BANDS, OUTCOMES, PERIODS, WEEKDAYS, biggestDrop, busiestWanted, changeText, followUps, lastBookedText, outcomeOf, periodRange, preferences, shade,
   stageOf, STAGES, stepLines, summarize, visitClock, visitDay, visitorName, visitsIn, wantedGrid, whatText,
@@ -78,7 +79,7 @@ export default function Visitors({ api = visitorsApi, openClient, openRules }) {
       {PERIODS.map(([id, text]) => <button key={id} type="button" aria-pressed={period === id} onClick={() => { setPeriod(id); setFilter('all') }}>{text}</button>)}
     </div>
     {state.error && !loading && <><p role="alert">{state.error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></>}
-    {loading && <p role="status">Loading visitors…</p>}
+    {loading && <Loading label="Loading visitors…" rows={[260, 320, 240]} />}
     {!loading && !state.error && <>
       <section className="admin-visitors-card" aria-labelledby="visitors-summary-title">
         <h2 id="visitors-summary-title" className="admin-income-subhead">{period === 'today' ? 'Today' : `Last ${range.days} days`}</h2>

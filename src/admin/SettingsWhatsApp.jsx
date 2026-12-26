@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { checkWhatsApp, whatsappApi } from './whatsappApi.js'
 import { whatsappLink, WHATSAPP_HELLO } from '../client/whatsapp.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // More › WhatsApp button (ADR-109): the green "WhatsApp me" button on the booking page, the FAQ and each client's appointment page.
 export default function SettingsWhatsApp({ api = whatsappApi }) {
@@ -15,7 +16,7 @@ export default function SettingsWhatsApp({ api = whatsappApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && !values) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!values) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (!values) return <PageLoading lines={4} rows={[72, 72]} />
   const { digits, problem } = checkWhatsApp(values)
   const change = patch => { setMessage(''); setValues({ ...values, ...patch }) }
   async function save(event) {

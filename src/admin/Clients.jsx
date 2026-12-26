@@ -5,6 +5,7 @@ import { ClientForm } from './ClientForms.jsx'
 import PossibleDuplicates from './PossibleDuplicates.jsx'
 import { whatsappNumber } from './contactLinks.js'
 import { TAGS, agoWords, clientLine, daysBetween, gapWords, goneQuiet, matches, mostLoyal, newNotBack, pounds, shortDate, tagCounts, tagLabel, tiles } from './clientStats.js'
+import { Loading } from '../ui/Loading.jsx'
 
 // The tag next to a client's name: Regular, New, Quiet or Lapsed (ADR-099).
 export function ClientTag({ tag }) {
@@ -108,9 +109,9 @@ export default function Clients({ openClient, openCombine, api = clientsApi }) {
       </div>}
       <div className="admin-payment-buttons"><button className="btn--tonal" onClick={() => setAdding(true)}>+ Add client</button></div>
       {error && !filtered && <p role="alert">{error} <button onClick={() => setAttempt(value => value + 1)}>Try again</button></p>}
-      {!list && !error && <p role="status">Loading clients…</p>}
+      {!list && !error && <Loading label="Loading clients…" rows={[84, 84, 84, 84, 84, 84]} />}
       {list && !list.length && <p>{filtered ? (query.trim() ? 'No one with this tag matches that search.' : `No ${tagLabel(filter).toLowerCase()} clients right now.`) : (term ? 'No one matches that search.' : 'No clients yet.')}</p>}
-      {list?.length > 0 && <ul role="list" className="admin-client-list">{list.map(row => {
+      {list?.length > 0 && <ul role="list" className="admin-client-list fade-in">{list.map(row => {
         const own = stats.get(row.id)
         return <li key={row.id}>
           <button onClick={() => openClient(row.id)}><span className="monogram" aria-hidden="true">{initials(row)}</span><span className="admin-client-text">
