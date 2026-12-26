@@ -6,7 +6,9 @@ import NewBookings from './NewBookings.jsx'
 import { useToCheck } from './useToCheck.js'
 import { today } from './calendarPresentation.js'
 import { forgetDraftFor } from './adminBookingDraft.js'
+import GlidePill from '../ui/GlidePill.jsx'
 import Icon from '../ui/icons.jsx'
+import { Loading, PageLoading } from '../ui/Loading.jsx'
 import { toast } from '../ui/toast.js'
 import ToastHost from '../ui/ToastHost.jsx'
 import './agenda.css'
@@ -236,10 +238,13 @@ export default function AdminWorkspace({ signOut, ownerId }) {
     </nav>}
     <Suspense fallback={<div className="skeleton-rows" role="status" aria-label="Loading Admin"><span className="skeleton" /><span className="skeleton" /><span className="skeleton" /></div>}>
       <main id="admin-main" className="admin-content" inert={Boolean(match)}>
-      {calendarSurface && <nav className="admin-calendar-views" aria-label="Calendar views">
+      {calendarSurface && <nav className="admin-calendar-views glide" aria-label="Calendar views">
         {[['day', 'Day'], ['week', narrow ? '3 days' : 'Week'], ['month', 'Month'], ['agenda', 'Agenda']].map(([view, text]) => <a key={view} href={view === 'day' ? '/admin/day' : VIEW_PATHS[view]} aria-current={currentView === view ? 'page' : undefined} onClick={event => { if (plainClick(event)) { event.preventDefault(); openView(view) } }}>{text}</a>)}
+        <GlidePill selector="[aria-current=page]" />
       </nav>}
       {calendarSurface && <NewBookings rows={newBookings} open={openBooking} seen={id => { bookingSeen(id).then(refreshAlerts, failure => toast(failure.message)) }} />}
+      {/* The first visit to a screen fetches it: meanwhile the calendar's views stay put, and any other page keeps its navy band (ADR-130). */}
+      <Suspense fallback={calendarSurface ? <Loading label="Loading Admin" /> : <PageLoading label="Loading Admin" />}>
       {surface === '/admin' && <Calendar newIds={newIds} key={date || 'today'} initialDate={date} signOut={signOut} openBooking={openBooking} openDay={day => openDaySettings(day, `/admin?date=${day}`)} openHours={openDayHours} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/week' && <WeekView key={`week-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/week?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
       {surface === '/admin/month' && <MonthView newIds={newIds} key={`month-${agendaHome}`} initialDate={date} openBooking={openBooking} openHours={day => openDayHours(day, `/admin/month?date=${day}`)} openDayView={day => navigate(`/admin?date=${day}`)} revision={revision} onDate={rememberDay} />}
@@ -279,6 +284,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/visitors' && <Visitors openClient={id => navigate(`/admin/clients/${id}`)} openRules={() => navigate('/admin/settings/rules')} />}
       {surface === '/admin/waitlist' && <Waitlist bookFor={request => newBooking(request.requested_date, request.client_id)} />}
       {!creating && !match && !['/admin', '/admin/agenda', '/admin/week', '/admin/month', '/admin/day-settings', '/admin/day-hours', '/admin/review', '/admin/alerts', '/admin/more', '/admin/clients', ...SETTINGS_PAGES].includes(surface) && !profile && !combining && <section className="admin-review"><h1>Admin page not found</h1><a href="/admin">Back to Calendar</a></section>}
+      </Suspense>
       </main>
       {match && <BookingDestination key={match[1]} id={match[1]} close={close} returnFocus={opener} changed={() => setRevision(value => value + 1)} openPage={path => { headingFocusWanted.current = true; navigate(path) }} />}
     </Suspense>

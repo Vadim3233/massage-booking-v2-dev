@@ -4,12 +4,25 @@ import './dayTimePicker.css'
 import { londonDate, timeLabel } from '../bookingDraft.js'
 import { addDays, clampStrip, dayParts, STRIP_DAYS, stripFrom } from '../dateStrip.js'
 import { friendlyError } from '../friendlyError.js'
-import { groupSlots } from '../timeOfDay.js'
+import { ghostShape, groupSlots } from '../timeOfDay.js'
+import { Handoff } from '../../../ui/Loading.jsx'
 
 // Looking ahead for the first free day stops here; a client who wants a day further off picks it from the calendar.
 const LOOK_AHEAD_DAYS = 60
 const COULD_NOT_LOAD = "I couldn't load the times just now. Please try again in a moment."
 const monthWord = (date, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', ...options }).format(new Date(`${date}T12:00:00Z`))
+
+// The day's name, its times and the "full times" button as grey shapes, in the same rows and sizes as the real ones.
+function TimesSkeleton({ groups, full }) {
+  return <div className="times-ghost">
+    <p className="day-name"><span className="skeleton" /></p>
+    {groups.map((count, index) => <div key={index}>
+      {groups.length > 1 && <p className="slot-group"><span className="skeleton" /></p>}
+      <div className="slots">{Array.from({ length: count }, (_, slot) => <span key={slot} className="skeleton" />)}</div>
+    </div>)}
+    {full && <span className="skeleton full-ghost" />}
+  </div>
+}
 
 // Choosing a day and a time: five days at a time with a dot where there is room, the first free day already open,
 // the times of that day in short rows, and the calendar behind a field for anything further away.
@@ -94,7 +107,8 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
   useEffect(() => {
     if (!viewDate || !loadWantedRef.current) return undefined
     let live = true
-    loadWantedRef.current(viewDate).then((starts) => { if (live) setWanted((known) => ({ ...known, [viewDate]: starts || [] })) }, () => {})
+    loadWantedRef.current(viewDate).then((starts) => { if (live) setWanted((known) => ({ ...known, [viewDate]: starts || [] })) },
+      () => { if (live) setWanted((known) => ({ [viewDate]: [], ...known })) })
     return () => { live = false }
   }, [viewDate, reloadKey])
   const view = viewDate ? days[viewDate] : null
@@ -102,6 +116,9 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
   const faded = view && !view.error ? (wanted[viewDate] || []).filter((start) => !free.includes(start)) : []
   const showFull = fullOpen || asking?.date === viewDate
   const groups = groupSlots(showFull ? [...free, ...faded] : free)
+  // The place of the "full times" button is kept until it is known whether there are any.
+  const fullPending = Boolean(loadWanted) && view && !view.error && !wanted[viewDate]
+  const ghostGroups = ghostShape(viewDate, days)
   const shownKey = view && !view.error ? `${viewDate}:${free.length}` : ''
   const onDayShownRef = useRef(onDayShown)
   useEffect(() => { onDayShownRef.current = onDayShown })
@@ -154,34 +171,36 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
       }
     }} onChange={(event) => pick(event.target.value)} /></label>
     <p className="sr-only" role="status">{viewDate && view && !view.error ? `${dayParts(viewDate).long}: ${freeText(view)}` : ''}</p>
-    {!viewDate && <div className="skeleton-rows" role="status"><span className="sr-only">Finding the first free time…</span><span className="skeleton" /><span className="skeleton" /></div>}
-    {viewDate && !view && <div className="skeleton-rows" role="status"><span className="sr-only">Loading available times…</span><span className="skeleton" /><span className="skeleton" /></div>}
-    {view?.error && <div className="error" role="alert"><p>{view.error}</p><button type="button" className="btn--small" onClick={() => load(viewDate)}>Try again</button></div>}
-    {view && !view.error && !view.slots.length && <>
-      <p className="empty-day">{emptyMessage}</p>
-      {nextFree && <button type="button" className="btn--tonal btn--block" onClick={goToNextFree}>Next free day: {dayParts(nextFree).long}</button>}
-      {renderEmpty?.(viewDate)}
-    </>}
-    {groups.length > 0 && <div role="group" aria-label={free.length ? 'Available times' : 'Times you can ask about'}>
-      <p className="day-name">{dayParts(viewDate).long}</p>
-      {groups.map((group) => <div key={group.key} className="slot-part" data-part={group.key}>
-        {groups.length > 1 && <h2 className="slot-group">{group.label}</h2>}
-        <div className="slots">{group.slots.map((start) => free.includes(start)
-          ? <button type="button" key={start} aria-pressed={selected?.date === viewDate && selected?.start === start} onClick={() => choose(start)}>{timeLabel(start)}</button>
-          : <button type="button" key={start} className={`slot-faded${isAsked?.(viewDate, start) ? ' is-asked' : ''}`} aria-pressed={asking?.date === viewDate && asking?.start === start}
-              aria-label={`${timeLabel(start)}, not available right now${isAsked?.(viewDate, start) ? ', you asked to hear if anything changes' : ''}`}
-              onClick={() => { setAsking({ date: viewDate, start }); onWanted?.(viewDate, start) }}>
-              <Icon name={isAsked?.(viewDate, start) ? 'tick' : 'bell'} size={14} />{timeLabel(start)}</button>)}</div>
-      </div>)}
-      {showFull && faded.length > 0 && <p className="faded-hint"><Icon name="bell" size={14} />Full times aren't available right now. Tap one if you'd like to hear if anything changes.</p>}
-      {asking?.date === viewDate && renderAsk?.(viewDate, asking.start, () => setAsking(null))}
-    </div>}
-    {faded.length > 0 && <button type="button" className="full-toggle" aria-expanded={showFull}
-      onClick={() => { if (showFull) setAsking(null); setFullOpen(!showFull) }}>
-      <Icon name="bell" size={16} />
-      <span>{showFull ? 'Hide full times' : `${faded.length} full ${faded.length === 1 ? 'time' : 'times'} — I can tell you if one frees up`}</span>
-      <Icon name={showFull ? 'up' : 'down'} size={16} />
-    </button>}
+    {!view && <p className="sr-only" role="status">{viewDate ? 'Loading available times…' : 'Finding the first free time…'}</p>}
+    <Handoff loading={!view} skeleton={<TimesSkeleton groups={ghostGroups} full={Boolean(loadWanted)} />}>
+      {view?.error && <div className="error" role="alert"><p>{view.error}</p><button type="button" className="btn--small" onClick={() => load(viewDate)}>Try again</button></div>}
+      {view && !view.error && !view.slots.length && <>
+        <p className="empty-day">{emptyMessage}</p>
+        {nextFree && <button type="button" className="btn--tonal btn--block" onClick={goToNextFree}>Next free day: {dayParts(nextFree).long}</button>}
+        {renderEmpty?.(viewDate)}
+      </>}
+      {groups.length > 0 && <div role="group" aria-label={free.length ? 'Available times' : 'Times you can ask about'}>
+        <p className="day-name">{dayParts(viewDate).long}</p>
+        {groups.map((group) => <div key={group.key} className="slot-part" data-part={group.key}>
+          {groups.length > 1 && <h2 className="slot-group">{group.label}</h2>}
+          <div className="slots">{group.slots.map((start) => free.includes(start)
+            ? <button type="button" key={start} aria-pressed={selected?.date === viewDate && selected?.start === start} onClick={() => choose(start)}>{timeLabel(start)}</button>
+            : <button type="button" key={start} className={`slot-faded${isAsked?.(viewDate, start) ? ' is-asked' : ''}`} aria-pressed={asking?.date === viewDate && asking?.start === start}
+                aria-label={`${timeLabel(start)}, not available right now${isAsked?.(viewDate, start) ? ', you asked to hear if anything changes' : ''}`}
+                onClick={() => { setAsking({ date: viewDate, start }); onWanted?.(viewDate, start) }}>
+                <Icon name={isAsked?.(viewDate, start) ? 'tick' : 'bell'} size={14} />{timeLabel(start)}</button>)}</div>
+        </div>)}
+        {showFull && faded.length > 0 && <p className="faded-hint"><Icon name="bell" size={14} />Full times aren't available right now. Tap one if you'd like to hear if anything changes.</p>}
+        {asking?.date === viewDate && renderAsk?.(viewDate, asking.start, () => setAsking(null))}
+      </div>}
+      {faded.length > 0 && <button type="button" className="full-toggle" aria-expanded={showFull}
+        onClick={() => { if (showFull) setAsking(null); setFullOpen(!showFull) }}>
+        <Icon name="bell" size={16} />
+        <span>{showFull ? 'Hide full times' : `${faded.length} full ${faded.length === 1 ? 'time' : 'times'} — I can tell you if one frees up`}</span>
+        <Icon name={showFull ? 'up' : 'down'} size={16} />
+      </button>}
+      {fullPending && <span className="skeleton full-ghost" aria-hidden="true" />}
+    </Handoff>
     {viewDate && renderFooter?.(viewDate)}
   </div>
 }

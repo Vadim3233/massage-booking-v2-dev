@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import RollingFigure from './RollingFigure.jsx'
+import GlidePill from '../../../ui/GlidePill.jsx'
 import { money } from '../bookingDraft.js'
 import { hoursWords, lengthWord, MAX_VISIT_MINUTES, minimumFor, minimumSentence, optionTotal, peopleChoices, peopleSentence, shortLength, treatmentNoun } from '../../../booking/bookingWords.js'
 
@@ -61,11 +62,11 @@ export default function PeopleLengthStep({ draft, catalogue, edit, choose, noMin
       <p className="lede">{people} people, one after the other.</p>
       {each.map((minutes, index) => <fieldset className="person-length" key={index}>
         <legend>Person {index + 1}</legend>
-        <div className="length-chips">{lengths.map(option => {
+        <div className="length-chips glide">{lengths.map(option => {
           const others = total - minutes
           return <button type="button" key={option} className="chip-choice" aria-pressed={minutes === option} disabled={others + option > MAX_VISIT_MINUTES}
             onClick={() => setEach(each.map((value, i) => (i === index ? option : value)))}>{shortLength(option)}</button>
-        })}</div>
+        })}<GlidePill /></div>
       </fieldset>)}
       <p className="total-line"><b>{peopleSentence(each, noun)}</b>{price !== null && <> – <span className="figure" key={price}><RollingFigure text={money(price)} /></span></>}</p>
       {feeNote}

@@ -5,6 +5,7 @@ import { codeShown, DESIGNS, giftLink, giftWords, londonDate, whatsappHref, what
 import { toast } from '../ui/toast.js'
 import GiftShopLink from './GiftShopLink.jsx'
 import { sendAtFor } from '../client/gift/giftApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // A London day (YYYY-MM-DD) for a date input.
 const londonDay = iso => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(iso ? new Date(iso) : new Date())
@@ -198,7 +199,7 @@ export default function GiftVouchers({ openBooking, changed }) {
     try { await action(); toast(message); setAttempt(value => value + 1); changed?.(); return true } catch (failure) { toast(failure.message); return false } finally { setBusy(false) }
   }
   if (error && !list) return <section className="admin-review"><h1>Gift vouchers</h1><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!list || !options) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (!list || !options) return <PageLoading rows={[56, 120, 120]} />
   const groups = giftGroups(list)
   const found = search.trim() ? list.filter(v => matchesSearch(v, search)) : null
   const typedCode = search.toUpperCase().replace(/[^A-Z0-9]/g, '')

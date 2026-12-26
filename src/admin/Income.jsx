@@ -3,6 +3,7 @@ import { money, today } from './calendarPresentation.js'
 import { incomeApi } from './incomeApi.js'
 import BusiestTimes from './BusiestTimes.jsx'
 import { barDescription, barLabel, calendarWeeks, comparisonText, csvFileName, dateLabelShort, dayAmounts, dayDescription, dayShade, duration, hourSentence, incomeCsv, incomeStatement, methodName, monthlyRates, nextAnchor, owedByDay, periodLabel, previousAnchor, rowNote, rowWhen, shortMoney, workShare } from './incomePresentation.js'
+import { Loading } from '../ui/Loading.jsx'
 
 const TABS = [['week', 'Week'], ['month', 'Month'], ['year', 'Year']]
 const REMEMBER = 'vad-admin-income-view'
@@ -106,7 +107,7 @@ export default function Income({ openBooking, openDay, openHours, api = incomeAp
         <button type="button" className="admin-income-arrow" aria-label="Next period" disabled={!summary} onClick={() => setAnchor(nextAnchor(summary))}>›</button>
       </nav>
       {state.error && !loading && <><p role="alert">{state.error}</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></>}
-      {loading && <p role="status">Loading income…</p>}
+      {loading && <Loading label="Loading income…" rows={[110, 220, 180, 240]} />}
       {summary && <>
         <div className="admin-income-total">
           <span className="admin-income-total-label">{summary.to < now ? 'Paid' : 'Paid so far'}</span>

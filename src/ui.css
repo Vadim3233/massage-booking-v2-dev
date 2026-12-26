@@ -114,6 +114,25 @@ input:where(:not([type=checkbox], [type=radio], [type=range], [type=file])), sel
 .skeleton-rows { display: grid; gap: 10px; margin: 12px 0; }
 .skeleton-rows .skeleton { height: 76px; }
 
+/* The handoff (Loading.jsx): the shapes fade out on top of the content while it fades in. They take no room by then, and no taps. */
+.handoff { position: relative; }
+.handoff-content.is-arriving { animation: fade-in 220ms var(--ease) both; }
+.handoff-ghost[data-leaving] { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: fade-out 220ms var(--ease) both; }
+.handoff-ghost[data-leaving] > :first-child, .handoff-ghost[data-leaving] > :first-child > :first-child { margin-top: 0; }
+.fade-in { animation: fade-in 220ms var(--ease) both; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+/* A settings page's heading band while the page loads. */
+.admin-review-heading.is-loading div { width: 100%; }
+.admin-review-heading.is-loading span { display: block; border-radius: var(--radius-xs); background: var(--on-dark-wash); }
+.admin-review-heading .band-title { width: 55%; height: 30px; }
+.admin-review-heading .band-line { width: 85%; height: 20px; margin-top: 8px; }
+
+/* ---------- Menus that grow out of their button and fold back into it (ADR-130). Closed, they are hidden from everyone, taps and keyboard too. ---------- */
+.grow-menu { visibility: hidden; opacity: 0; transform: scale(.6); transform-origin: calc(100% - 22px) -6px; transition: transform 130ms ease-in, opacity 130ms ease-in, visibility 0s 130ms; }
+.grow-menu[data-open] { visibility: visible; opacity: 1; transform: none; transition: transform 220ms var(--ease), opacity 140ms var(--ease), visibility 0s; }
+@keyframes grow { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+
 /* ---------- Sheets: dialogs rise gently into place where the browser supports it. ---------- */
 dialog { transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), overlay var(--dur) allow-discrete, display var(--dur) allow-discrete; }
 dialog[open] { opacity: 1; transform: none; }
@@ -125,7 +144,8 @@ dialog::backdrop { transition: background-color var(--dur) var(--ease), overlay 
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .toast, .enter { animation: none; }
+  .toast, .enter, .fade-in { animation: none; }
+  .grow-menu, .grow-menu[data-open] { transform: none; transition: none; }
   .skeleton { animation: none; }
   dialog, dialog::backdrop { transition: none; }
 }

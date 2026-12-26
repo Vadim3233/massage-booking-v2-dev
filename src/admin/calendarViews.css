@@ -217,3 +217,4 @@ button.calview-entry:hover { background: var(--primary-soft); }
 .calview-quick-note.is-warn { color: var(--danger); font-weight: 600; }
 .calview-quick-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .calview-quick-actions > :first-child { flex: 1 1 auto; min-height: 48px; }
+@media (prefers-reduced-motion: no-preference) { .calview-quick:not(.calview-sheet) { animation: grow 220ms var(--ease) both; } }

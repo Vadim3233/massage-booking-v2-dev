@@ -90,7 +90,7 @@ export default function Calendar({ signOut, openBooking, openDay, openHours, rev
         <button aria-label="Refresh calendar" title="Refresh calendar" onClick={() => { quiet.asked(); reread() }}><Icon name="refresh" size={20} /></button>
         <div className="admin-account" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false) }} onKeyDown={event => { if (event.key === 'Escape') { setAccountOpen(false); event.currentTarget.querySelector('button').focus() } }}>
           <button aria-label="Account menu" title="Account" aria-expanded={accountOpen} aria-controls="admin-account-actions" onClick={() => setAccountOpen(value => !value)}><Icon name="more" size={20} filled /></button>
-          {accountOpen && <div id="admin-account-actions" className="admin-account-actions"><button onClick={signOut}>Sign out</button></div>}
+          <div id="admin-account-actions" className="admin-account-actions grow-menu" data-open={accountOpen || undefined}><button onClick={signOut}>Sign out</button></div>
         </div>
       </div>
       <nav className="admin-date-strip" aria-label="Calendar navigation">

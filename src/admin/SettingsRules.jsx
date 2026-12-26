@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { RULE_FIELDS, settingsApi, validateRules } from './settingsApi.js'
 import { seriesApi, validReminderDays } from './seriesApi.js'
 import { visitorsApi } from './visitorsApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // Repeating bookings: how long before each session it becomes a booking and the client is asked to pay.
 function RepeatSetting({ api }) {
@@ -109,7 +110,7 @@ export default function SettingsRules({ api = settingsApi, repeatApi = seriesApi
     return () => { live = false }
   }, [api, attempt])
   if (error && !values) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!values) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (!values) return <PageLoading rows={[84, 84, 84, 84, 84, 84]} />
   const problem = validateRules(values)
   async function save(event) {
     event.preventDefault()

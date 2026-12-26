@@ -1,0 +1,20 @@
+/* The gliding highlight (GlidePill.jsx). It sits under the options' words, so the options themselves go see-through while it is there. */
+.glide { position: relative; isolation: isolate; }
+.glide-pill { position: absolute; z-index: -1; display: none; border-radius: var(--radius-pill); pointer-events: none; }
+.glide[data-glide] > .glide-pill { display: block; }
+.glide-pill { --front: 170ms var(--ease); --back: 330ms var(--ease); --x-left: 0s; --x-right: 0s; --y-top: 0s; --y-bottom: 0s; transition: left var(--x-left), right var(--x-right), top var(--y-top), bottom var(--y-bottom); }
+.glide-pill[data-x=right] { --x-right: var(--front); --x-left: var(--back); }
+.glide-pill[data-x=left] { --x-left: var(--front); --x-right: var(--back); }
+.glide-pill[data-y=down] { --y-bottom: var(--front); --y-top: var(--back); }
+.glide-pill[data-y=up] { --y-top: var(--front); --y-bottom: var(--back); }
+
+/* Lengths: the white of the other options is drawn under the pill, so it passes over them. */
+.length-chips > .glide-pill { background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.length-chips[data-glide] > .chip-choice { position: relative; background: transparent; }
+.length-chips[data-glide] > .chip-choice[aria-pressed=true] { border-color: transparent; }
+.length-chips[data-glide] > .chip-choice:not([aria-pressed=true])::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--surface); }
+@media (hover: hover) { .length-chips[data-glide] > .chip-choice:not(:disabled, [aria-pressed=true]):hover::before { background: var(--primary-soft); } }
+
+/* Day / Week / Month / Agenda on the navy band. */
+.admin-calendar-views > .glide-pill { background: var(--surface); }
+.admin-shell .admin-calendar-views[data-glide] a[aria-current="page"] { background: transparent; }

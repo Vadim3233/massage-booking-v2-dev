@@ -51,10 +51,14 @@ export default function QuickHours({ date, hours, anchor, narrow, close, saved, 
   }
 
   // On a computer, beside the hours tapped and kept on the screen.
+  const left = anchor ? Math.max(8, Math.min(anchor.left, window.innerWidth - WIDTH - 8)) : 0
+  const above = anchor ? anchor.bottom + 300 > window.innerHeight : false
   const place = !narrow && anchor ? {
     position: 'fixed', width: `${WIDTH}px`,
-    left: `${Math.max(8, Math.min(anchor.left, window.innerWidth - WIDTH - 8))}px`,
-    top: `${anchor.bottom + 300 > window.innerHeight ? Math.max(8, anchor.top - 300) : anchor.bottom + 6}px`,
+    left: `${left}px`,
+    top: `${above ? Math.max(8, anchor.top - 300) : anchor.bottom + 6}px`,
+    // It grows from the hours that were tapped (ADR-130).
+    transformOrigin: `${(anchor.left + anchor.right) / 2 - left}px ${above ? '100%' : '-6px'}`,
   } : undefined
   const keys = event => {
     if (event.key === 'Escape') { event.stopPropagation(); close() }

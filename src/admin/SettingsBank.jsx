@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { settingsApi, validateBank } from './settingsApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 const EMPTY = { account_name: '', bank_name: '', sort_code: '', account_number: '', note: '', wise_link: '' }
 
@@ -15,7 +16,7 @@ export default function SettingsBank({ api = settingsApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && !details) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (!details) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (!details) return <PageLoading rows={[72, 72, 72, 72]} />
   const set = patch => { setMessage(''); setDetails({ ...details, ...patch }) }
   const problem = validateBank(details)
   async function save(event) {

@@ -40,3 +40,9 @@
 .dtp .slots button.slot-faded:not(.is-asked):not([aria-pressed=true]) { border-color: var(--hairline); background-color: var(--paper); background-image: repeating-linear-gradient(135deg, var(--hatch-line) 0 1.5px, transparent 1.5px 7px); color: var(--muted); }
 .dtp .full-toggle { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 48px; margin: 8px 0; padding: 0 16px; border: 1.5px dashed var(--control-border); border-radius: var(--radius-pill); background: transparent; color: var(--primary); font-size: 15px; font-weight: 600; text-align: left; }
 .dtp .full-toggle span { flex: 1; }
+
+/* Grey shapes in the exact rows and sizes of the times (ADR-130). */
+.dtp .times-ghost .day-name .skeleton { width: 60%; height: 26px; }
+.dtp .times-ghost .slot-group .skeleton { width: 84px; height: 12px; border-radius: var(--radius-xs); }
+.dtp .times-ghost .slots .skeleton { height: 48px; border-radius: var(--radius-pill); }
+.dtp .full-ghost { height: 48px; margin: 8px 0; border-radius: var(--radius-pill); }

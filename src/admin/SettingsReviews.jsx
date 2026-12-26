@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { REVIEW_BLANKS, REVIEW_MESSAGE_LIMIT, reviewLinkProblem, reviewMessageProblem, reviewText, STANDARD_REVIEW_MESSAGE } from './reviewInvite.js'
 import { reviewApi } from './reviewApi.js'
+import { PageLoading } from '../ui/Loading.jsx'
 
 // More › Google reviews: the review link, whether clients are asked automatically, and the wording of the message.
 export default function SettingsReviews({ api = reviewApi }) {
@@ -17,7 +18,7 @@ export default function SettingsReviews({ api = reviewApi }) {
     return () => { live = false }
   }, [api, attempt])
   if (error && values === null) return <section className="admin-review"><p role="alert">{error}</p><button onClick={() => setAttempt(value => value + 1)}>Try again</button></section>
-  if (values === null) return <section className="admin-review"><p role="status">Loading…</p></section>
+  if (values === null) return <PageLoading rows={[72, 72, 72]} />
   const linkProblem = reviewLinkProblem(values.link)
   const textProblem = reviewMessageProblem(values.message)
   const autoProblem = values.auto && !values.link.trim() ? 'Add your review link before asking automatically.' : ''
