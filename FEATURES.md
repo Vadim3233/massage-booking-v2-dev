@@ -168,6 +168,14 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR (this one), `20270106100000_health_check.sql` (ADR-126).
 - **For a general app:** the questions, the words and the colour of each answer (all held as data in `health_check_versions`), whether orange answers wait for a yes, ages and the adult rule, how long answers are kept, the trust line under the question.
 
+### Delete my health answers
+- **What it does:** Under the health line on their booking page a client has "Delete my health answers". It asks once, then removes everything they tapped, for themselves and anyone they booked for. Signed in, that is every booking of theirs; from the link in an email, that one booking. Vadim has the same button on the client's profile, for people who ask him by message.
+- **What stays:** bookings, payments, receipts, a short record of when and who pressed (no health details), and for someone under 18 the words the adult ticked.
+- **Not a way round the check:** a request still waiting for Vadim's yes keeps waiting and cannot be paid. Vadim gets an alert that names no condition. That booking does not ask the question again; a new booking asks it in full.
+- **Why:** the Privacy page says a client can withdraw their consent, and it should be as easy as giving it was.
+- **Built in:** PR (this one), `20270109100000_delete_health_answers.sql` (ADR-128).
+- **For a general app:** the wording, whether a deletion covers every booking, what is kept as proof, which alerts go out.
+
 ---
 
 ## 2. Client account and self-service

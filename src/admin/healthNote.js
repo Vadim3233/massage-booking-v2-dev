@@ -23,6 +23,8 @@ const peopleLines = people => (people || []).filter(person => person.labels?.len
   key: person.position ?? index, name: people.length > 1 ? person.name || `Person ${person.position ?? index + 1}` : '', labels: person.labels, agreed: person.agreed || [],
 }))
 
+const clearedLine = cleared => (cleared ? `You said it is fine · ${stamp(cleared.created_at)}${cleared.note && !['Fine to go ahead', 'Booking confirmed'].includes(cleared.note) ? ` · ${cleared.note}` : ''}` : '')
+
 // What the panel says, from admin_booking_health.
 export function healthSummary(health) {
   if (!health) return null
@@ -30,6 +32,14 @@ export function healthSummary(health) {
   const answers = records.filter(record => record.kind !== 'cleared')
   const latest = answers.at(-1)
   const cleared = records.filter(record => record.kind === 'cleared' && (!latest || record.created_at >= latest.created_at)).at(-1)
+  // Deleted at the client's request (ADR-128): the date, an adult's agreement for someone under 18, and his own yes if he gave one since.
+  if (!latest && health.deleted) {
+    return {
+      tone: health.state === 'ask' ? 'note' : 'plain', title: "Health answers deleted at the client's request", people: [], last: '',
+      when: `${stamp(health.deleted.at)} ${WHO[health.deleted.by] || ''}`.trim(),
+      agreements: (health.deleted.agreements || []).map(one => `An adult ticked on ${stamp(one.at)}: “${one.words}”`), cleared: clearedLine(cleared),
+    }
+  }
   if (!latest) {
     const last = health.last
     return {
@@ -46,6 +56,6 @@ export function healthSummary(health) {
     people: peopleLines(latest.people), last: '',
     // An answer given before the latest one (a person was added since, say) still shows, so nothing mentioned is lost from sight.
     earlier: answers.slice(0, -1).reverse().map(record => ({ when: stamp(record.created_at), people: peopleLines(record.people) })).filter(record => record.people.length),
-    cleared: cleared ? `You said it is fine · ${stamp(cleared.created_at)}${cleared.note && !['Fine to go ahead', 'Booking confirmed'].includes(cleared.note) ? ` · ${cleared.note}` : ''}` : '',
+    cleared: clearedLine(cleared),
   }
 }

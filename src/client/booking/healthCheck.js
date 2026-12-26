@@ -5,6 +5,12 @@
 export const newHealthAnswer = () => ({ changed: false, picks: {}, consent: false, agreed: [] })
 
 export const HEALTH_WAIT = "I'd like to check your health note with you first."
+// The answers are gone, but Vadim has still to say yes (20270109100000_delete_health_answers.sql).
+export const healthWait = health => (health?.deleted_at ? "I'd still like to check a few things with you about your health first." : HEALTH_WAIT)
+
+// What is asked before deleting (ADR-128). `can_delete` is 'all' for a client (every booking of theirs) and 'booking' from the link in an email.
+export const deleteHealthQuestion = scope => [scope === 'booking' ? 'Delete the health answers on this booking?' : 'Delete your health answers?',
+  `This removes what you told me, and what you told me about anyone you booked for${scope === 'booking' ? '' : ', on all your bookings'}. It can't be undone. Your ${scope === 'booking' ? 'booking stays as it is' : 'bookings stay as they are'}, and I'll ask you about your health again before your next massage.`]
 
 const choices = form => form.wording.items.flatMap(item => item.choices.map(choice => ({ ...choice, item: item.label })))
 export const choiceFor = (form, code) => choices(form).find(choice => choice.code === code)
@@ -72,6 +78,10 @@ export function healthButton(form, answer) {
 
 // One line under a booking: what was said, for the client signed in to their account; for a guest or the link in an email, only that it is saved.
 export function healthLine(health) {
+  if (health?.deleted_at) {
+    const day = new Date(health.deleted_at).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' })
+    return `Health check: your answers were deleted on ${day}.`
+  }
   if (!health?.state) return ''
   const change = ' Something changed? Just tell me before your visit.'
   if (!health.answers) return `Health check: saved.${change}`

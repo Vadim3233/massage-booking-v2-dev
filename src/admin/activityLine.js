@@ -53,6 +53,7 @@ const EVENTS = {
   'booking.reminder_shared': row => [`Reminder · ${{ whatsapp: 'WhatsApp opened', share: 'shared', copy: 'copied' }[row.payload?.channel] || 'sent'}`, 'send'],
   'booking.reminder_day_before': () => ['Day-before reminder email', 'send'],
   'booking.health_answered': () => ['Answered the health check', 'people'],
+  'booking.health_deleted': () => ['Health answers deleted', 'people'],
   'booking.health_ok': () => ['Health note · fine to go ahead', 'check'],
   'booking.review_request': () => ['Google review invite sent', 'send'],
   'booking.series_due': () => ['Next repeat booking made', 'booking'],

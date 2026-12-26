@@ -615,3 +615,6 @@
 .health-box--stop { background: var(--accent-soft); color: var(--ink); }
 .health-trust { margin-top: 14px; }
 .account-health .btn--primary { margin-top: 14px; }
+.account-health-ask { margin-top: 8px; padding: 14px 16px; border-radius: var(--radius); background: var(--accent-soft); color: var(--ink); font-size: 15px; }
+.account-health-ask p { margin: 0 0 10px; }
+.account-health-ask .actions { margin-bottom: 0; }

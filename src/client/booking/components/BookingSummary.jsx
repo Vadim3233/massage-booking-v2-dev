@@ -7,7 +7,8 @@ import { healthLine } from '../healthCheck.js'
 import { bookingSentence, treatmentNoun } from '../../../booking/bookingWords.js'
 
 // `emailHint` adds, under the address, where my emails come from and where to look for one that has not come. The payment step leaves it out: no email has gone yet.
-export default function BookingSummary({ booking, paymentLabel, quote, emailHint }) {
+// `healthAction` goes under the health line: on the booking page, the button that deletes the answers.
+export default function BookingSummary({ booking, paymentLabel, quote, emailHint, healthAction }) {
   const endMinutes = booking.start_minutes + booking.treatment_duration_minutes
   // The price with its parts, when something besides the treatments is in it (extras, travel) and the choices that made it are still to hand.
   const parts = quote && Math.abs(Number(quote.total_gbp) - Number(booking.total_gbp)) < 0.005
@@ -28,5 +29,6 @@ export default function BookingSummary({ booking, paymentLabel, quote, emailHint
     {Number(booking.gift_covered_gbp) > 0 && <p className="summary-line">Gift voucher{booking.gift_from ? ` from ${booking.gift_from}` : ''}: <strong>−{money(booking.gift_covered_gbp)}</strong>, to pay: <strong>{money(booking.booking_payments?.amount_gbp ?? 0)}</strong></p>}
     <p className="summary-line">Payment: {paymentLabel || paymentStatus(booking)}</p>
     {healthLine(booking.health) && <p className="summary-line">{healthLine(booking.health)}</p>}
+    {healthAction}
   </section>
 }

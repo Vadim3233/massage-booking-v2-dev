@@ -40,6 +40,7 @@ export default function HealthPanel({ booking, refresh, api = healthApi }) {
   return <section className={`admin-health ${summary ? `is-${summary.tone}` : ''}`} aria-labelledby="health-title">
     <h3 id="health-title">{summary ? summary.title : 'Health check'}</h3>
     {summary?.when && <p className="admin-detail-hint">{summary.when}</p>}
+    {summary?.agreements?.map(text => <p key={text} className="admin-detail-hint">{text}</p>)}
     {summary?.last && <p className="admin-detail-hint">{summary.last}</p>}
     {summary?.people.map(person => <div key={person.key}>
       {person.name && <h4>{person.name}</h4>}

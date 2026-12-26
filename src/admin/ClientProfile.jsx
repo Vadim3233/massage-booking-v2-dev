@@ -14,6 +14,7 @@ import ClientPaymentReminder from './ClientPaymentReminder.jsx'
 import { stayedLongerCount } from './extendApi.js'
 import CombinePicker from './CombinePicker.jsx'
 import DeleteClient from './DeleteClient.jsx'
+import DeleteHealthAnswers from './DeleteHealthAnswers.jsx'
 import { deletedMessage } from './clientDelete.js'
 import { toast } from '../ui/toast.js'
 import { travelFeeApi, travelFeeBlock, travelFeeOutcome } from './travelFeeApi.js'
@@ -314,6 +315,7 @@ export default function ClientProfile({ id, back, backLabel = 'Clients', openBoo
         ? <CombinePicker clientId={id} openCombine={openCombine} close={() => setCombining(false)} api={api} />
         : <button className="btn--tonal" onClick={() => setCombining(true)}>Combine with another client…</button>}
     </section>}
+    <DeleteHealthAnswers key={`health-${client.id}`} client={client} version={version} />
     <DeleteClient client={client} api={api} deleted={name => { toast(deletedMessage(name)); onDeleted?.(id); back() }} />
   </section>
 }

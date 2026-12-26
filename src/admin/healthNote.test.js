@@ -58,6 +58,14 @@ describe('the panel', () => {
     expect(healthSummary({ state: null, records: [], last: null }).title).toMatch(/not asked/)
     expect(healthSummary(null)).toBeNull()
   })
+  it('says the answers were deleted, with only what an adult agreed to', () => {
+    const deleted = { at: '2026-12-26T14:00:00Z', by: 'client', agreements: [{ words: 'They agree to this massage.', at: '2026-12-22T16:37:00Z' }] }
+    const summary = healthSummary({ state: null, records: [], deleted, last: null })
+    expect(summary).toMatchObject({ tone: 'plain', title: "Health answers deleted at the client's request", people: [], cleared: '' })
+    expect(summary.when).toMatch(/26 Dec,? 14:00 by the client$/)
+    expect(summary.agreements).toEqual([expect.stringMatching(/22 Dec.*“They agree to this massage\.”$/)])
+    expect(healthSummary({ state: 'note', records: [record({ kind: 'cleared', note: 'Rang them', created_at: '2026-12-26T15:00:00Z' })], deleted }).cleared).toContain('Rang them')
+  })
 })
 
 describe('the database without the health check yet', () => {
@@ -65,6 +73,10 @@ describe('the database without the health check yet', () => {
   it('shows no panel', async () => {
     const rpc = vi.fn(async name => (name === 'is_booking_admin' ? { data: true } : { error: { code: 'PGRST202' } }))
     expect(await createHealthApi({ ...session, rpc }).read('b1')).toBeNull()
+  })
+  it('offers no way to delete on a profile', async () => {
+    const rpc = vi.fn(async name => (name === 'is_booking_admin' ? { data: true } : { error: { code: 'PGRST202' } }))
+    expect(await createHealthApi({ ...session, rpc }).forClient('c1')).toBeNull()
   })
   it('still reads To check', async () => {
     const asked = []

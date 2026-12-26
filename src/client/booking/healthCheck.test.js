@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { agreements, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, newHealthAnswer, toggleAgreed, togglePerson, togglePick } from './healthCheck.js'
+import { HEALTH_WAIT, agreements, deleteHealthQuestion, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, healthWait, newHealthAnswer, toggleAgreed, togglePerson, togglePick } from './healthCheck.js'
 
 // The real wording, as the database will hold it, so a change of colour or words there is tried here too.
 const sql = readFileSync('supabase/migrations/20270106100000_health_check.sql', 'utf8')
@@ -85,4 +85,20 @@ it('tells a guest only that it is saved', () => {
   expect(healthLine({ state: 'note', answers: [{ name: 'Ana', labels: ['Something else: Epilepsy'] }] })).toContain('you told me Something else: Epilepsy.')
   expect(healthLine({ state: 'none', answers: [{ labels: [] }] })).toContain('none of these apply')
   expect(healthLine({ state: null })).toBe('')
+})
+
+describe('deleting the answers', () => {
+  const deleted = { state: null, deleted_at: '2026-12-26T23:30:00Z', answers: null }
+  it('says when, even while a request still waits', () => {
+    expect(healthLine(deleted)).toBe('Health check: your answers were deleted on 26 December 2026.')
+    expect(healthLine({ ...deleted, state: 'ask' })).toContain('were deleted')
+  })
+  it('does not speak of a note that is gone', () => {
+    expect(healthWait({ ...deleted, state: 'ask' })).not.toMatch(/note/)
+    expect(healthWait({ state: 'ask' })).toBe(HEALTH_WAIT)
+  })
+  it('asks about every booking for a client, and one from the email link', () => {
+    expect(deleteHealthQuestion('all').join(' ')).toMatch(/on all your bookings.*can't be undone.*bookings stay as they are/)
+    expect(deleteHealthQuestion('booking').join(' ')).toMatch(/on this booking\?.*booking stays as it is/)
+  })
 })

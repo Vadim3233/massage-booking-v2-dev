@@ -1,5 +1,5 @@
 import HealthCheck from '../booking/components/HealthCheck.jsx'
-import { HEALTH_WAIT, healthOutcome, healthPayload, healthProblem, newHealthAnswer } from '../booking/healthCheck.js'
+import { deleteHealthQuestion, healthOutcome, healthPayload, healthProblem, healthWait, newHealthAnswer } from '../booking/healthCheck.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { dayParts } from '../booking/dateStrip.js'
 import Icon from '../../ui/icons.jsx'
@@ -218,6 +218,36 @@ function HealthQuestion({ booking, api, id, done }) {
   </section>
 }
 
+// "Delete my health answers", under the health line (ADR-128): asks once, then deletes. Shown only while there is something to delete.
+function DeleteHealth({ scope, api, id, done }) {
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const keep = useRef(null)
+  const open = useRef(null)
+  const returning = useRef(false)
+  // Asking moves to the safe choice; keeping them moves back to the button that was pressed.
+  useEffect(() => {
+    if (asking) keep.current?.focus()
+    else if (returning.current) { returning.current = false; open.current?.focus() }
+  }, [asking])
+  async function remove() {
+    setBusy(true); setError('')
+    try { await api.deleteHealth(id); done() } catch (failure) { setError(failure.message); setBusy(false) }
+  }
+  if (!asking) return <button ref={open} className="btn--quiet btn--small account-health-delete" onClick={() => setAsking(true)}>Delete my health answers</button>
+  const [question, detail] = deleteHealthQuestion(scope)
+  return <div role="group" aria-labelledby="health-delete-title" aria-describedby="health-delete-detail" className="account-health-ask">
+    <p id="health-delete-title"><strong>{question}</strong></p>
+    <p id="health-delete-detail">{detail}</p>
+    {error && <p role="alert" className="error">{error}</p>}
+    <div className="actions">
+      <button ref={keep} disabled={busy} onClick={() => { returning.current = true; setError(''); setAsking(false) }}>Keep them</button>
+      <button className="btn--danger" disabled={busy} onClick={remove}>{busy ? 'Deleting…' : 'Yes, delete them'}</button>
+    </div>
+  </div>
+}
+
 // An extra still to pay on a paid booking (extra time, or a change that cost more): how much, the bank details and reference to pay it, and
 // "I've sent it", which tells Vadim to check his bank. Once said, it says so instead.
 function ExtraToPay({ booking, api, id, done }) {
@@ -302,10 +332,10 @@ function Manage({ id, rules, close, changed, api, linked = false, whatsapp = nul
       {open && !linked && <TelegramBox />}
       {booking.pay_after_session && open && booking.booking_payments?.status === 'awaiting_transfer' && booking.pay_after_session.date >= londonDate()
         && <p className="account-note">Nothing to pay yet. After your {shortDay(booking.pay_after_session.date)} session, I'll send you the details to pay {money(booking.total_gbp)} for this one.</p>}
-      {open && booking.health?.state === 'ask' && <p className="account-note">{HEALTH_WAIT} Nothing to pay until I reply.</p>}
+      {open && booking.health?.state === 'ask' && <p className="account-note">{healthWait(booking.health)} Nothing to pay until I reply.</p>}
       {open && booking.health?.needed && <HealthQuestion booking={booking} api={api} id={id} done={load} />}
       {open && transferDue(booking) && <TransferToPay booking={booking} api={api} linked={Boolean(linked)} />}
-      <BookingSummary booking={booking} emailHint />
+      <BookingSummary booking={booking} emailHint healthAction={booking.health?.can_delete && <DeleteHealth scope={booking.health.can_delete} api={api} id={id} done={() => { setMessage('Your health answers are deleted.'); load() }} />} />
       <ReceiptDownload id={id} api={api} />
       {owes && <p className="account-note account-note--fee">A late fee of {money(booking.late_fee_due_gbp)} is due for this appointment. I will be in touch about it.</p>}
       {booking.booking_status === 'cancelled' && Number(booking.refund_due_gbp) > 0 && <p className="account-note">A refund of {money(booking.refund_due_gbp)} is due to you. I'll send it soon.</p>}

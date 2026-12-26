@@ -13,6 +13,20 @@ export function createHealthApi(client) {
       if (error) throw new Error('Could not load the health check. Please retry.')
       return data
     },
+    // For a client's profile (ADR-128): on how many bookings something is saved, and when it was last deleted. Null while the database does not have it.
+    async forClient(id) {
+      await authorized()
+      const { data, error } = await client.rpc('admin_client_health', { p_client_id: id })
+      if (error?.code === 'PGRST202') return null
+      if (error) throw new Error('Could not check the health answers. Please try again.')
+      return data
+    },
+    async deleteForClient(id) {
+      await authorized()
+      const { data, error } = await client.rpc('admin_delete_client_health', { p_client_id: id })
+      if (error) throw new Error('Could not delete the health answers. Nothing was changed. Please try again.')
+      return data
+    },
     async ok(booking, note = '') {
       await authorized()
       const { error } = await client.rpc('admin_health_ok', { p_booking_id: booking.id, p_booking_updated_at: booking.updated_at, p_note: note.trim() || null })
