@@ -282,8 +282,8 @@ $$;
 revoke all on function public.is_admin_account() from public, anon;
 grant execute on function public.is_admin_account() to authenticated;
 
--- Before the code is typed the Admin's account is not the Admin yet, and must not be taken for a client either: no client profile is ever
--- joined to it.
+-- Before the code is typed the Admin's account is not the Admin yet, and must not be taken for a client either: signed in as
+-- the Admin, no client profile can be joined to that account.
 create function public.keep_admin_account_off_clients()
 returns trigger
 language plpgsql
@@ -291,7 +291,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if exists (select 1 from public.admin_users where user_id = new.auth_user_id) then
+  if new.auth_user_id = auth.uid() and exists (select 1 from public.admin_users where user_id = new.auth_user_id) then
     raise exception 'Admin accounts cannot be activated as client accounts' using errcode = '42501';
   end if;
   return new;
