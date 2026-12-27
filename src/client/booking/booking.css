@@ -587,7 +587,7 @@
 
 .booking-shell .dtp .daychip:not([aria-pressed=true]) { border-color: transparent; background: transparent; }
 .booking-shell .dtp .slots button { border-color: transparent; }
-.booking-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]) { background: var(--cream); color: var(--ink); }
+.booking-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]) { background: transparent; color: var(--ink); }
 @media (hover: hover) {
   .booking-shell .dtp .daychip:not([aria-pressed=true]):hover,
   .booking-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]):hover { background: var(--primary-line); }
