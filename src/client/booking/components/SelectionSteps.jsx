@@ -8,14 +8,12 @@ import { activeHold, durationOf, money, timeLabel } from '../bookingDraft.js'
 import DayTimePicker from './DayTimePicker.jsx'
 import { dayParts } from '../dateStrip.js'
 
-const surcharges = area => [
-  Number(area.travel_surcharge_gbp) > 0 && `Travel +${money(area.travel_surcharge_gbp)}`,
-  Number(area.congestion_fee_gbp) > 0 && `Congestion +${money(area.congestion_fee_gbp)}`,
-].filter(Boolean)
+// Whole pounds without the pence, so the note fits beside the area's name.
+const extra = amount => (Number(amount) > 0 ? `+${money(amount).replace(/\.00$/, '')}` : '')
 
 // On a phone the welcome can fill the whole screen, so the areas start out of sight. While the first area is still hidden below the bottom
-// of the screen, a small pill with a gently bouncing arrow sits there; a tap glides down to the areas. It goes away once the first area is
-// properly in view (and does not come back when scrolling up past it). No bounce when the phone asks for less motion.
+// of the screen, the page's main button sits there; a tap glides down to the areas. It goes away once the first area is properly in view (and does
+// not come back when scrolling up past it).
 function ScrollHint({ target, watch }) {
   const [below, setBelow] = useState(false)
   useEffect(() => {
@@ -31,22 +29,23 @@ function ScrollHint({ target, watch }) {
     target.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
   }
   // Drawn straight into the page body: the step's slide-in animation would otherwise pin it to the step instead of the screen.
-  return createPortal(<button type="button" className="scroll-hint" onClick={go}>Choose your area<Icon name="down" size={18} className="scroll-hint-arrow" /></button>, document.body)
+  return createPortal(<div className="scroll-hint"><button type="button" onClick={go}>Choose your area<Icon name="down" size={20} /></button></div>, document.body)
 }
 
 export function AreaStep({ catalogue, choose, welcome, rules, usual, bookUsual, intro = null, whatsapp = null }) {
   const areasHeading = useRef(null)
   const areaList = useRef(null)
   return <>
-    {intro || <Welcome welcome={welcome} rules={rules} usual={usual} bookUsual={bookUsual} />}
+    {intro || <Welcome welcome={welcome} usual={usual} bookUsual={bookUsual} />}
     <h2 className="section-title" ref={areasHeading}>Choose your area</h2>
     {catalogue.areas.length > 0 && <ScrollHint target={areasHeading} watch={areaList} />}
     <div className="tiles tiles--areas" ref={areaList}>{catalogue.areas.map((area) => <button className="tile" key={area.id} onClick={() => choose(area.id)}>
       <strong className="tile-title">{area.name}</strong>
-      {surcharges(area).map(note => <span className="tile-note" key={note}>{note}</span>)}
+      {extra(area.travel_surcharge_gbp) && <span className="tile-note">Travel {extra(area.travel_surcharge_gbp)}</span>}
+      {extra(area.congestion_fee_gbp) && <span className="area-tag">Congestion {extra(area.congestion_fee_gbp)}</span>}
     </button>)}</div>
     {!catalogue.areas.length && <p>Online booking areas are being updated.</p>}
-    {!intro && <HowItWorks welcome={welcome} />}
+    {!intro && <HowItWorks welcome={welcome} rules={rules} />}
     <p className="fine">I visit selected parts of these areas. Outside my usual route? {whatsapp ? <a href={whatsappLink(whatsapp, OUTSIDE_AREA_HELLO)} target="_blank" rel="noopener noreferrer">WhatsApp me</a> : <a href="https://vadmassage.com">Get in touch</a>} and I'll see what I can arrange.</p>
   </>
 }

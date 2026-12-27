@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { agreements, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, newHealthAnswer, toggleAgreed, togglePerson, togglePick } from './healthCheck.js'
+import { agreements, healthButton, healthLine, healthOutcome, healthPayload, healthProblem, healthStop, healthWaiting, newHealthAnswer, toggleAgreed, toggleNone, togglePerson, togglePick } from './healthCheck.js'
 
 // The real wording, as the database will hold it, so a change of colour or words there is tried here too.
 const sql = readFileSync('supabase/migrations/20270106100000_health_check.sql', 'utf8')
@@ -29,18 +29,29 @@ describe('the wording', () => {
 })
 
 describe('a new client', () => {
-  it('books with nothing tapped', () => {
-    const answer = newHealthAnswer()
+  it('cannot pass the question over: the button waits and says so', () => {
+    expect(healthProblem(form, newHealthAnswer())).toMatch(/None of these/)
+    expect(healthWaiting(form, newHealthAnswer())).toBe('Answer the question above')
+  })
+  it('books with "None of these"', () => {
+    const answer = toggleNone(newHealthAnswer())
     expect(healthOutcome(form, answer)).toBe('none')
     expect(healthProblem(form, answer)).toBe('')
-    expect(healthButton(form, answer)).toBe(wording.button_none)
+    expect(healthWaiting(form, answer)).toBe('')
+    expect(healthButton(form, answer)).toBe('Reserve my appointment')
     expect(healthPayload(form, answer, 2)).toEqual({ version: 1, kind: 'answer', consent: false, people: [{ position: 1, codes: [] }, { position: 2, codes: [] }] })
+  })
+  it('says either "None of these" or what applies, never both', () => {
+    expect(togglePick(toggleNone(newHealthAnswer()), 'epilepsy', 1)).toMatchObject({ none: false, picks: { epilepsy: [1] } })
+    expect(toggleNone(pick('epilepsy'))).toMatchObject({ none: true, picks: {} })
+    expect(toggleNone(toggleNone(newHealthAnswer())).none).toBe(false)
   })
   it('is asked to agree before a note is kept', () => {
     const answer = pick(codeWith('note'))
     expect(healthProblem(form, answer)).toMatch(/tick the box/)
     expect(healthProblem(form, { ...answer, consent: true })).toBe('')
-    expect(healthButton(form, answer)).toBe(wording.button)
+    expect(healthWaiting(form, answer)).toBe('Tick the box above')
+    expect(healthButton(form, answer)).toBe('Reserve my appointment')
   })
   it('sends a request for an orange answer, and the most careful answer wins', () => {
     expect(healthButton(form, pick(codeWith('ask')))).toBe(wording.button_ask)
@@ -52,6 +63,7 @@ describe('a new client', () => {
   it('says who, when there are several people', () => {
     const answer = { ...pick('epilepsy', 2), consent: true }
     expect(healthProblem(form, answer)).toMatch(/who it is about/)
+    expect(healthWaiting(form, answer)).toBe('Say who it is about')
     const said = togglePerson(answer, 'epilepsy', 2)
     expect(healthProblem(form, said)).toBe('')
     expect(healthPayload(form, said, 2).people).toEqual([{ position: 1, codes: [] }, { position: 2, codes: ['epilepsy'] }])
@@ -74,6 +86,8 @@ describe('someone under 18', () => {
 describe('a regular', () => {
   it('only says whether anything changed', () => {
     const answer = newHealthAnswer()
+    expect(healthWaiting(regular, answer)).toBe('Answer the question above')
+    expect(healthWaiting(regular, { ...answer, none: true })).toBe('')
     expect(healthPayload(regular, answer, 1)).toEqual({ version: 1, kind: 'no_change' })
     expect(healthProblem(regular, { ...answer, changed: true })).toMatch(/what has changed/)
     expect(healthOutcome({ ...regular, last: { ask: true } }, answer)).toBe('ask')

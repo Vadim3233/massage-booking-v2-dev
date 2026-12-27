@@ -145,14 +145,15 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
       })}
       <button type="button" className="daystrip-arrow" aria-label="Later days" aria-disabled={atEnd} onClick={() => { if (!atEnd) setStripStart(clampStrip(addDays(stripStart, STRIP_DAYS), today, last)) }}><Icon name="right" size={22} /></button>
     </div>
-    <p className="strip-month">{months}</p>
+    {/* On the client pages the month and a small calendar are the way to any other date: the date box lies over them, unseen (dayTimePicker.css). */}
+    <div className="dtp-date"><p className="strip-month">{months}<Icon name="calendar" size={18} /></p>
     <label className="date-field">{dateLabel}<input type="date" value={viewDate} min={today} max={last} onClick={(event) => {
       try {
         event.currentTarget.showPicker?.()
       } catch {
         // Keep native date entry available when the browser restricts showPicker.
       }
-    }} onChange={(event) => pick(event.target.value)} /></label>
+    }} onChange={(event) => pick(event.target.value)} /></label></div>
     <p className="sr-only" role="status">{viewDate && view && !view.error ? `${dayParts(viewDate).long}: ${freeText(view)}` : ''}</p>
     {!viewDate && <div className="skeleton-rows" role="status"><span className="sr-only">Finding the first free time…</span><span className="skeleton" /><span className="skeleton" /></div>}
     {viewDate && !view && <div className="skeleton-rows" role="status"><span className="sr-only">Loading available times…</span><span className="skeleton" /><span className="skeleton" /></div>}

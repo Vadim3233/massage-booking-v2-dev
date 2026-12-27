@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book a massage · VadMassage</title>
     <meta name="description" content="Book a personal massage at your place with Vad. Choose your area, treatment and time online." />
-    <meta name="theme-color" content="#f8f9fb" />
+    <meta name="theme-color" content="#fdfcfa" />
+    <meta name="theme-color" content="#22303f" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,6 +18,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
     <script>
+      // The client pages have their own light and dark colours (src/index.css). Marked here, before the page is drawn, so nothing flashes. The Admin is
+      // light only, so it keeps one browser colour.
+      if (/^\/admin(\/|$)/.test(location.pathname)) {
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) { if (tag.media) tag.remove(); else tag.content = '#f8f9fb' })
+      } else document.documentElement.classList.add('client');
       // A password reset email sent before the reset page existed opens the booking page or Your bookings, with the link's secret after the #.
       // Send it, unread, to the page that asks for the new password. The Admin has its own reset page and is left alone.
       (function () {

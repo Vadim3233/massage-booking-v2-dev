@@ -13,6 +13,7 @@
   /* Page and surfaces. A cool white is the page, white the cards, --cream (now a pale blue-grey) the quiet areas, --primary-soft the brand's own tint. */
   --paper: #f8f9fb;
   --paper-clear: rgb(248 249 251 / 0);
+  --page-top: #f8f9fb;
   --surface: #ffffff;
   --cream: #eef2f7;
 
@@ -44,8 +45,15 @@
   --action-strong: #cf9f38;
   --on-action: #12283f;
   --shadow-action: 0 6px 16px -8px rgb(224 178 79 / .8);
-  /* The treatment cards take turns: navy (--primary), then these two blues. White words on each. */
-  --tile-second: #2f6690; --tile-third: #4a5f7d;
+  /* The client pages' second colour for words: the slanted half of a heading, chevrons, a length. --pick-* is the shape round what is chosen. */
+  --mark: #2f6690;
+  --pick-bg: #fdf5df; --pick-line: #b07f00;
+  /* The main button while something above it is still to be answered: grey, and it says what is missing. */
+  --hold-bg: #ced5de; --hold-ink: #3a465a;
+  /* The congestion tag beside an area, the star beside the rating, and the light blue behind Vadim's cut-out photo. */
+  --tag-bg: #fdf1cf; --tag-ink: #5a4700; --star: #d9a62e; --photo-near: #dcebfb; --photo-far: #a9cdf5;
+  /* The gold signature is a picture; on a pale page it is drawn a little deeper. */
+  --signature-filter: brightness(.86) saturate(1.15);
   /* The thin diagonal lines across a full time, like a closed lane. Decoration only: the time's words keep --muted on the page. */
   --hatch-line: rgb(123 135 148 / .24);
 
@@ -136,10 +144,49 @@
   --gift-env-gold: #e3c47e; --gift-env-gold-hover: #ecd393; --gift-env-gold-ink: #2a2116;
   --gift-env-glass: rgb(255 255 255 / .42); --gift-env-glass-hover: rgb(255 255 255 / .6); --gift-env-lift: rgb(60 40 20 / .28);
 }
+/* The client pages (index.html marks them, everything but /admin, with class "client" before anything is drawn). One design in two lightings
+   (ADR-129): blue, with modern headings. Between day and night only the page, the words and the quiet greys change; the main button, the signature, the
+   gift card and what each colour means stay the same. Gold is only for the signature, the gift card, the star and the congestion tag. */
+:root.client {
+  --font-display: var(--font-ui);
+  --ink: #16233a; --ink-soft: #46526a; --muted: #5f6b7d;
+  --paper: #fdfcfa; --page-top: #fdfcfa; --paper-clear: rgb(253 252 250 / 0); --surface: #ffffff; --cream: #eef2f7;
+  --hairline: #e2e6ec; --line: #e2e6ec; --line-strong: #c5ccd6; --tile-border: #d3d9e1; --field-border: #7f8a99; --control-border: #7f8a99;
+  --primary: #1f69b8; --primary-strong: #18528f; --primary-soft: #eaf2fc; --primary-line: #dceafa; --primary-mid: #8fb8e3;
+  --action: #4c9af7; --action-strong: #6babf9; --shadow-action: none; --shadow-brand: none;
+  --mark: #1f69b8; --pick-bg: #dcebfb; --pick-line: #1f69b8;
+  --ok-ink: #2a7043; --ok-bg: #dff3e6;
+}
+/* Dark, when the phone or computer asks for it. The client pages only, for now. Paper stays white when printing. */
+@media screen and (prefers-color-scheme: dark) {
+  :root.client {
+    color-scheme: dark;
+    --ink: #f0f4f8; --ink-soft: #b9c6d4; --muted: #9aabbd;
+    --paper: #141d28; --page-top: #22303f; --paper-clear: rgb(20 29 40 / 0); --surface: #1b2735; --cream: #263648;
+    --hairline: #2c3b4d; --line: #2c3b4d; --line-strong: #44566b; --tile-border: #35475b; --field-border: #75899f; --control-border: #75899f;
+    --primary: #6db0ff; --primary-strong: #8fc3ff; --primary-soft: #22354b; --primary-line: #29405c; --primary-mid: #4a7db5;
+    --on-primary: #0b1826; --on-primary-soft: rgb(11 24 38 / .86);
+    --mark: #6db0ff; --pick-bg: #1f4470; --pick-line: #6db0ff; --signature-filter: none;
+    --hold-bg: #44566b; --hold-ink: #dbe3ec; --tag-bg: #3a3524; --tag-ink: #f0cc77;
+    --accent: #f08a9b; --accent-ink: #ffa9b7; --accent-soft: #3a2230;
+    --danger: #ff9d92; --danger-line: #e0705f; --danger-soft: #3a2226; --danger-strong: #ffb8af;
+    --needs-ink: #ffdf8a; --needs-bg: #3b3420; --needs-rail: #d9a93a; --needs-tint: #2b2a22;
+    --wait-ink: #b9c3cf; --wait-rail: #8593a5;
+    --ok-ink: #5fd38a; --ok-bg: #1b3a33; --ok-rail: #7faa58;
+    --done-ink: #c5d1dc; --done-bg: #263447; --done-rail: #8fa3b8;
+    --cancel-ink: #b6bec9; --cancel-bg: #2a3444; --cancel-rail: #8a95a6; --cancel-surface: #1c2838;
+    --noshow-ink: #ffabc0; --noshow-bg: #3d2433; --noshow-rail: #d8708e;
+    --sage-bg: #20342b; --sage-hover: #284034; --sage-line: #55795f; --sage-rail: #7faa68; --sage-chip: #2f4a3a; --sage-ink: #cfe8c6; --sage-ink-soft: #b3ccab; --sage-hair: #34503f;
+    --sand-bg: #2f2c20; --sand-hover: #3a3625; --sand-line: #7a6530; --sand-rail: #d9a93a; --sand-chip: #4a3f1f; --sand-ink: #f8e8bd; --sand-ink-soft: #dccb9c; --sand-hair: #4a4128;
+    --card-wash: rgb(255 255 255 / .06); --hatch-line: rgb(163 175 191 / .2);
+    --shadow-1: none; --shadow-2: 0 10px 26px rgb(0 0 0 / .4); --shadow-up: 0 -6px 20px rgb(0 0 0 / .3); --scrim: rgb(4 9 16 / .66);
+    --on-dark-wash: rgb(11 24 38 / .14); --on-dark-wash-strong: rgb(11 24 38 / .26);
+  }
+}
 * { box-sizing: border-box; }
 /* Something focused or jumped to is never hidden behind a sticky bar. */
 html { scroll-padding-top: 76px; scroll-padding-bottom: 150px; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { margin: 0; color: var(--ink); background: linear-gradient(var(--page-top), var(--paper) 640px) no-repeat var(--paper); font-family: var(--font-ui); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 button, input, textarea, select { font: inherit; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }

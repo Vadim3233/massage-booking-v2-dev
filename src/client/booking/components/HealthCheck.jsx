@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import Icon from '../../../ui/icons.jsx'
 import { guestLabel } from '../../../booking/guestNames.js'
-import { agreements, choiceFor, healthOutcome, healthStop, isRegular, newHealthAnswer, showsIcons, toggleAgreed, togglePerson, togglePick } from '../healthCheck.js'
+import { agreements, choiceFor, healthOutcome, healthStop, isRegular, newHealthAnswer, showsIcons, toggleAgreed, toggleNone, togglePerson, togglePick } from '../healthCheck.js'
 
 // Line drawings for each, in the app's navy. Decoration: each has its words under it.
 const DRAWINGS = {
@@ -22,11 +23,11 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
   const many = names.length > 1
   const person = index => names[index]?.trim() || guestLabel(index)
   if (!showsIcons(form, answer)) return <section className="health" aria-labelledby="health-title">
-    <h2 id="health-title">{wording.changed}</h2>
+    <h2 id="health-title" tabIndex={-1}>{wording.changed}</h2>
     <p className="health-hint">{wording.changed_hint}</p>
     <div className="health-changed">
-      <button type="button" className="btn--primary" aria-pressed="true" onClick={() => change(newHealthAnswer())}>No</button>
-      <button type="button" aria-pressed="false" onClick={() => change({ ...answer, changed: true })}>Yes</button>
+      <button type="button" aria-pressed={answer.none} onClick={() => change({ ...newHealthAnswer(), none: true })}>No</button>
+      <button type="button" aria-pressed="false" onClick={() => change({ ...newHealthAnswer(), changed: true })}>Yes</button>
     </div>
     {form.last.ask && <p className="health-box health-box--ask">{wording.ask}</p>}
   </section>
@@ -35,11 +36,13 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
   const outcome = healthOutcome(form, answer)
   const stop = healthStop(form, answer)
   return <section className="health" aria-labelledby="health-title">
-    <h2 id="health-title">{many ? wording.title_many : wording.title}</h2>
-    <p className="health-hint">{hint || (isRegular(form) ? 'Tap what applies now.' : wording.hint)}</p>
+    <h2 id="health-title" tabIndex={-1}>{many ? wording.title_many : wording.title}</h2>
+    <p className="health-hint">{hint || (isRegular(form) ? 'Tap what applies now.' : 'Tap all that apply, or “None of these”.')}</p>
     <div className="health-tiles">{wording.items.map(item => <button type="button" key={item.key} className={`health-tile${item.key === 'minor' ? ' health-tile--wide' : ''}`} aria-expanded={openKey === item.key} aria-controls={openKey === item.key ? 'health-follow-up' : undefined}
-      data-picked={item.choices.some(choice => answer.picks[choice.code]) || undefined} onClick={() => setOpenKey(openKey === item.key ? null : item.key)}>
-      <Drawing name={item.key} /><span>{item.label}{item.choices.some(choice => answer.picks[choice.code]) && <span className="sr-only">, chosen</span>}</span></button>)}</div>
+      data-picked={item.choices.some(choice => answer.picks[choice.code]) || undefined} onClick={() => { setOpenKey(openKey === item.key ? null : item.key); if (answer.none) change(toggleNone(answer)) }}>
+      <Drawing name={item.key} /><span>{item.label}{item.choices.some(choice => answer.picks[choice.code]) && <span className="sr-only">, chosen</span>}</span></button>)}
+      {!isRegular(form) && <button type="button" className="health-tile health-tile--wide" aria-pressed={answer.none} onClick={() => { setOpenKey(null); change(toggleNone(answer)) }}>{answer.none && <Icon name="tick" size={20} />}<span>None of these</span></button>}
+    </div>
     {open && <div className="health-ask" id="health-follow-up" role="group" aria-label={open.label}>
       <p>{open.question}</p>
       <div className="preference-chips">{open.choices.map(choice => <button type="button" key={choice.code} className="preference-chip" aria-pressed={Boolean(answer.picks[choice.code])} onClick={() => change(togglePick(answer, choice.code, names.length))}>{choice.label}</button>)}</div>
@@ -49,6 +52,7 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
       <button type="button" className="btn--quiet btn--small" aria-label={`Remove ${choice.item}: ${choice.label}`} onClick={() => change(togglePick(answer, code, names.length))}>Remove</button>
       {many && <div className="health-who" role="group" aria-label={`Who is it about? ${choice.label}`}><span>Who is it?</span>{names.map((_, index) => <button type="button" key={index} className="preference-chip" aria-pressed={answer.picks[code].includes(index + 1)} onClick={() => change(togglePerson(answer, code, index + 1))}>{person(index)}</button>)}</div>}
     </li> })}</ul>}
+    {picked.length > 0 && !stop && <p className="health-thanks" role="status">Thank you, I'll keep this in mind.</p>}
     {stop && <div className="health-box health-box--stop" role="status">
       <p><strong>{stop.title}</strong></p>
       {later && <><p>{stop.body}</p>
@@ -57,6 +61,6 @@ export default function HealthCheck({ form, names, answer, change, later, hint }
     {outcome === 'ask' && later && <p className="health-box health-box--ask" role="status">{wording.ask}</p>}
     {!(stop && later) && agreements(form, answer).map(choice => <label className="check" key={choice.code}><input type="checkbox" checked={answer.agreed.includes(choice.code)} onChange={() => change(toggleAgreed(answer, choice.code))} />{choice.agree}</label>)}
     {picked.length > 0 && !(stop && later) && <label className="check"><input type="checkbox" checked={answer.consent} onChange={event => change({ ...answer, consent: event.target.checked })} />{wording.consent}</label>}
-    {isRegular(form) && <button type="button" className="btn--quiet btn--small" onClick={() => change(newHealthAnswer())}>Nothing has changed</button>}
+    {isRegular(form) && <button type="button" className="btn--quiet btn--small" onClick={() => change({ ...newHealthAnswer(), none: true })}>Nothing has changed</button>}
   </section>
 }

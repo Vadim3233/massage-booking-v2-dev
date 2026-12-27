@@ -1,6 +1,6 @@
 # VadMassage booking app: feature catalogue
 
-Last updated: 22 December 2026 (One-tap health check, then fixes from its first iPhone test: the booker's own name in "Who is it?", no more zooming in, a clearer example phone number).
+Last updated: 27 December 2026 (The client pages in blue, light and dark; the health question before the way to pay).
 
 This is a plain-English list of everything the app does today, grouped by area. Each entry says what the feature does, why it was built, where it was built (the pull request, or "PR", and any database change, called a "migration"), and what would need to become a **setting** if the same feature were offered to other therapists in a general app.
 
@@ -143,9 +143,9 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** the therapist's own link.
 
 ### Welcome text and "Choose your area" arrow
-- **What it does:** The first booking screen shows Vadim's photo, a short welcome (standard wording rewritten by Vadim 16 Nov 2026; he can still replace it under More, Welcome message), a gold "Premium soft tissue & massage therapy" line, and "By Vadim" as a gold signature under the heading (17 Nov 2026) and an about text he edits himself, a trust strip, and a bouncing "Choose your area" pill that scrolls down to the areas on a phone.
+- **What it does:** The first booking screen shows Vadim's photo (cut out, on light blue), a gold "By Vadim" signature, a one-line rating strip that opens, three short points with a small picture each ("I come to you", "No drive home", "Strong or gentle"; Vadim's own words, and he can still replace them with his own text under More, Welcome message), a gift card row, and a blue "Choose your area" button at the bottom of a phone that scrolls down to the areas and goes away once they are in view. An area inside the congestion zone carries a small yellow tag with the extra. An about text he edits himself sits below.
 - **Why:** A warm, personal first impression; on phones the areas were hidden below the welcome.
-- **Built in:** PR #8 (`20261021100000_welcome_content.sql`), design refresh PR #106, arrow PR #112, welcome wording PR #141, gold signature PR #142 (no migration).
+- **Built in:** PR #8 (`20261021100000_welcome_content.sql`), design refresh PR #106, arrow PR #112, welcome wording PR #141, gold signature PR #142, three points and the gift card row PR #182 (no migration).
 - **For a general app:** photo, welcome text and about text (already editable), brand colours.
 
 ### "WhatsApp me" button
@@ -661,10 +661,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 11. Look and feel
 
 ### One design for clients and Admin
-- **What it does:** One look throughout: deep navy and gold on a cool white page. The one next step (Continue, Review booking, Reserve, New booking) is a gold button with navy words; everything else you can tap is navy. Colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed navy edge. Emails, the calendar-link page and the app icon match. There is no brown (Vadim's choice, 22 Dec 2026, from four schemes shown on the real screens).
-- **Type and motion:** Playfair Display headings and Inter text, navy bands at the top of each page, colour that always comes with words, small animations under 0.4 seconds that switch off for people who ask for reduced motion. The Admin uses the same style.
+- **The client pages:** one calm design in two lightings that follows the phone's own light or dark setting. The layout, letters, main button, signature and gift card stay the same; only the page, the words and the quiet greys change. The main button is the same blue in both, everything else you can tap is a deeper (by night, lighter) blue, and choices are plain rows between thin lines instead of boxes. Gold is only for the signature, the gift card, the star and the congestion tag.
+- **The Admin:** deep navy and gold on a cool white page. The one next step (New booking) is a gold button with navy words; everything else you can tap is navy.
+- **Everywhere:** colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed navy edge on the calendar. There is no brown (Vadim's choice, 22 Dec 2026).
+- **Type and motion:** Inter throughout the client pages; Playfair Display headings in the Admin and on the vouchers. Small animations under 0.4 seconds that switch off for people who ask for reduced motion. The example in an empty box goes away as soon as the box is tapped.
 - **Why:** A warm, premium first impression, and screens that feel like one product.
-- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold in PR #182 (ADR-128). No migration.
+- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold, then the blue client pages with light and dark, in PR #182 (ADR-128, ADR-129). No migration.
 - **For a general app:** brand colours, fonts, logo and photo. All colours are named in one file (`src/index.css`), and a test checks that words stay readable, so a therapist could be offered a few ready-made schemes (deep green, sea teal and plum were drawn too).
 
 ---

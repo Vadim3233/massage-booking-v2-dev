@@ -1,5 +1,5 @@
 /* Gift vouchers: the buying page (/gift) and the voucher's own page (/gift/<code>). */
-.gift-shell { --gift-green: var(--gift-1d3b2e); --gift-gold: var(--gift-e6c47a); --gift-cream: var(--gift-fbf3e4); --gift-pick: var(--needs-rail); --gift-pick-bg: var(--gift-fff7ea); }
+.gift-shell { --gift-green: var(--gift-1d3b2e); --gift-gold: var(--gift-e6c47a); --gift-cream: var(--gift-fbf3e4); --gift-pick: var(--pick-line); --gift-pick-bg: var(--pick-bg); }
 /* The next step is gold here too, as on the booking pages. */
 .gift-shell .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: var(--shadow-action); }
 .gift-shell .btn--primary:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
@@ -78,9 +78,8 @@
 .gift-open--blush { --env: var(--gift-env-blush); --env-ink: var(--gift-env-blush-ink); --env-soft: var(--gift-env-blush-soft); }
 .gift-open--sage { --env: var(--gift-env-sage); --env-ink: var(--gift-env-sage-ink); --env-soft: var(--gift-env-sage-soft); }
 .gift-open--paper { background: var(--env); color: var(--env-ink); min-height: 100vh; position: relative; }
-.booking-shell.gift-open--paper > .brand { background: transparent; box-shadow: none; border: 0; }
 .booking-shell.gift-open--paper > .brand .brand-link, .booking-shell.gift-open--paper > .brand .brand-aside, .gift-open--paper .gift-main h1, .gift-open--paper .lede { color: var(--env-ink); }
-.booking-shell.gift-open--paper > .brand .brand-mark { border-color: var(--env-ink); color: var(--env-ink); }
+.booking-shell.gift-open--paper > .brand .brand-mark { border-color: var(--env-ink); background: transparent; color: var(--env-ink); }
 .gift-open--paper .fine, .gift-open--paper .gift-eyebrow { color: var(--env-soft); }
 .gift-open--paper .fine a, .gift-open--paper .lede a { color: var(--env-ink); }
 /* The focus ring in the paper's own dark ink, as the site's blue is faint on the sage. */

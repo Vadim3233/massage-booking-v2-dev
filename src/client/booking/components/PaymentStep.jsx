@@ -12,7 +12,7 @@ import { postcodeOf } from '../../../lib/address.js'
 import { payAfterChoice, sessionDay, shortDay } from '../payAfter.js'
 import { bookerName, sessionNames } from '../../../booking/guestNames.js'
 import HealthCheck from './HealthCheck.jsx'
-import { HEALTH_WAIT, healthButton, healthPayload, healthProblem, healthOutcome, newHealthAnswer } from '../healthCheck.js'
+import { HEALTH_WAIT, healthButton, healthPayload, healthProblem, healthOutcome, healthWaiting, newHealthAnswer } from '../healthCheck.js'
 
 // The two ways to pay sit side by side near the top of the page, so cash is as easy to find as a bank transfer.
 // For a later session (`after` is the earlier one), the bank transfer is made after that session.
@@ -30,6 +30,30 @@ function MethodChoice({ cash, locked, choose, after, waiting, cashOk = true }) {
 }
 const FIRST_VISIT_NOTE = "For your first visit, please pay by bank transfer to secure your booking. I'll confirm it as soon as the money arrives. Cash is welcome from your second visit."
 
+// The same choice before the appointment is reserved: nothing is chosen for the client, so the way they pay is always one they tapped. It can still be
+// changed on the next page, where the bank details are.
+function PayWay({ chosen, choose, cashOk }) {
+  if (cashOk === false) return <><h2 tabIndex={-1}>How you pay</h2><p className="fine">{FIRST_VISIT_NOTE}</p></>
+  return <><h2 id="pay-way-title" tabIndex={-1}>How would you like to pay?</h2>
+    <div className="pay-ways" role="group" aria-labelledby="pay-way-title">
+      <button type="button" aria-pressed={chosen === 'bank_transfer'} onClick={() => choose('bank_transfer')}>Bank transfer</button>
+      <button type="button" aria-pressed={chosen === 'cash'} onClick={() => choose('cash')}>Cash</button>
+    </div>
+    {chosen && <p className="fine">{chosen === 'cash' ? 'You pay in cash at your appointment.' : "Reserve your appointment first. Then you'll see how and when to pay."}</p>}
+  </>
+}
+
+// Takes the client to the question that is still open, with a small shake so it is seen (none when the phone asks for less motion).
+function goTo(section) {
+  if (!section) return
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  section.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })
+  section.querySelector('h2')?.focus({ preventScroll: true })
+  section.classList.remove('is-nudged')
+  void section.offsetWidth
+  section.classList.add('is-nudged')
+}
+
 export default function PaymentStep({ rules, draft, quote, quoteError, bank, api, store, finalize, held, error, chooseTimeAgain }) {
   const [acknowledged, setAcknowledged] = useState(false)
   const [termsHint, setTermsHint] = useState(false)
@@ -41,6 +65,11 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
   const [payNow, setPayNow] = useState(false)
   // The health question, asked before the appointment is reserved. `form` null: this database does not have it yet, so the page is as it was.
   const [health, setHealth] = useState({ form: undefined, failed: false, answer: newHealthAnswer(), problem: '' })
+  const [payWay, setPayWay] = useState('')
+  const question = useRef(null)
+  const payQuestion = useRef(null)
+  const problemBox = useRef(null)
+  useEffect(() => { if (health.problem) problemBox.current?.scrollIntoView({ block: 'center' }) }, [health])
   const [healthAttempt, setHealthAttempt] = useState(0)
   const healthNames = JSON.stringify(draft.sessions.map((session) => session.recipient_name?.trim() || null))
   const asking = !draft.bookingId && !draft.pending
@@ -81,16 +110,22 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
     const { form, answer } = health
     const loading = asking && form === undefined
     const outcome = form && asking ? healthOutcome(form, answer) : 'none'
+    // First the health question, then how to pay, and only then does the button reserve (Vadim, 27 Dec 2026). A request is paid for after Vadim's
+    // yes, and a gift voucher may leave nothing to pay, so neither is asked how.
+    const healthMissing = form && asking ? healthWaiting(form, answer) : ''
+    const asksPay = Boolean(form) && asking && !healthMissing && outcome !== 'ask' && outcome !== 'stop' && !freeGift
+    const chosen = payWay === draft.paymentMethod ? payWay : ''
+    const waiting = healthMissing || (asksPay && cashOk !== false && !chosen ? 'Choose how to pay' : '')
     const reserve = () => {
       if (!form || !asking) { finalize(); return }
-      const problem = healthProblem(form, answer, draft.sessions.length)
-      setHealth({ ...health, problem })
-      if (!problem) finalize(healthPayload(form, answer, draft.sessions.length))
+      if (healthMissing && Object.keys(answer.picks).length) { setHealth({ ...health, problem: healthProblem(form, answer) }); return }
+      if (waiting) { goTo(healthMissing ? question.current : payQuestion.current); return }
+      finalize(healthPayload(form, answer, draft.sessions.length))
     }
     return <><h1 tabIndex={-1}>One last <em>step</em></h1><PriceSummary quote={quote} quoteError={quoteError} retry={store.retryQuote} />
       {draft.gift && <GiftPriceLines lines={giftLines(quote)} from={draft.gift.from} />}
       {/* Said only while it is true: nothing is confirmed at once for an answer Vadim has to look at first. */}
-      {outcome !== 'stop' && outcome !== 'ask' && <p>{draft.pending ? "The connection dropped before I could tell whether your appointment was reserved. Please try again; you won't be booked twice."
+      {(draft.pending || freeGift || form === null) && outcome !== 'stop' && outcome !== 'ask' && <p>{draft.pending ? "The connection dropped before I could tell whether your appointment was reserved. Please try again; you won't be booked twice."
         : freeGift ? `Your gift voucher from ${draft.gift.from} pays for it all, so there is nothing to pay. Press the button and your appointment is confirmed.`
           : 'Reserve your appointment to receive the payment reference before making a transfer.'}</p>}
       {error && <p role="alert" className="error" ref={errorBox}>{error}</p>}
@@ -98,13 +133,13 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
         : loading ? (health.failed ? <div role="alert" className="error"><p>I couldn't load the last question. Please check your connection.</p><button type="button" className="btn--small" onClick={() => setHealthAttempt(healthAttempt + 1)}>Try again</button></div>
           : <div className="skeleton-rows" role="status"><span className="sr-only">Loading the last question…</span><span className="skeleton" /><span className="skeleton" /></div>)
           : <>
-            {form && asking && <HealthCheck form={form} names={sessionNames(draft.sessions, bookerName(draft.details))} answer={answer} change={(next) => setHealth({ ...health, answer: next, problem: '' })} later={chooseTimeAgain} />}
+            {form && asking && <div className="last-question" ref={question}><HealthCheck form={form} names={sessionNames(draft.sessions, bookerName(draft.details))} answer={answer} change={(next) => setHealth({ ...health, answer: next, problem: '' })} later={chooseTimeAgain} />
+              {health.problem && <p role="alert" className="error" ref={problemBox}>{health.problem}</p>}</div>}
             {outcome !== 'stop' && <>
               {asking && form && <p className="fine health-trust">Insured. Table and face cushion cleaned, fresh face cover and washed hands for every client. Nut-free oil if you ask.</p>}
-              {health.problem && <p role="alert" className="error">{health.problem}</p>}
-              {/* With the question on the page the button stays under it, not stuck to the bottom of the screen: nobody can say "none of these apply" before seeing them all. */}
-              <div className={asking && form ? 'action-bar action-bar--still' : 'action-bar'}><button className="btn--primary btn--lg btn--block" onClick={reserve}>{draft.pending ? 'Try again' : form ? healthButton(form, answer) : freeGift ? 'Book my appointment' : 'Reserve appointment'}</button></div>
-              <button className="btn--quiet" onClick={store.retryQuote}>Refresh price</button>
+              {asksPay && cashOk !== null && <section className="last-question last-question--pay" ref={payQuestion}><PayWay chosen={chosen} cashOk={cashOk} choose={(way) => { setPayWay(way); store.setPaymentMethod(way) }} /></section>}
+              {(error || !form) && <button className="btn--quiet" onClick={store.retryQuote}>Refresh price</button>}
+              <div className="action-bar"><button className={`btn--primary btn--lg btn--block${waiting ? ' is-waiting' : ''}`} onClick={reserve}>{draft.pending ? 'Try again' : waiting || (form ? healthButton(form, answer) : freeGift ? 'Book my appointment' : 'Reserve appointment')}</button></div>
             </>}
           </>}
     </>
