@@ -41,7 +41,8 @@ export default function ConsentPage({ client = supabase }) {
     if (!signedIn) return undefined
     let live = true
     const userId = auth.session.user.id
-    Promise.resolve(client.rpc('is_booking_admin')).then(result => { if (live && result?.data === true && !result?.error) setAdminFor(userId) }).catch(() => {})
+    // is_admin_account knows the Admin's account before its sign-in code is typed; without that update the older question is asked.
+    Promise.resolve(client.rpc('is_admin_account')).then(result => (result?.error ? client.rpc('is_booking_admin') : result)).then(result => { if (live && result?.data === true && !result?.error) setAdminFor(userId) }).catch(() => {})
     return () => { live = false }
   }, [client, signedIn, auth.session?.user?.id])
   const isAdmin = signedIn && adminFor === auth.session?.user?.id

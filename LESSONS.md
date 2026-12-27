@@ -1,6 +1,6 @@
 # VadMassage booking app: lessons learned
 
-Last updated: 22 December 2026 (fixes from the first iPhone test of the health check).
+Last updated: 27 December 2026 (live audit: alarms, two-step sign-in, test copy).
 
 `FEATURES.md` says **what** the app does. This file says **what went wrong** while building it, **why**, and the **rule** that stops it happening again. It is written for Vadim's separate therapist app: before building a feature there, read the lessons for that area here, so the new app starts with the fix instead of the bug.
 
@@ -241,6 +241,18 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Why:** the Supabase SQL Editor changes spaces, and Vadim pastes copies without comments. Big files are also over the Editor's size limit.
 - **Rule:** compare live functions after removing comments and spaces. Split large SQL into parts under about 30 KB, numbered in order, and say "safe to run again" only when it is.
 - **Where:** full SQL audit 15 Nov 2026; part files in every large PR since #133.
+
+### A test link that used the real clients
+- **What went wrong:** every update's Vercel preview link was joined to the live database. A test booking there would have been a real one.
+- **Why:** the database settings in Vercel were ticked for Production and Preview together, on the first day, before there were real clients. Nobody looked again once the app went live.
+- **Rule:** make a separate test copy before the first real client. Mark it on every page, and make a preview refuse to build if it points at the live database.
+- **Where:** PR #184, ADR-131, `docs/TEST_COPY.md`. Found in the live audit of 27 December 2026.
+
+### A half-hourly check that ran five times a day
+- **What went wrong:** the site check was believed to run every half hour. GitHub really ran it four or five times a day, with gaps of up to eight hours. The every-minute sender could also have stopped with nobody told.
+- **Why:** nobody compared the plan with the list of real runs, and the check asked only "does the door answer?", not "did the work happen?".
+- **Rule:** an alarm is not finished until you have seen it run on time and seen it go off. Every automatic job leaves a "last ran at" mark, and something outside the app watches it.
+- **Where:** PR #184, ADR-131.
 
 ## 6. Tests
 

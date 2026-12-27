@@ -33,6 +33,8 @@ jobs:
           check "Booking page"    "https://booking.vadmassage.com/"                          "200"
           check "Admin page"      "https://booking.vadmassage.com/admin"                     "200"
           # The sender and the database keep their doors locked, so a locked door (401) is how a healthy one answers.
+          # The app's own check: the every-minute sender ran, no message is stuck, and free times can be read (api/health.js).
+          check "Health check"    "https://booking.vadmassage.com/api/health"                "200"
           check "Reminder sender" "https://booking.vadmassage.com/api/dispatch-notifications" "401"
           check "Database"        "https://jxmnfwoeqglnhruadbhp.supabase.co/auth/v1/health"  "401"
           exit $failed

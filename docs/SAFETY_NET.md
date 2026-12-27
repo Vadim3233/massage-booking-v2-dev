@@ -64,6 +64,8 @@ Every half hour GitHub visits four public addresses: the booking page, the Admin
 
 It is a smoke alarm, not a guarantee. GitHub can be late by a quarter of an hour, and it cannot tell whether booking works end to end. Make sure GitHub is allowed to email you: GitHub, Settings, Notifications, Actions, "Send notifications for failed workflows only". If the site stays down you may get an email for each failed check.
 
+**In practice GitHub runs this only four or five times a day**, with gaps of up to eight hours (seen in December 2026), so it is the second line. The first is an outside checker such as UptimeRobot (free) looking at `https://booking.vadmassage.com/api/health` every five minutes. That page answers "fine" only when the database answers, the every-minute sender has run, no message is stuck and free times can be read (ADR-131).
+
 ## 3. The one-line tidy-up (you run it once)
 
 The every-minute schedule writes a log line each time, and Supabase never clears it: about 17 MB a month. This keeps the last seven days. In the Supabase SQL editor run:
@@ -79,6 +81,12 @@ Check it: `select jobname, schedule, active from cron.job order by jobname;` sho
 ## 4. Two-step sign-in (you do this, about five minutes each)
 
 A stolen login is the one thing the free plans cannot fix for you. Turn on two-step sign-in (an authenticator app or a passkey, in each service's Security or Account settings) for: **Supabase**, **Vercel**, **GitHub**, the **Google account** you use to sign in to them, the **domain registrar** where vadmassage.com is registered, **Resend**, and the **Telegram** account that owns the alerts bot. Keep the recovery codes somewhere safe that is not this PC.
+
+**The Admin itself** has two-step sign-in too: More, Two-step sign-in. Add a spare on a second phone or tablet. If every phone with the code is lost, sign in to Supabase and run this in the SQL editor of the live project. It switches two-step sign-in off, and your password works alone until you set it up again:
+
+```sql
+delete from auth.mfa_factors where user_id in (select user_id from public.admin_users);
+```
 
 ## 5. If something breaks
 
