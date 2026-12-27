@@ -8,13 +8,16 @@ import { describe, expect, it } from 'vitest'
 const here = fileURLToPath(new URL('.', import.meta.url))
 const withoutComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const index = withoutComments(readFileSync(join(here, 'index.css'), 'utf8'))
-const root = index.slice(index.indexOf(':root'), index.indexOf('}', index.indexOf(':root')))
-const tokens = Object.fromEntries([...root.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
+const read = start => Object.fromEntries([...index.slice(start, index.indexOf('}', start)).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
+const admin = read(index.indexOf(':root {'))
+// The client pages change some of them, by day and again by night (ADR-129).
+const light = { ...admin, ...read(index.indexOf(':root.client {')) }
+const dark = { ...light, ...read(index.lastIndexOf(':root.client {')) }
 
 const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
 const linear = value => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
 const luminance = hex => { const [r, g, b] = channels(hex); return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) }
-const contrast = (a, b) => { const x = luminance(tokens[a]); const y = luminance(tokens[b]); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+const contrast = (tokens, a, b) => { const x = luminance(tokens[a]); const y = luminance(tokens[b]); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
 
 const GROUNDS = ['--paper', '--surface', '--cream', '--primary-soft']
 const TEXT = [
@@ -33,11 +36,11 @@ const TEXT = [
   // The tints the Day view and the cards sit on: a card that needs the Admin, a block of time, travel, free time, a pressed pale button, the alert badge.
   ['--ink', '--needs-tint'], ['--ink-soft', '--needs-tint'], ['--muted', '--needs-tint'], ['--needs-ink', '--needs-tint'],
   ['--block-ink', '--block-bg'], ['--ink-soft', '--buffer-bg'], ['--ok-ink', '--free-bg'], ['--primary', '--primary-line'], ['--ink', '--needs-badge'],
-  ['--on-primary', '--ink'], ['--ink-soft', '--hairline'],
-  // The client booking pages: white on the terracotta main button (and pressed), and on the coloured treatment cards; the navy band's
-  // sand highlight and pale-blue second line.
-  ['--on-primary', '--action'], ['--on-primary', '--action-strong'], ['--on-primary', '--accent-ink'], ['--on-primary', '--sage-ink-soft'],
-  ['--sand-chip', '--primary'], ['--primary-line', '--primary'],
+  ['--on-primary', '--ink'], ['--ink-soft', '--hairline'], ['--on-primary', '--accent'],
+  ['--sunrise-ink', '--sunrise-low'], ['--sunrise-ink-soft', '--sunrise-low'],
+  // The main button (and pressed), and the grey one that waits for an answer. What is chosen, and the second colour for words. The congestion tag.
+  ['--on-action', '--action'], ['--on-action', '--action-strong'], ['--hold-ink', '--hold-bg'],
+  ['--ink', '--pick-bg'], ['--ink-soft', '--pick-bg'], ['--mark', '--paper'], ['--mark', '--surface'], ['--tag-ink', '--tag-bg'],
   // Edit hours: the words on a working half hour, a booking and its travel.
   ['--grid-open-ink', '--grid-open-bg'], ['--grid-open-ink', '--grid-open-line'], ['--grid-booking-ink', '--grid-booking-bg'], ['--grid-travel-ink', '--grid-travel-bg'],
   // The Admin's booking boxes: the name, time and price on the sage and sand tints (and on their pressed colour), the softer words under them, and the pill
@@ -57,22 +60,32 @@ const INTERFACE = [
   ...['--ok-rail', '--needs-rail', '--wait-rail', '--cancel-rail', '--noshow-rail', '--danger-line'].map(rail => [rail, '--surface']),
   // The rail of a sage or sand box stands out from white and from its own tint.
   ...['--sage', '--sand'].flatMap(family => [[`${family}-rail`, '--surface'], [`${family}-rail`, `${family}-bg`]]),
-  ['--primary', '--paper'],
+  ['--primary', '--paper'], ['--pick-line', '--paper'],
   // Edit hours: a changed half hour's edge, and the Day off switch when on.
   ['--grid-changed', '--surface'], ['--grid-changed', '--grid-open-bg'], ['--grid-switch-on', '--surface'],
 ]
 
-describe('the colour tokens', () => {
+// Colours only the Admin shows, so the client pages' day and night do not change them.
+const ADMIN_ONLY = /^--(grid|sunrise|block|free|buffer|needs-(tint|badge)|alert|gift)/
+const THEMES = [['the Admin', admin, () => true], ['the client pages by day', light, pair => !pair.some(name => ADMIN_ONLY.test(name))], ['the client pages by night', dark, pair => !pair.some(name => ADMIN_ONLY.test(name))]]
+
+describe('the page by night', () => {
+  it('starts a little lighter at the top, where words still read', () => {
+    for (const text of ['--ink', '--ink-soft', '--muted', '--mark', '--primary']) expect(contrast(dark, text, '--page-top'), text).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
+describe.each(THEMES)('the colour tokens of %s', (_, tokens, used) => {
   it('are all plain hex colours or shadows, with the ones the checks below rely on present', () => {
     for (const name of new Set([...TEXT, ...INTERFACE].flat())) expect(tokens[name], name).toMatch(/^#[0-9a-f]{6}$/)
   })
 
-  it.each(TEXT)('%s reads on %s (text, 4.5:1)', (text, ground) => {
-    expect(contrast(text, ground), `${text} ${tokens[text]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(4.5)
+  it.each(TEXT.filter(used))('%s reads on %s (text, 4.5:1)', (text, ground) => {
+    expect(contrast(tokens, text, ground), `${text} ${tokens[text]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(INTERFACE)('%s stands out against %s (interface part, 3:1)', (part, ground) => {
-    expect(contrast(part, ground), `${part} ${tokens[part]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(3)
+  it.each(INTERFACE.filter(used))('%s stands out against %s (interface part, 3:1)', (part, ground) => {
+    expect(contrast(tokens, part, ground), `${part} ${tokens[part]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(3)
   })
 })
 

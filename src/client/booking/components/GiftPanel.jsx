@@ -19,8 +19,8 @@ export function GiftCard({ gift, remove }) {
   </section>
 }
 
-// "Have a gift card? Enter your code": for someone holding a voucher without scanning its QR code. Since 19 Nov 2026 it sits in the navy
-// band, straight under the "Give the Gift of Wellness" card, so it is seen at once (it used to be under the areas).
+// "Have a gift card? Enter your code": for someone holding a voucher without scanning its QR code. Since 19 Nov 2026 it sits in the
+// welcome, straight under the gift card row, so it is seen at once (it used to be under the areas).
 export function GiftCodeEntry() {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState('')

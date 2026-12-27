@@ -30,10 +30,10 @@
 @keyframes busy { to { left: 100%; } }
 
 /* ---------- Type: one expressive question per screen, plain words beneath it ---------- */
-:where(.booking-shell) h1 { margin: 10px 0 8px; font: 600 clamp(30px, 8.6vw, 38px)/1.12 var(--font-display); font-variant-numeric: lining-nums; letter-spacing: -.012em; text-wrap: balance; }
-:where(.booking-shell) h1 em { font-style: italic; font-weight: 500; color: var(--primary); }
+:where(.booking-shell) h1 { margin: 10px 0 8px; font: 700 clamp(27px, 7.7vw, 32px)/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+:where(.booking-shell) h1 em { font-style: normal; color: var(--mark); }
 :where(.booking-shell) h1:focus { outline: none; }
-:where(.booking-shell) h2 { margin: 28px 0 12px; font: 600 22px/1.25 var(--font-display); font-variant-numeric: lining-nums; }
+:where(.booking-shell) h2 { margin: 28px 0 12px; font: 600 19px/1.3 var(--font-display); letter-spacing: -.02em; }
 :where(.booking-shell) h3 { margin: 20px 0 8px; font: 700 15px/1.3 var(--font-ui); }
 :where(.booking-shell) p { margin: 12px 0; }
 .lede { margin: 0 0 20px; color: var(--ink-soft); font-size: 17px; line-height: 1.55; }
@@ -67,7 +67,7 @@
 .tiles--areas .tile { flex-direction: column; align-items: flex-start; justify-content: center; }
 .tile--wide { flex-wrap: nowrap; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 18px; }
 .tile-body { display: grid; gap: 4px; min-width: 0; }
-.tile-title--display { font: 600 22px/1.2 var(--font-display); font-variant-numeric: lining-nums; }
+.tile-title--display { font: 600 19px/1.3 var(--font-display); letter-spacing: -.02em; }
 .tile-side { display: grid; justify-items: end; gap: 6px; flex-shrink: 0; }
 .tile-chevron { color: var(--muted); }
 .tiles--durations { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
@@ -214,8 +214,7 @@
 .another-session h2 { margin: 0 0 6px; font-size: 17px; color: var(--ink); }
 .another-session p { margin: 0 0 12px; }
 .another-session .fine { margin: 10px 0 0; color: var(--ink-soft); }
-.amount-card { margin: 16px 0; padding: 18px 20px; border-radius: var(--radius); background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-2); }
-.amount-card .eyebrow { color: var(--on-primary-soft); }
+.amount-card { margin: 16px 0; padding: 18px 20px; border-radius: var(--radius); background: var(--primary-soft); color: var(--ink); }
 .amount { margin: 0; font-size: 46px; line-height: 1.1; letter-spacing: -.01em; }
 .bank-list { display: grid; margin: 8px 0; }
 .bank-list > div { display: grid; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
@@ -232,7 +231,7 @@
 .wise-pay-title { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 :is(.booking-shell, .admin-shell) a.wise-button { gap: 10px; min-height: 52px; border: 2px solid var(--wise); border-radius: 999px; background: var(--wise); color: var(--wise-ink); font-weight: 700; font-size: 17px; text-decoration: none; }
 @media (hover: hover) { :is(.booking-shell, .admin-shell) a.wise-button:hover { background: var(--wise-hover); border-color: var(--wise-hover); } }
-:is(.booking-shell, .admin-shell) a.wise-button:focus-visible { outline: 3px solid var(--wise-ink); outline-offset: 3px; }
+:is(.booking-shell, .admin-shell) a.wise-button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .wise-pay .fine { margin-top: 8px; }
 .steps-list { margin: 8px 0 0; padding-left: 22px; }
 .steps-list li { margin: 6px 0; }
@@ -319,24 +318,21 @@
 .privacy-note { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
 
 /* Design refresh, stage 1 (see the style gallery). Only how things look; nothing here changes what a step does.
-   - The header is a navy band across the screen, so every step opens with the brand colour.
-   - Choices are see-through: an outline on the page instead of a white card with a shadow. The chosen one keeps its powder-blue tint.
+   - The header is plain on the page (ADR-129), with the round VM mark filled in the brand colour.
    - Areas are a list, one per row, with a chevron, rather than a two-column grid.
-   - Times are rounded pills.
-   The edges of anything tapped stay --control-border, so they still stand out (3:1) as theme.test.js asks. No new motion: AGENTS.md. */
-.booking-shell > .brand { margin-bottom: 4px; padding: 14px 0 12px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
+   No new motion: AGENTS.md. */
+.booking-shell > .brand { padding: 14px 0 12px; color: var(--ink); }
 .booking-shell > .brand .brand-link,
-.booking-shell > .brand .brand-aside { color: var(--on-primary); }
-.booking-shell > .brand .brand-mark { border-color: var(--on-primary); background: transparent; color: var(--on-primary); }
-.booking-shell > .brand .btn--quiet { color: var(--on-primary); }
-.booking-shell > .brand .btn--quiet:not(:disabled):hover,
-.booking-shell > .brand .brand-actions .btn--quiet[aria-expanded='true'] { background: var(--on-dark-wash); }
-.booking-shell > .brand :focus-visible { outline-color: var(--on-primary); }
+.booking-shell > .brand .brand-aside,
+.booking-shell > .brand .btn--quiet { color: var(--ink); }
+.booking-shell > .brand .brand-mark { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 
 .welcome-hero { display: flex; align-items: center; gap: 16px; }
 .welcome-hero h1 { margin-bottom: 0; }
 .welcome-hero > div { min-width: 0; }
-.welcome-photo { flex: none; width: 88px; height: 88px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--surface), 0 0 0 4.5px var(--primary-line), var(--shadow-1); }
+/* The photo is cut out (public/vadim-cutout.webp), so the light blue behind Vadim is set here. */
+.welcome-photo, .ticket-with img { background: radial-gradient(circle at 50% 40%, var(--photo-near), var(--photo-far)); }
+.welcome-photo { flex: none; width: 92px; height: 92px; border-radius: 50%; object-fit: cover; }
 @media (width <= 359px) { .welcome-photo { width: 64px; height: 64px; } }
 
 .tile { background: transparent; box-shadow: none; }
@@ -351,72 +347,57 @@
 
 /* Design refresh, stage 2. */
 
-/* The main button on the client pages is terracotta (--action), so the next step stands out from the navy. The Admin keeps navy. */
-.booking-flow .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-primary); box-shadow: var(--shadow-action); }
-.booking-flow .btn--primary:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
+/* The one next step on the client pages has a colour of its own (--action: blue with navy words, day and night). The Admin keeps navy. */
+.booking-shell .btn--primary:not(.gift-book) { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: var(--shadow-action); }
+.booking-shell .btn--primary:not(.gift-book, :disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
 
-/* The welcome: the header, the progress line and the introduction run together as one navy band, with Vadim's photo in it. */
-.booking-shell > .brand { margin-bottom: 0; }
-.booking-main.is-banded .stepper,
-.booking-main.is-banded .busy-bar { margin: 0; background: var(--primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.booking-main.is-banded .stepper { padding: 2px 0 6px; }
-.booking-main.is-banded .progress-summary { color: var(--primary-line); }
-.booking-main.is-banded .progress-bar span { background: var(--on-dark-wash); }
-.booking-main.is-banded .progress-bar .current { background: var(--sand-chip); }
-.welcome-band { margin-bottom: 18px; padding: 4px 0 22px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.welcome-band .eyebrow { margin-top: 10px; color: var(--primary-line); }
-.welcome-band h1 { color: var(--on-primary); }
-.welcome-band h1 em { color: var(--sand-chip); }
-.welcome-band .lede { margin-bottom: 0; color: var(--primary-line); }
-.welcome-band :focus-visible { outline-color: var(--on-primary); }
-.welcome-band .welcome-photo { box-shadow: 0 0 0 3px var(--sand-chip), var(--shadow-2); }
-/* Vadim's design (17 Nov 2026): a gold line between dashes, a bolder gold "comes to you" and his signature in gold beneath. */
-.welcome-band .welcome-eyebrow { display: flex; align-items: center; gap: 5px; color: var(--sand-chip); font-size: clamp(8px, 2.4vw, 12px); letter-spacing: .03em; white-space: nowrap; }
+/* The welcome, plain on the page. */
+.booking-shell .stepper .back { color: var(--ink); }
+.welcome-band { margin-bottom: 18px; padding: 4px 0 6px; }
+.welcome-band .eyebrow { margin-top: 10px; }
+.welcome-band .lede { margin-bottom: 0; }
+/* Vadim's design (17 Nov 2026): a line between dashes, a bolder "comes to you" and his signature in gold beneath. */
+.welcome-band .welcome-eyebrow { display: flex; align-items: center; gap: 5px; color: var(--mark); font-size: clamp(8px, 2.4vw, 12px); letter-spacing: .03em; white-space: nowrap; }
 .welcome-band .welcome-eyebrow::before,
 .welcome-band .welcome-eyebrow::after { content: ''; flex: none; width: 8px; height: 1.5px; background: currentColor; }
 .welcome-band h1 em { font-weight: 600; }
-.welcome-signature { display: block; width: min(100%, 250px); height: auto; margin: 2px 0 12px auto; }
+.welcome-signature { display: block; width: min(100%, 250px); height: auto; margin: 2px 0 12px auto; filter: var(--signature-filter); }
 
 /* The trust strip: one line until tapped. */
-.trust { margin-top: 16px; border: 1px solid var(--on-dark-wash-strong); border-radius: var(--radius); background: var(--on-dark-wash); }
-.trust > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; }
+.trust { margin-top: 16px; border-block: 1px solid var(--line); }
+.trust > summary { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 600; }
 .trust > summary::-webkit-details-marker { display: none; }
-.trust > summary .icon { color: var(--sand-chip); flex-shrink: 0; }
+.trust > summary .icon { color: var(--star); flex-shrink: 0; }
 .trust > summary::after { content: ''; margin-left: auto; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--dur) var(--ease); }
 .trust[open] > summary::after { transform: rotate(-135deg); }
-.trust-body { display: grid; gap: 12px; padding: 0 14px 14px; }
+.trust-body { display: grid; gap: 12px; padding: 0 2px 14px; }
 .trust-words { margin: 0; font: italic 500 17px/1.4 var(--font-display); }
-.trust-words span { display: block; margin-top: 4px; font: 400 13px/1.4 var(--font-ui); font-style: normal; color: var(--primary-line); }
+.trust-words span { display: block; margin-top: 4px; font: 400 13px/1.4 var(--font-ui); font-style: normal; color: var(--muted); }
 .trust-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.trust-tags li { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--on-dark-wash); color: var(--sand-chip); font-size: 12px; font-weight: 600; }
+.trust-tags li { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--ink-soft); font-size: 12px; font-weight: 600; }
 .trust-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
 .trust-links a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 700; text-decoration: none; }
-.trust-links a:first-child { background: var(--surface); color: var(--primary-strong); }
-.trust-links a:last-child { border: 1px solid var(--on-primary); color: var(--on-primary); }
+.trust-links a:first-child { background: var(--primary); color: var(--on-primary); }
+.trust-links a:last-child { border: 1px solid var(--primary); color: var(--primary); }
 
-/* Gift vouchers: a large ivory card at the bottom of the navy band, its picture on top (public/gift-card.webp), then the words and a gold
-   button. The whole card is the link (Show/Hide in Admin › Gift vouchers). */
-.welcome-gift { display: block; margin: 18px 0 0; overflow: hidden; border: 1.5px solid var(--gift-d9b25c); border-radius: var(--radius-lg); background: var(--gift-ivory); color: var(--ink); text-align: center; text-decoration: none; box-shadow: 0 0 0 3px var(--gift-ring), var(--shadow-2); transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.welcome-gift:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--gift-ring-strong), 0 4px 10px var(--gift-lift-near), 0 18px 36px var(--gift-lift-far); }
-.welcome-gift:active { transform: scale(.985); }
-.welcome-band .welcome-gift:focus-visible { outline: 3px solid var(--sand-chip); outline-offset: 3px; }
-.welcome-gift-picture { display: block; width: 100%; height: auto; aspect-ratio: 720 / 371; object-fit: cover; -webkit-mask-image: linear-gradient(var(--gift-mask) 82%, transparent); mask-image: linear-gradient(var(--gift-mask) 82%, transparent); }
-.welcome-gift-text { display: grid; justify-items: center; gap: 6px; padding: 6px 20px 22px; }
-.welcome-gift-text strong { font: italic 600 clamp(23px, 6.6vw, 30px)/1.15 var(--font-display); color: var(--ink); }
-.welcome-gift-text > span { max-width: 32ch; color: var(--ink-soft); font-size: 16px; line-height: 1.4; }
-.welcome-gift-text .welcome-gift-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: min(100%, 320px); max-width: none; min-height: 52px; margin-top: 10px; border-radius: var(--radius-pill); background: linear-gradient(180deg, var(--gift-e2c27a), var(--gift-d9b25c) 55%, var(--gift-b8913f)); color: var(--ink); font-size: 17px; font-weight: 700; box-shadow: 0 1px 0 var(--gift-gloss) inset, 0 3px 8px var(--gift-button-shadow); }
-@media (prefers-reduced-motion: reduce) { .welcome-gift, .welcome-gift:hover, .welcome-gift:active { transform: none; transition: none; } }
+/* Gift vouchers: one row between thin lines, with a corner of the card's own picture (public/gift-card.webp). The whole row is the link (Show/Hide in
+   Admin › Gift vouchers). */
+.welcome-gift { display: flex; align-items: center; gap: 14px; margin: 18px 0 0; padding: 14px 2px; border-block: 1px solid var(--line); color: var(--ink-soft); font-size: 14px; line-height: 1.4; text-decoration: none; }
+@media (hover: hover) { .welcome-gift:hover { background: var(--primary-soft); } }
+.welcome-gift-picture { flex: none; width: 76px; height: 60px; border-radius: 12px; background: url('/gift-card.webp') 18% 42% / 172px auto no-repeat; }
+.welcome-gift-text { flex: 1; min-width: 0; }
+.welcome-gift-text strong { display: block; color: var(--ink); font: 600 19px/1.3 var(--font-display); letter-spacing: -.02em; }
+.welcome-gift .icon { flex: none; margin-right: 4px; color: var(--mark); }
 
-/* Treatments: each card its own colour from the palette (navy, terracotta, sage), white words on it. */
-.tiles--treatments .tile { --card: var(--primary); border-color: var(--card); background: var(--card); color: var(--on-primary); box-shadow: var(--shadow-1); }
-.tiles--treatments .tile:nth-child(3n+2) { --card: var(--accent-ink); }
-.tiles--treatments .tile:nth-child(3n) { --card: var(--sage-ink-soft); }
-.tiles--treatments .tile:hover,
-.tiles--treatments .tile:active { border-color: var(--card); background: var(--card); box-shadow: var(--shadow-2); }
-.tiles--treatments .tile-note,
-.tiles--treatments .tile-chevron { color: var(--on-primary); }
+/* What a visit from Vadim is like, in three short points (his words and choice, 27 Dec 2026). */
+.welcome-points { display: grid; gap: 14px; margin: 14px 0 4px; padding: 0; list-style: none; }
+.welcome-points li { display: flex; gap: 14px; color: var(--ink-soft); font-size: 15px; line-height: 1.4; }
+.welcome-points .icon { flex: none; margin-top: 1px; color: var(--mark); }
+.welcome-points span { text-wrap: balance; }
+.welcome-points strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
 
-/* Days with free times are sage; the chosen day stays navy. */
+/* Days with free times are sage; the chosen day stays navy. This and the tints below show in the Admin's picker; the client pages have no boxes
+   (see "No boxes" at the end of this file). */
 .dtp .daychip[data-free=yes]:not([aria-pressed=true]) { border-color: var(--sage-rail); background: var(--sage-bg); }
 
 /* Times are tinted by part of the day: morning sage, afternoon sand, evening powder blue. Their edges stay --control-border. */
@@ -428,24 +409,9 @@
 .slot-part[data-part=evening] .slot-group { color: var(--primary-strong); }
 
 /* A total rolls in when it changes (its element is re-keyed on the amount). */
-.roll { display: inline-block; animation: roll 320ms var(--ease) both; }
+.roll { display: inline-block; animation: roll 500ms var(--ease) both; }
 @keyframes roll { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .roll { animation: none; } .trust > summary::after { transition: none; } }
-
-/* Design refresh, stage 3: the navy band carries each step's heading on the first four steps (Area, Treatment, People & length, Time),
-   so every one of them opens with the brand colour. Review, Details and Payment stay calm on the page. If an error sits between the
-   progress line and the heading, the heading stays on the page instead. */
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child,
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child + .lede { margin: 0; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child { padding: 10px 0 8px; }
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child em { color: var(--sand-chip); }
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child:focus-visible { outline-color: var(--on-primary); }
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child + .lede { padding-bottom: 22px; margin-bottom: 18px; color: var(--primary-line); }
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child:not(:has(+ .lede)) { padding-bottom: 22px; margin-bottom: 18px; }
-.booking-main.is-banded .stepper .back { color: var(--on-primary); }
-.booking-main.is-banded .stepper .back:not(:disabled):hover { background: var(--on-dark-wash); }
-.booking-main.is-banded .stepper :focus-visible { outline-color: var(--on-primary); }
-.booking-main.is-banded .progress-bar .done { background: var(--on-primary); }
 
 /* How many people: a number badge on each option, filled navy when it is the one chosen. */
 .tile--people { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; }
@@ -486,7 +452,7 @@
 
 /* A total rolls in character by character. */
 .rolling { display: inline-flex; overflow: hidden; vertical-align: bottom; }
-.roll-digit { display: inline-block; white-space: pre; animation: roll 220ms var(--ease) both; }
+.roll-digit { display: inline-block; white-space: pre; animation: roll 450ms var(--ease) both; }
 
 /* "Booked": the circle is drawn, then the tick (0.4 s in all). */
 .success-mark--drawn { animation: none; }
@@ -499,34 +465,18 @@
 /* The length Vadim recommends: a sand label above the title. It is not the highlight (that is the length chosen last time). */
 .recommended-tag { justify-self: start; padding: 2px 9px; border-radius: var(--radius-pill); background: var(--sand-chip); color: var(--sand-ink); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 
-/* The heading and the line under it are two blocks of the band; the heading's band reaches 2px into the next one so no seam shows. */
-.booking-main.is-banded:not(:has(> .error)) .screen > h1:first-child { clip-path: inset(0 -100vmax -2px); position: relative; z-index: 1; }
-
-/* The navy band is made of several blocks (header, progress line, welcome or heading). Each reaches 2px into the next, so no light seam shows. */
-.booking-shell > .brand,
-.booking-main.is-banded .stepper { position: relative; z-index: 1; clip-path: inset(0 -100vmax -2px); }
 /* The trust strip stays on one line. */
 .trust > summary { white-space: nowrap; }
 .trust > summary .trust-line { overflow: hidden; text-overflow: ellipsis; }
 
 /* Design refresh, stage 5: the last steps, calm but warm. */
 
-/* Review: the appointment card reads like a ticket, its date and time on a navy strip. (The summary card on Payment and the
-   confirmation, .ticket--summary, keeps its own look.) */
-.ticket:not(.ticket--summary) .ticket-head { padding: 16px 12px 18px 16px; background: var(--primary); color: var(--on-primary); }
-.ticket:not(.ticket--summary) .ticket-head .eyebrow { color: var(--primary-line); }
-.ticket:not(.ticket--summary) .ticket-when,
-.ticket:not(.ticket--summary) .ticket-time { color: var(--on-primary); }
-.ticket:not(.ticket--summary) .ticket-time span { color: var(--primary-line); }
-.ticket:not(.ticket--summary) .ticket-head .btn--quiet { color: var(--on-primary); }
-.ticket:not(.ticket--summary) .ticket-head .btn--quiet:not(:disabled):hover { background: var(--on-dark-wash); }
-.ticket:not(.ticket--summary) .ticket-head :focus-visible { outline-color: var(--on-primary); }
-.ticket-sentence { display: grid; justify-items: start; gap: 2px; padding: 12px 16px 6px; background: var(--primary-soft); }
+.ticket-sentence { display: grid; justify-items: start; gap: 2px; padding: 12px 16px 6px; }
 .ticket-sentence p { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.45; }
 .ticket-rows { border-top: 0; }
 .ticket-rows .btn--quiet { font-size: 14px; font-weight: 600; padding-inline: 8px; }
-.ticket-with { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--hairline); background: var(--cream); color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
-.ticket-with img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--surface); }
+.ticket-with { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+.ticket-with img { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 .ticket-with strong { color: var(--ink); }
 
 /* Preferences and extras: see-through like the other choices; an extra's price sits in a sand chip. */
@@ -539,20 +489,18 @@
 .trip-pill > * + *::before { content: '·'; margin-right: 10px; color: var(--primary); }
 .trip-pill b { font-family: var(--font-display); font-size: 16px; }
 
-/* The "Choose your area" hint: a navy pill at the bottom of the screen while the areas are still out of sight, with a slow, soft bounce on the arrow. */
+/* The "Choose your area" button at the bottom of the screen while the areas are still out of sight: the page's one next step, so it looks like it. */
 .section-title { scroll-margin-top: 16px; }
-.scroll-hint { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 5; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 18px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-2); font: 600 15px/1.2 var(--font-ui); cursor: pointer; transform: translateX(-50%); animation: scroll-hint-in var(--dur) var(--ease) both; }
-.scroll-hint:not(:disabled):hover { background: var(--primary-strong); }
-.scroll-hint:focus-visible { outline-color: var(--sand-chip); }
-.scroll-hint-arrow { color: var(--sand-chip); animation: scroll-hint-bounce 1.8s ease-in-out infinite; }
-@keyframes scroll-hint-bounce { 0%, 55%, 100% { transform: translateY(0); } 25% { transform: translateY(4px); } 40% { transform: translateY(1px); } }
-@keyframes scroll-hint-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .scroll-hint, .scroll-hint-arrow { animation: none; } }
+.scroll-hint { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; padding: 32px 16px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(var(--paper-clear), var(--paper) 26px); pointer-events: none; animation: scroll-hint-in var(--dur) var(--ease) both; }
+.scroll-hint button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 552px; min-height: 56px; border: 0; border-radius: var(--radius-sm); background: var(--action); color: var(--on-action); font: 600 17px/1.2 var(--font-ui); cursor: pointer; pointer-events: auto; }
+.scroll-hint button:hover { background: var(--action-strong); }
+@keyframes scroll-hint-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scroll-hint { animation: none; } }
 
 /* A special-price offer's link (/offer/<code>): the offer at the top, in the gold of something worth noticing. */
 .offer-card { display: grid; gap: 10px; margin: 0 0 22px; padding: 18px; border: 1.5px solid var(--sand-line); border-radius: var(--radius); background: var(--sand-bg); color: var(--sand-ink); }
 .offer-card h1 { margin: 0; color: var(--ink); }
-.offer-card h1 em { color: var(--accent-ink); }
+.offer-card h1 em { color: var(--mark); }
 .offer-card p { margin: 0; }
 .offer-tag { display: inline-flex; align-items: center; gap: 6px; width: fit-content; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--sand-chip); color: var(--sand-ink); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .offer-when { font-weight: 600; color: var(--ink); }
@@ -575,15 +523,15 @@
 .gift-card-tag { font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 600; color: var(--gift-e6c47a) !important; }
 .booking-shell .gift-card .btn--quiet { color: var(--gift-e6c47a); padding-inline: 0; }
 .gift-code-box { margin: 14px 0 4px; }
-/* "Have a gift card? Enter your code" in the navy band, under the gift card. */
+/* "Have a gift card? Enter your code" under the gift card. */
 .gift-code-entry { margin-top: 14px; text-align: center; }
-.gift-code-open { min-height: 44px; padding: 8px 14px; border: 0; background: none; color: var(--on-primary); font: inherit; font-size: 15px; cursor: pointer; }
-.gift-code-open span { color: var(--gift-e2c27a); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.gift-code-open:focus-visible { outline: 2px solid var(--gift-e2c27a); outline-offset: 2px; border-radius: 8px; }
+.gift-code-open { min-height: 44px; padding: 8px 14px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.gift-code-open span { color: var(--mark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.gift-code-open:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 8px; }
 .gift-code-entry form { display: grid; gap: 10px; max-width: 360px; margin: 0 auto; text-align: left; }
-.gift-code-entry .field { display: grid; gap: 6px; color: var(--on-primary); font-size: 14px; }
-.gift-code-entry input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--primary-line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 17px; text-transform: uppercase; letter-spacing: .08em; }
-.btn--gift { min-height: 48px; border: 0; border-radius: 999px; background: linear-gradient(180deg, var(--gift-e2c27a), var(--gift-d9b25c) 55%, var(--gift-b8913f)); color: var(--primary-strong); font-weight: 700; }
+.gift-code-entry .field { display: grid; gap: 6px; color: var(--ink); font-size: 14px; }
+.gift-code-entry input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 17px; text-transform: uppercase; letter-spacing: .08em; }
+.btn--gift { min-height: 48px; border: 0; border-radius: 999px; background: linear-gradient(180deg, var(--gift-e2c27a), var(--gift-d9b25c) 55%, var(--gift-b8913f)); color: var(--gift-navy-deep); font-weight: 700; }
 .btn--gift:disabled { opacity: .55; }
 .gift-give { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .gift-prices { margin-top: 8px; }
@@ -601,7 +549,7 @@
 .health-ask { margin-top: 12px; padding: 14px; border-radius: var(--radius); background: var(--primary-soft); }
 .health-ask p { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
 .health .preference-chip { padding-block: 9px; font-size: 15px; text-align: left; }
-.health .preference-chip:not([aria-pressed=true]) { background: var(--surface); }
+
 .health-told { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .health-told li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 4px 0; border-bottom: 1px solid var(--hairline); }
 .health-told li > span { flex: 1 1 0; min-width: 0; }
@@ -615,3 +563,134 @@
 .health-box--stop { background: var(--accent-soft); color: var(--ink); }
 .health-trust { margin-top: 14px; }
 .account-health .btn--primary { margin-top: 14px; }
+
+/* ---------- No boxes (ADR-129, Vadim 27 Dec 2026) ----------
+   Every choice is plain words between thin lines: areas, treatments, people, lengths, your bookings, days and times. Only what is chosen gets a
+   shape: a blue line round the time or row, a filled day. Words and a chevron say "tap me", so there is no 3:1 outline here to check.
+   Scoped to the client pages: the Admin's own day and time picker keeps its outlines. */
+.booking-shell .tiles { gap: 0; border-top: 1px solid var(--line); }
+.booking-shell .tile { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 2px; }
+.booking-shell .tiles--areas .tile { padding-right: 34px; }
+.booking-shell .tiles--areas .tile::after { right: 14px; border-color: var(--mark); }
+.booking-shell .tile-chevron { color: var(--mark); }
+.booking-shell .tile[aria-pressed=true] { padding-inline: 12px; border-radius: var(--radius); background: var(--pick-bg); box-shadow: inset 0 0 0 1.5px var(--pick-line); }
+.booking-shell .tile[aria-pressed=true] .tile-note { color: var(--ink-soft); }
+.booking-shell .account-list { gap: 0; border-top: 1px solid var(--line); }
+@media (hover: hover) { .booking-shell .tile:not(:disabled, [aria-pressed=true]):hover { border-color: var(--line); background: var(--primary-soft); box-shadow: none; transform: none; } }
+
+.booking-shell .count-badge,
+.booking-shell .length-figure,
+.booking-shell .tile--people[aria-pressed=true] .count-badge,
+.booking-shell .tile--length[aria-pressed=true] .length-figure { background: transparent; color: var(--mark); }
+.booking-shell .tile--length:disabled .length-figure { background: transparent; color: var(--muted); }
+.booking-shell .recommended-tag { padding: 0; background: transparent; color: var(--mark); }
+
+.booking-shell .dtp .daychip:not([aria-pressed=true]) { border-color: transparent; background: transparent; }
+.booking-shell .dtp .slots button { border-color: transparent; }
+.booking-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]) { background: transparent; color: var(--ink); }
+@media (hover: hover) {
+  .booking-shell .dtp .daychip:not([aria-pressed=true]):hover,
+  .booking-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]):hover { background: var(--primary-line); }
+}
+.booking-shell .dtp .slots button[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); color: var(--ink); box-shadow: none; }
+.booking-shell .slot-part .slot-group { color: var(--ink); }
+/* A full time: quieter words with a line through them; the small bell stays. */
+.booking-shell .dtp .slots button.slot-faded:not(.is-asked):not([aria-pressed=true]) { border-color: transparent; background: transparent; text-decoration: line-through; }
+.booking-shell .dtp .daychip[aria-pressed=true] { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: none; }
+.booking-shell .dtp .daychip[aria-pressed=true] .daychip-dow { color: var(--on-action); }
+.booking-shell .dtp .daychip[aria-pressed=true] .daychip-dot { background: transparent; }
+.booking-shell .dtp .daychip[data-free=yes][aria-pressed=true] .daychip-dot { background: var(--on-action); }
+
+.booking-shell .ticket:not(.ticket--summary) { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.booking-shell .ticket:not(.ticket--summary) :is(.ticket-head, .ticket-sentence, .ticket-with) { padding-inline: 0; }
+.booking-shell .ticket-sentence .btn--quiet { margin-left: -10px; }
+.booking-shell .ticket-rows > div { padding-inline: 0; border-top: 1px solid var(--line); }
+.booking-shell :is(.ticket-head, .ticket-rows) .btn--quiet { margin-right: -8px; }
+.booking-flow .more { border-width: 1px 0; border-radius: 0; }
+.booking-flow .more + .more { margin-top: -13px; }
+.booking-flow .more > summary,
+.booking-flow .more-body { padding-inline: 2px; }
+.booking-shell .ticket-rows .btn--quiet,
+.booking-shell .ticket-head .btn--quiet,
+.booking-shell .ticket-sentence .btn--quiet { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 4px; }
+/* An area inside the congestion zone: the extra is on the row, before it is chosen. */
+.booking-shell .tiles--areas .tile { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; }
+.booking-shell .tiles--areas .tile-title { flex: 1; font-size: 16px; }
+.booking-shell .area-tag { flex: none; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--tag-bg); color: var(--tag-ink); font-size: 12.5px; font-weight: 600; }
+/* Boxes to type in: a line to write on. The line turns blue and thicker in the box being typed in. */
+.booking-shell :where(label, .field) > :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea) { padding-inline: 0; border-width: 0 0 1.5px; border-radius: 0; background-color: transparent; font-weight: 400; }
+.booking-shell :where(label, .field) > :is(input:not([type=checkbox], [type=radio], [type=file]), select, textarea):focus-visible { outline: none; border-color: var(--mark); box-shadow: 0 1.5px 0 var(--mark); }
+.booking-shell .two-columns { gap: 16px; }
+.booking-shell .action-bar .btn--lg { border-radius: var(--radius-sm); }
+
+/* Extras: a row each, like every other choice. */
+.booking-shell .addon { margin: 0; padding: 14px 2px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.booking-shell .addon:has(input:checked) { padding-inline: 12px; border-color: transparent; border-radius: var(--radius); background: var(--pick-bg); box-shadow: inset 0 0 0 1.5px var(--pick-line); }
+.booking-shell .addon-price { padding: 0; background: none; color: var(--ink); font-size: 15px; }
+.booking-shell .welcome-note { padding: 0 2px; background: none; }
+.booking-shell .progress-bar .current { background: var(--primary); }
+/* Prices are words to read, not something to tap. */
+.booking-shell :is(.tile-price, .prices-total dd, .action-summary b.figure, .summary-total .figure) { color: var(--ink); }
+/* A main button that cannot be pressed yet is grey, not a washed-out blue. */
+.booking-shell .btn--primary:not(.gift-book):disabled { border-color: var(--hold-bg); background: var(--hold-bg); color: var(--hold-ink); opacity: 1; }
+
+/* The two ways to pay after reserving, and every small choice: pale until chosen. */
+.booking-shell .tiles--methods { gap: 8px; border-top: 0; }
+.booking-shell .tiles--methods .tile { padding: 12px 14px; border: 0; border-radius: var(--radius-sm); background: var(--cream); }
+.booking-shell .tiles--methods .tile[aria-pressed=true] { background: var(--pick-bg); }
+.booking-shell .tiles--methods .tile .tile-note { color: var(--ink-soft); }
+.booking-shell :is(.preference-chip, .chip-choice, .none-suit-choice) { border-color: transparent; background: var(--cream); color: var(--ink); }
+.booking-shell :is(.preference-chip, .chip-choice, .none-suit-choice)[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); color: var(--ink); }
+.booking-shell .health-ask { padding: 14px 0 4px; background: none; }
+/* What you read, rather than choose, has no box either: a line above it is enough. */
+.booking-shell :is(.panel, .telegram-box:not([data-state=linked]), .ticket--summary) { padding: 18px 0 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+.booking-shell .terms,
+.booking-shell .terms:has(input:checked) { padding: 12px 0; border: 0; background: none; }
+.booking-shell .faq-item { margin: 0; border-width: 0 0 1px; border-radius: 0; background: none; }
+.booking-shell .faq-item > summary { padding-inline: 2px; }
+.booking-shell .faq-answer { padding-inline: 2px; }
+
+/* ---------- The last step: the question first, then how to pay, then the button turns blue (Vadim, 27 Dec 2026) ----------
+   Until then the button is grey, says what is missing, and a tap goes there. It is a working button, never a dead one. */
+.booking-shell .action-bar .btn--primary.is-waiting,
+.booking-shell .action-bar .btn--primary.is-waiting:not(:disabled):hover { border-color: var(--hold-bg); background: var(--hold-bg); color: var(--hold-ink); }
+.booking-shell .health-tile { border-color: transparent; background: var(--cream); }
+.booking-shell .health-tile[data-picked],
+.booking-shell .health-tile[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); }
+.booking-shell .health-changed button { border-color: transparent; background: var(--cream); color: var(--ink); }
+.booking-shell .health-changed button[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); }
+.health-thanks { margin: 14px 0 0; color: var(--ok-ink); font-weight: 600; }
+.pay-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.booking-shell .pay-ways button { min-height: 52px; border-color: transparent; border-radius: var(--radius-sm); background: var(--cream); color: var(--ink); }
+.booking-shell .pay-ways button[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); }
+.last-question { scroll-margin-block: 20px 150px; }
+.last-question h2 { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* On every step the choices come in one after another, unhurried: a massage is a calm thing, so this should feel like it (Vadim, 27 Dec 2026,
+     twice: "still a bit too fast"). About a second and a half in all. Each can be tapped from the start. */
+  .health-tile,
+  .booking-flow .tiles .tile,
+  .booking-shell .dtp .slots button { animation: come-in 900ms cubic-bezier(.3, .1, .2, 1) backwards; }
+  .health-tile:nth-child(2) { animation-delay: 100ms; } .health-tile:nth-child(3) { animation-delay: 200ms; } .health-tile:nth-child(4) { animation-delay: 300ms; } .health-tile:nth-child(5) { animation-delay: 400ms; } .health-tile:nth-child(6) { animation-delay: 500ms; } .health-tile:nth-child(7) { animation-delay: 600ms; } .health-tile:nth-child(8) { animation-delay: 700ms; }
+  .booking-flow .tiles .tile:nth-child(2) { animation-delay: 200ms; } .booking-flow .tiles .tile:nth-child(3) { animation-delay: 400ms; }
+  .booking-flow .tiles .tile:nth-child(n+4) { animation-delay: 600ms; }
+  .booking-shell .dtp .slots button:nth-child(2) { animation-delay: 75ms; } .booking-shell .dtp .slots button:nth-child(3) { animation-delay: 150ms; } .booking-shell .dtp .slots button:nth-child(4) { animation-delay: 225ms; } .booking-shell .dtp .slots button:nth-child(5) { animation-delay: 300ms; } .booking-shell .dtp .slots button:nth-child(6) { animation-delay: 375ms; } .booking-shell .dtp .slots button:nth-child(7) { animation-delay: 450ms; } .booking-shell .dtp .slots button:nth-child(8) { animation-delay: 525ms; } .booking-shell .dtp .slots button:nth-child(9) { animation-delay: 600ms; }
+  .booking-shell .dtp .slots button:nth-child(n+10) { animation-delay: 675ms; }
+  /* The areas are usually below the screen when the page opens, so each comes in as it is scrolled to, where the browser can do that.
+     (block 0px: from the very bottom edge. Left out, the page's scroll-padding would keep areas already on the screen unseen.) */
+  @supports (animation-timeline: view()) {
+    .booking-flow .tiles--areas .tile { animation: come-in linear both; animation-delay: 0s; animation-timeline: view(block 0px); animation-range: entry 0% entry 130%; }
+  }
+  .last-question--pay > * { animation: come-in 900ms cubic-bezier(.3, .1, .2, 1) backwards; }
+  /* A screen that is being left fades away first (LEAVE_MS in BookingFlow.jsx). */
+  .screen.is-leaving { animation: leave 350ms ease both; pointer-events: none; }
+  /* A press is soft too: no spring. */
+  .booking-shell :is(.btn--primary, .tile, .chip-choice),
+  .booking-shell .dtp :is(.daychip, .slots button) { transition-duration: var(--dur-fast); transition-timing-function: var(--ease); }
+  .booking-shell :is(.btn--primary, .tile, .chip-choice):not(:disabled):active,
+  .booking-shell .dtp :is(.daychip, .slots button):not(:disabled):active { transform: scale(.98); }
+  .last-question.is-nudged { animation: nudge 600ms ease; }
+}
+@keyframes come-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes leave { to { opacity: 0; } }
+@keyframes nudge { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }

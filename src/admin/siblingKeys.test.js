@@ -39,4 +39,10 @@ describe('React keys of parts side by side', () => {
     expect(page).toContain('<ClientPaymentReminder key={`reminder-${client.id}`}')
     expect(page).toContain('<CashTrust key={`cash-${client.id}`}')
   })
+
+  it('the times of a day do not share the plain date key with the "None of these suit me" part under them', () => {
+    const picker = readFileSync(join(src, 'client', 'booking', 'components', 'DayTimePicker.jsx'), 'utf8')
+    expect(picker).toContain('<div key={`times-${viewDate}`} role="group"')
+    expect(picker).not.toContain('key={viewDate}')
+  })
 })

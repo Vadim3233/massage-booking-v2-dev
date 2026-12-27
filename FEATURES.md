@@ -1,6 +1,6 @@
 # VadMassage booking app: feature catalogue
 
-Last updated: 22 December 2026 (One-tap health check, then fixes from its first iPhone test: the booker's own name in "Who is it?", no more zooming in, a clearer example phone number).
+Last updated: 27 December 2026 (The client pages in blue, light and dark; the health question before the way to pay).
 
 This is a plain-English list of everything the app does today, grouped by area. Each entry says what the feature does, why it was built, where it was built (the pull request, or "PR", and any database change, called a "migration"), and what would need to become a **setting** if the same feature were offered to other therapists in a general app.
 
@@ -143,9 +143,9 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** the therapist's own link.
 
 ### Welcome text and "Choose your area" arrow
-- **What it does:** The first booking screen shows Vadim's photo, a short welcome (standard wording rewritten by Vadim 16 Nov 2026; he can still replace it under More, Welcome message), a gold "Premium soft tissue & massage therapy" line, and "By Vadim" as a gold signature under the heading (17 Nov 2026) and an about text he edits himself, a trust strip, and a bouncing "Choose your area" pill that scrolls down to the areas on a phone.
+- **What it does:** The first booking screen shows Vadim's photo (cut out, on light blue), a gold "By Vadim" signature, a one-line rating strip that opens, three short points with a small picture each ("I come to you", "No drive home", "Strong or gentle"; Vadim's own words, and he can still replace them with his own text under More, Welcome message), a gift card row, and a blue "Choose your area" button at the bottom of a phone that scrolls down to the areas and goes away once they are in view. An area inside the congestion zone carries a small yellow tag with the extra. An about text he edits himself sits below.
 - **Why:** A warm, personal first impression; on phones the areas were hidden below the welcome.
-- **Built in:** PR #8 (`20261021100000_welcome_content.sql`), design refresh PR #106, arrow PR #112, welcome wording PR #141, gold signature PR #142 (no migration).
+- **Built in:** PR #8 (`20261021100000_welcome_content.sql`), design refresh PR #106, arrow PR #112, welcome wording PR #141, gold signature PR #142, three points and the gift card row PR #182 (no migration).
 - **For a general app:** photo, welcome text and about text (already editable), brand colours.
 
 ### "WhatsApp me" button
@@ -302,7 +302,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** professional body, membership number and title; receipt number prefix; VAT registration; business address.
 
 ### Income
-- **What it does:** More › Income shows money received by week, month, year or UK tax year, with a CSV download. Under the big "Paid so far" figure, a short statement like a bank's splits the period into **Paid** (in the bank or cash in hand), **Overdue** (sessions done, or late fees, not paid yet), **Upcoming** (booked, not paid yet) and **Expected** (what it all adds up to if everyone pays); it only appears when something is overdue or upcoming. The month is a calendar in the same three colours: green shaded by income for paid, terracotta with the amount for overdue, dashed green for upcoming; a day with some money paid and some not shows the paid amount with the rest under it ("+£125") and a dot. A list of all overdue payments opens each booking. "Your hour" shows what each working hour earned, counting travel time, by area and by month.
+- **What it does:** More › Income shows money received by week, month, year or UK tax year, with a CSV download. Under the big "Paid so far" figure, a short statement like a bank's splits the period into **Paid** (in the bank or cash in hand), **Overdue** (sessions done, or late fees, not paid yet), **Upcoming** (booked, not paid yet) and **Expected** (what it all adds up to if everyone pays); it only appears when something is overdue or upcoming. The month is a calendar in the same three colours: green shaded by income for paid, rose red with the amount for overdue, dashed green for upcoming; a day with some money paid and some not shows the paid amount with the rest under it ("+£125") and a dot. A list of all overdue payments opens each booking. "Your hour" shows what each working hour earned, counting travel time, by area and by month.
 - **Why:** Vadim wanted to see what he earns, and what his time is really worth once travel is counted.
 - **Built in:** PR #66 (`20261109100000_income.sql`, ADR-071), PR #104 (`20261129100000_income_calendar_hourly.sql`, ADR-094), Paid / Overdue / Upcoming statement and overdue days on the calendar (PR #137, 15 Nov 2026), with `20261218100000_income_owed_gaps.sql` so extra still to pay after an edit, a gift voucher booking part paid, and a late fee on an early cancellation each land in the right bucket. Paid days now also show their unpaid part (19 Nov 2026, no SQL).
 - **For a general app:** tax year start, currency; travel counting only for mobile therapists.
@@ -421,16 +421,16 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** nothing specific.
 
 ### Week and Month views (like Google Calendar)
-- **What it does:** The Calendar has four tabs: Day, Week, Month and Agenda (on a phone, Week shows 3 days). **Month** is a wall-calendar grid, Monday first, with UK week numbers. Each day shows its hours (special hours in a sand label, days off sunny, time away as a dark bar), its bookings as "14:30 Sarah K." in the colour of where they stand (green paid, grey payment awaited, amber to check, terracotta session done but not paid), blocked time and open special-price offers, then "+2 more". A thin green bar shows how full the day is. On a computer, tapping a line opens the booking and the date opens the Day view. On a phone the month fills the screen with tall days and coloured labels ("14:30 Fash"); pinch with two fingers (or Day size in View options) to make the weeks taller or shorter; tapping a day opens its bookings in a card from the bottom. **Week** is a time grid: white is working hours, each booking is a box as long as the visit, travel shows either side when ticked, and tapping Free offers that time at a special price, as in the Day view. **View options** ticks: Days off (untick to leave out weekdays that are empty days off), Travel time (Week), Blocked time, Cancelled bookings. **Hours only** hides everything but each day's working hours, so they can be read at a glance. In Hours only, tapping a day still to come opens its Edit hours grid, and Save comes back to the month or week. Calendar in the bottom bar opens the view used last on that device (the Agenda the first time). Keys on a computer: D W M A change view, T is today, the arrows move. No money per day (Income has that).
+- **What it does:** The Calendar has four tabs: Day, Week, Month and Agenda (on a phone, Week shows 3 days). **Month** is a wall-calendar grid, Monday first, with UK week numbers. Each day shows its hours (special hours in a yellow label, days off sunny, time away as a dark bar), its bookings as "14:30 Sarah K." in the colour of where they stand (green paid, grey payment awaited, yellow to check, rose red session done but not paid), blocked time and open special-price offers, then "+2 more". A thin green bar shows how full the day is. On a computer, tapping a line opens the booking and the date opens the Day view. On a phone the month fills the screen with tall days and coloured labels ("14:30 Fash"); pinch with two fingers (or Day size in View options) to make the weeks taller or shorter; tapping a day opens its bookings in a card from the bottom. **Week** is a time grid: white is working hours, each booking is a box as long as the visit, travel shows either side when ticked, and tapping Free offers that time at a special price, as in the Day view. **View options** ticks: Days off (untick to leave out weekdays that are empty days off), Travel time (Week), Blocked time, Cancelled bookings. **Hours only** hides everything but each day's working hours, so they can be read at a glance. In Hours only, tapping a day still to come opens its Edit hours grid, and Save comes back to the month or week. Calendar in the bottom bar opens the view used last on that device (the Agenda the first time). Keys on a computer: D W M A change view, T is today, the arrows move. No money per day (Income has that).
 - **Quick hours:** in Hours only, tapping a day's hours opens From / To drop-downs and a Day off tick, saved at once through the Edit hours command (bookings, their travel and named blocked time stay; a short break already in the day stays). If a booking sits outside the new times it says the day will run longer for it. "More options" opens the full Edit hours grid.
 - **Why:** Vadim wanted to see his month and week the way Google Calendar shows them, with names on the days, and to check his working hours clearly.
 - **Built in:** this PR (no SQL, ADR-112). `src/admin/MonthView.jsx`, `WeekView.jsx`, `CalendarViewParts.jsx`, `calendarHooks.js`, rules in `calendarGrid.js` (tested in `calendarGrid.test.js`), styles in `calendarViews.css`. Rules and mockup: https://claude.ai/artifact/JRQTi4CebpbP5ybCVnoddm
 - **For a general app:** first day of the week (Monday or Sunday) and the time format should be settings; the status colours follow the brand.
 
 ### Booking colours
-- **What it does:** Booking boxes are sage when settled and sand while waiting on money or on Vadim, the same everywhere; words always carry the meaning too.
+- **What it does:** Booking boxes are green when settled and yellow while waiting on money or on Vadim, the same everywhere; words always carry the meaning too.
 - **Why:** See at a glance what needs attention.
-- **Built in:** PR #55 (ADR-060).
+- **Built in:** PR #55 (ADR-060), brighter yellow in PR #182 (ADR-128).
 - **For a general app:** colours follow the brand.
 
 ### A cheerful day off in the Agenda
@@ -661,10 +661,13 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 11. Look and feel
 
 ### One design for clients and Admin
-- **What it does:** One look throughout: ivory, slate blue and midnight navy, Playfair Display headings and Inter text, navy bands at the top of each page, colour that always comes with words, small animations under 0.4 seconds that switch off for people who ask for reduced motion. The Admin uses the same style.
+- **The client pages:** one calm design in two lightings that follows the phone's own light or dark setting. The layout, letters, main button, signature and gift card stay the same; only the page, the words and the quiet greys change. The main button is the same blue in both, everything else you can tap is a deeper (by night, lighter) blue, and choices are plain rows between thin lines instead of boxes. Gold is only for the signature, the gift card, the star and the congestion tag.
+- **The Admin:** deep navy and gold on a cool white page. The one next step (New booking) is a gold button with navy words; everything else you can tap is navy.
+- **Everywhere:** colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed navy edge on the calendar. There is no brown (Vadim's choice, 22 Dec 2026).
+- **Type and motion:** Inter throughout the client pages; Playfair Display headings in the Admin and on the vouchers. The choices on each booking step come in one after another, softly, over about a second and a half; one step fades away before the next fades in, and a tap changes colour gently. All switch off for people who ask for reduced motion. The example in an empty box goes away as soon as the box is tapped.
 - **Why:** A warm, premium first impression, and screens that feel like one product.
-- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style).
-- **For a general app:** brand colours, fonts, logo and photo.
+- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold, then the blue client pages with light and dark, in PR #182 (ADR-128, ADR-129). No migration.
+- **For a general app:** brand colours, fonts, logo and photo. All colours are named in one file (`src/index.css`), and a test checks that words stay readable, so a therapist could be offered a few ready-made schemes (deep green, sea teal and plum were drawn too).
 
 ---
 

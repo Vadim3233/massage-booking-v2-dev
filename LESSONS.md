@@ -166,7 +166,8 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **What went wrong:** the same box repeated, more copies each time something on the page changed.
 - **Why:** three parts of the page shared the same internal name (React "key"), which confuses React.
 - **Rule:** parts side by side on a page each get their own key. An automatic test now checks every screen for this.
-- **Where:** PR #134.
+- **Seen again:** the booking page's times (27 Dec 2026, in the preview only): the second part with the same name was in another file, where the test does not look. So the times have a name of their own ("times-" and the date), and any part handed in from another file needs one too.
+- **Where:** PR #134, PR #182.
 
 ### Clients could not find the cash option
 - **What went wrong:** a client said there was no way to pay cash. There was, as a small link far below the bank details.

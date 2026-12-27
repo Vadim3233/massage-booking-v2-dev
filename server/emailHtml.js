@@ -7,13 +7,13 @@ import { emphasiseAmounts } from '../src/lib/moneyEmphasis.js'
 // server/emailHtml.test.js fails if one of them drifts from its token or stops being readable. No pictures, no web fonts and no scripts: a mail
 // app blocks pictures until asked, and the wordmark is just text in the serif the site falls back to.
 export const EMAIL_COLOURS = {
-  page: '#faf8f5', // --paper: the ivory behind the card
+  page: '#f8f9fb', // --paper: the cool white behind the card
   card: '#ffffff', // --surface
-  hairline: '#e6e3df', // --hairline
-  ink: '#142f46', // --ink: midnight navy, the words that matter
-  inkSoft: '#435467', // --ink-soft
-  muted: '#636d78', // --muted
-  primary: '#345b73', // --primary: slate blue, the button and the one emphasised word
+  hairline: '#e3e8ee', // --hairline
+  ink: '#12283f', // --ink: midnight navy, the words that matter
+  inkSoft: '#4b5c6d', // --ink-soft
+  muted: '#5c6876', // --muted
+  primary: '#173a5e', // --primary: navy, the button and the one emphasised word
   onPrimary: '#ffffff', // --on-primary
 }
 export const EMAIL_TAGLINE = 'Personal treatments, thoughtfully arranged.'
@@ -33,7 +33,7 @@ export function escapeHtml(value) {
 // Only a web address can go behind the button: never anything else a link could be made to run.
 const safeUrl = (url) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(url || '')) ? String(url) : '')
 
-// The title, with its last word in italics and slate blue as the booking pages do ("Your appointment is confirmed"). A title that does not end in
+// The title, with its last word in italics and navy as the booking pages do ("Your appointment is confirmed"). A title that does not end in
 // a word (a receipt's number, in brackets) is set plain.
 function heading(title) {
   const words = String(title || '').trim().split(/\s+/).filter(Boolean)

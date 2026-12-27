@@ -2,7 +2,9 @@
 // database (health_check_form), which also decides the outcome again when the booking is made, so nothing here is relied on.
 
 // `picks` maps an answer's code to the people it is about (positions from 1). `changed` is a regular saying that something has changed.
-export const newHealthAnswer = () => ({ changed: false, picks: {}, consent: false, agreed: [] })
+// `none` is a client saying that none of them apply, or a regular saying that nothing has changed: said on purpose. Nothing is chosen
+// for anyone when the page opens, so the question cannot be passed over (Vadim, 27 Dec 2026).
+export const newHealthAnswer = () => ({ changed: false, none: false, picks: {}, consent: false, agreed: [] })
 
 export const HEALTH_WAIT = "I'd like to check your health note with you first."
 
@@ -34,8 +36,11 @@ export function togglePick(answer, code, people) {
   if (picks[code]) delete picks[code]
   // With one person there is nobody to ask about; with more, "Who is it?" follows.
   else picks[code] = people === 1 ? [1] : []
-  return { ...answer, picks, agreed }
+  return { ...answer, none: false, picks, agreed }
 }
+
+// "None of these" clears whatever was tapped before; a second tap takes it back.
+export const toggleNone = answer => ({ ...newHealthAnswer(), changed: answer.changed, none: !answer.none })
 
 export function togglePerson(answer, code, position) {
   const now = answer.picks[code] || []
@@ -48,8 +53,9 @@ export const toggleAgreed = (answer, code) => ({ ...answer, agreed: answer.agree
 
 // What is still missing, in words for the client, or ''.
 export function healthProblem(form, answer) {
-  if (!showsIcons(form, answer)) return ''
+  if (!showsIcons(form, answer)) return answer.none ? '' : 'Please tap No or Yes.'
   const picked = Object.entries(answer.picks)
+  if (!picked.length && !answer.none && !isRegular(form)) return 'Please tap what applies, or “None of these”.'
   if (isRegular(form) && !picked.length) return 'Please tap what has changed, or tap “Nothing has changed”.'
   if (picked.some(([, people]) => !people.length)) return 'Please tap who it is about.'
   if (agreements(form, answer).some(choice => !answer.agreed.includes(choice.code))) return 'Please tick the box about the adult who will be there.'
@@ -64,10 +70,14 @@ export function healthPayload(form, answer, people) {
     people: Array.from({ length: people }, (_, index) => ({ position: index + 1, codes: picked.filter(([, who]) => who.includes(index + 1)).map(([code]) => code) })) }
 }
 
-export function healthButton(form, answer) {
-  const outcome = healthOutcome(form, answer)
-  if (outcome === 'ask') return form.wording.button_ask
-  return outcome === 'none' && showsIcons(form, answer) && !isRegular(form) ? form.wording.button_none : form.wording.button
+export const healthButton = (form, answer) => (healthOutcome(form, answer) === 'ask' ? form.wording.button_ask : 'Reserve my appointment')
+
+// What the grey button says while the question is not finished, or ''. A tap on it goes to what is missing.
+export function healthWaiting(form, answer) {
+  if (!healthProblem(form, answer)) return ''
+  const people = Object.values(answer.picks)
+  if (!people.length) return 'Answer the question above'
+  return people.some(one => !one.length) ? 'Say who it is about' : 'Tick the box above'
 }
 
 // One line under a booking: what was said, for the client signed in to their account; for a guest or the link in an email, only that it is saved.
