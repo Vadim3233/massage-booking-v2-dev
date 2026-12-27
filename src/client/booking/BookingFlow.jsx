@@ -69,7 +69,12 @@ export default function BookingFlow() {
       leaveTimer.current = setTimeout(() => setLeavingStep(null), 400)
     }, LEAVE_MS)
   }
-  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  useEffect(() => {
+    // Back pressed while a screen is fading: Back wins.
+    const stay = () => { clearTimeout(leaveTimer.current); setLeavingStep(null) }
+    window.addEventListener('popstate', stay)
+    return () => { window.removeEventListener('popstate', stay); clearTimeout(leaveTimer.current) }
+  }, [])
   const auth = useClientAuth(supabase)
   const [loadedCatalogue, setCatalogue] = useState(null)
   const [travelFee, setTravelFee] = useState({ user: null, free: false })

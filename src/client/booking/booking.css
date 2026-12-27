@@ -676,9 +676,10 @@
   .booking-flow .tiles .tile:nth-child(n+4) { animation-delay: 600ms; }
   .booking-shell .dtp .slots button:nth-child(2) { animation-delay: 75ms; } .booking-shell .dtp .slots button:nth-child(3) { animation-delay: 150ms; } .booking-shell .dtp .slots button:nth-child(4) { animation-delay: 225ms; } .booking-shell .dtp .slots button:nth-child(5) { animation-delay: 300ms; } .booking-shell .dtp .slots button:nth-child(6) { animation-delay: 375ms; } .booking-shell .dtp .slots button:nth-child(7) { animation-delay: 450ms; } .booking-shell .dtp .slots button:nth-child(8) { animation-delay: 525ms; } .booking-shell .dtp .slots button:nth-child(9) { animation-delay: 600ms; }
   .booking-shell .dtp .slots button:nth-child(n+10) { animation-delay: 675ms; }
-  /* The areas are usually below the screen when the page opens, so each comes in as it is scrolled to, where the browser can do that. */
+  /* The areas are usually below the screen when the page opens, so each comes in as it is scrolled to, where the browser can do that.
+     (block 0px: from the very bottom edge. Left out, the page's scroll-padding would keep areas already on the screen unseen.) */
   @supports (animation-timeline: view()) {
-    .booking-flow .tiles--areas .tile { animation: come-in linear both; animation-delay: 0s; animation-timeline: view(); animation-range: entry 0% entry 130%; }
+    .booking-flow .tiles--areas .tile { animation: come-in linear both; animation-delay: 0s; animation-timeline: view(block 0px); animation-range: entry 0% entry 130%; }
   }
   .last-question--pay > * { animation: come-in 900ms cubic-bezier(.3, .1, .2, 1) backwards; }
   /* A screen that is being left fades away first (LEAVE_MS in BookingFlow.jsx). */

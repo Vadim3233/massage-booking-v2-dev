@@ -85,8 +85,10 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
   useEffect(() => {
     if (!api.cashAllowed) return undefined
     let live = true
+    // No answer after a few seconds: both ways are offered, as when it fails, so nobody is kept waiting. A late answer still counts.
+    const slow = setTimeout(() => setCashOk(known => known ?? true), 4000)
     api.cashAllowed().then(allowed => { if (live) setCashOk(allowed !== false) }, () => { if (live) setCashOk(true) })
-    return () => { live = false }
+    return () => { live = false; clearTimeout(slow) }
   }, [api])
   // A new client who had picked cash before (a saved draft) is moved back to the bank transfer.
   useEffect(() => {
