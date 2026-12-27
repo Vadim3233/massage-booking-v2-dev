@@ -79,3 +79,27 @@ test('an emailed reset link cannot change the password without the code, and sho
     await expect(page.getByText('Password changed. Please sign in with your new password.')).toBeVisible()
   } finally { await f.cleanup() }
 })
+
+test('removing the app used to sign in asks for a code from the spare', async ({ page }) => {
+  const f = await adminFixture(64)
+  try {
+    await f.authorize()
+    const add = async name => {
+      const made = await f.client.auth.mfa.enroll({ factorType: 'totp', friendlyName: name })
+      expect((await f.client.auth.mfa.challengeAndVerify({ factorId: made.data.id, code: totp(made.data.totp.secret) })).error).toBeNull()
+      return made.data.totp.secret
+    }
+    const first = await add('First'), spare = await add('Spare')
+    await page.goto('/admin/settings/sign-in')
+    await page.getByLabel('Email').fill(f.email); await page.getByLabel('Password').fill(f.password)
+    await page.getByRole('button', { name: 'Sign in' }).click()
+    await page.getByLabel('6-digit code').fill(totp(first, Date.now() + 30000))
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await page.getByRole('button', { name: 'Remove authenticator app 1' }).click()
+    await page.getByRole('button', { name: 'Yes, remove' }).click()
+    await expect(page.getByRole('heading', { name: 'Enter your code' })).toBeVisible()
+    await page.getByLabel('6-digit code').fill(totp(spare, Date.now() + 30000))
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByText('On', { exact: true })).toBeVisible()
+  } finally { await f.cleanup() }
+})

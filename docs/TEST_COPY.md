@@ -14,7 +14,7 @@ Every update gets its own preview link from Vercel. Until this was set up, those
 | Emails, Telegram, Google Calendar | on | off: the test copy has none of those keys |
 | How to tell | no banner | a yellow **TEST COPY** strip at the top of every page |
 
-If a preview's settings ever point at the live database again, `vite.config.js` stops it being built.
+If a preview's settings point at the live database again, or the TEST COPY strip is switched off, `vite.config.js` stops it being built.
 
 ## Trying an update
 

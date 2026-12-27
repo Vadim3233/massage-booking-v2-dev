@@ -10,14 +10,14 @@ delete from public.sender_heartbeat;
 select ok(public.record_page_crash('/', 'x is not a function', 'iPhone, Safari'), 'A page that breaks makes an alert');
 select ok(not public.record_page_crash('/', 'x is not a function', 'Android, Chrome'), 'The same one again does not make a second');
 select is((select occurrences from public.system_alerts), 2, 'It is counted instead');
-select ok(public.record_page_crash('/', 'other ' || n, 'x'), 'Different ones are new: ' || n) from generate_series(1, 4) n;
-select ok(not public.record_page_crash('/', 'a sixth', 'x'), 'No more than five an hour');
-select is((select count(*) from public.system_alerts), 5::bigint, 'And the extra ones are not kept');
+select ok(public.record_page_crash('/', 'other ' || n, 'x'), 'Different ones are new: ' || n) from generate_series(1, 2) n;
+select ok(not public.record_page_crash('/', 'a fourth', 'x'), 'No more than three an hour');
+select is((select count(*) from public.system_alerts), 3::bigint, 'And the extra ones are not kept');
 select lives_ok($$ select public.record_page_crash(null, repeat('a', 5000), null) $$, 'Empty or very long details are no problem');
 
 -- Sending
-select is((select count(*) from public.claim_system_alerts(3)), 3::bigint, 'The sender takes a few at a time');
-select is((select count(*) from public.claim_system_alerts(20)), 2::bigint, 'And never the same one twice');
+select is((select count(*) from public.claim_system_alerts(2)), 2::bigint, 'The sender takes a few at a time');
+select is((select count(*) from public.claim_system_alerts(20)), 1::bigint, 'And never the same one twice');
 select public.complete_system_alert(id, false, 'no') from public.system_alerts where alert_key = md5('/|x is not a function');
 select is((select status from public.system_alerts where alert_key = md5('/|x is not a function')), 'failed', 'A failed one waits');
 select is((select count(*) from public.claim_system_alerts(20)), 0::bigint, 'It is not tried again at once');
@@ -35,6 +35,33 @@ select public.complete_notification_delivery('00000000-0000-4000-8000-00000000a1
 select is((select count(*) from public.system_alerts where kind = 'message_failed'), 1::bigint, 'The fifth makes an alert');
 select unalike((select body from public.system_alerts where kind = 'message_failed'), '%someone@example.test%', 'Without the client''s address in it');
 delete from public.notification_deliveries where id = '00000000-0000-4000-8000-00000000a102';
+
+-- Many at once, and the ones that are not failures
+delete from public.system_alerts;
+create function pg_temp.try(p_channel text, p_status text, p_with_email boolean default false) returns void language plpgsql as $f$
+declare v_event uuid := gen_random_uuid(); v_id uuid;
+begin
+  insert into public.event_outbox(id, event_type, aggregate_type, aggregate_id) values (v_event, 'test.alarm', 'booking', gen_random_uuid());
+  if p_with_email then insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, status, sent_at) values (v_event, 'email', 'client', 'a@example.test', 'x', 'x', 'sent', now()); end if;
+  insert into public.notification_deliveries(event_id, channel, audience, recipient, title, body, status, attempt_count) values (v_event, p_channel, 'client', '777', 'x', 'x', p_status, 5) returning id into v_id;
+  update public.notification_deliveries set status = 'failed' where id = v_id;
+end; $f$;
+select pg_temp.try('email', 'pending');
+select pg_temp.try('telegram_client', 'sending', true);
+select is((select count(*) from public.system_alerts), 0::bigint, 'A message stopped on purpose, or a Telegram copy of an email, is no alarm');
+select pg_temp.try('telegram_client', 'sending');
+select is((select count(*) from public.system_alerts), 1::bigint, 'A Telegram message with no email beside it is');
+select pg_temp.try('email', 'sending') from generate_series(1, 8);
+select is((select array_agg(alert_key = 'more' order by created_at, alert_key = 'more') from public.system_alerts), array[false, false, false, false, false, true], 'Over five in an hour, one last alert says there are more');
+delete from public.system_alerts;
+insert into public.notification_deliveries(id, event_id, channel, audience, recipient, title, body, status, attempt_count)
+values ('00000000-0000-4000-8000-00000000a104', '00000000-0000-4000-8000-00000000a101', 'email', 'client', 'cut@example.test', 'x', 'x', 'sending', 5);
+alter table public.notification_deliveries disable trigger notification_deliveries_set_updated_at;
+update public.notification_deliveries set updated_at = now() - interval '1 hour' where id = '00000000-0000-4000-8000-00000000a104';
+alter table public.notification_deliveries enable trigger notification_deliveries_set_updated_at;
+select public.record_sender_run();
+select is((select count(*) from public.system_alerts where kind = 'message_failed'), 1::bigint, 'A last try that was cut off is told too');
+delete from public.sender_heartbeat;
 
 -- Google Calendar
 insert into public.calendar_connection(id, status) values (true, 'connected') on conflict (id) do update set status = 'connected';
@@ -78,6 +105,8 @@ select ok(public.is_booking_admin(), 'A set-up left half done locks nobody out')
 update auth.mfa_factors set status = 'verified' where id = '00000000-0000-4000-8000-00000000a211';
 select ok(not public.is_booking_admin(), 'Once it is set up, the password alone is not enough');
 select ok(public.is_admin_account(), 'The account is still known to be the Admin''s');
+select throws_ok($$ insert into public.clients(auth_user_id, first_name) values ('00000000-0000-0000-0000-00000000a201', 'Vad') $$, '42501', null, 'Nor is it ever made a client');
+select lives_ok($$ insert into public.clients(auth_user_id, first_name) values ('00000000-0000-0000-0000-00000000a202', 'Ava') $$, 'Anybody else is, as before');
 set local role authenticated;
 select is((select count(*) from public.clients), 0::bigint, 'With the password alone, no client can be read');
 select throws_ok($$ select public.admin_new_bookings() $$, null, null, 'Nor an Admin action used');

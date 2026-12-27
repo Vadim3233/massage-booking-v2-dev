@@ -20,7 +20,13 @@ export default function AdminApp() {
       if (!session || session.user.is_anonymous) { checkedUser = null; codeUser = null; if (live) setAuth({ state: 'signed-out' }); return }
       // Coming back to the tab (from the bank, say) makes the sign-in library announce the same person again.
       // That must not rebuild the screen: an open confirmation and the scroll position would be lost.
-      if (checkedUser === session.user.id) return
+      if (checkedUser === session.user.id) {
+        if (event !== 'TOKEN_REFRESHED') return
+        // A renewed sign-in is asked about quietly. Only a plain "no" (the authenticator app it used was removed) goes back to the code.
+        const again = await supabase.rpc('is_booking_admin')
+        if (!live || ticket !== revision || again.error || again.data) return
+        checkedUser = null
+      }
       // The same when coming back from the authenticator app: the box for the code stays as it is until the code is accepted.
       if (codeUser === session.user.id && event !== 'MFA_CHALLENGE_VERIFIED') return
       if (live) setAuth({ state: 'checking' })

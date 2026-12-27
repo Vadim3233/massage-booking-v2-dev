@@ -13,7 +13,8 @@ export function createTwoStep(client) {
     if (error) fail('Could not check two-step sign-in. Check your connection and try again.')
     return data.all.filter(factor => factor.factor_type === 'totp')
   }
-  const verified = async () => (await factors()).filter(factor => factor.status === 'verified')
+  // Oldest first, so "Authenticator app 1" is always the same one.
+  const verified = async () => (await factors()).filter(factor => factor.status === 'verified').sort((a, b) => a.created_at.localeCompare(b.created_at))
   return {
     verified,
     // True when this sign-in still has to pass the code.
@@ -50,6 +51,8 @@ export function createTwoStep(client) {
     async remove(id) {
       const { error } = await client.auth.mfa.unenroll({ factorId: id })
       if (error) fail('Could not remove it. Sign out, sign in again with your code, then try once more.')
+      // The sign-in may have used the app just removed: it is renewed now, so the Admin asks for a code at once if one is needed.
+      await client.auth.refreshSession()
     },
   }
 }

@@ -21,7 +21,8 @@ describe('what a broken page says is cleaned', () => {
   it('takes out emails, phone numbers, codes and the rest of an address', () => {
     const text = cleanMessage('Bad ava@example.com +44 7700 900123 at https://x.example/a?key=1 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9')
     expect(text).not.toMatch(/ava|7700|key=1|eyJ/)
-    expect(cleanMessage("undefined is not an object (evaluating 'a.b')")).toBe("undefined is not an object (evaluating 'a.b')")
+    expect(cleanMessage("undefined is not an object (evaluating 'a.b')")).toBe("undefined is not an object (evaluating 'a\u2024b')")
+    expect(cleanMessage('Failed to fetch dynamically imported module: https://booking.example.com/assets/Faq-a1.js?x=1')).toBe('Failed to fetch dynamically imported module: assets/Faq-a1\u2024js')
     expect(cleanMessage('x '.repeat(3000)).length).toBeLessThanOrEqual(300)
   })
   it('refuses what is not a report', () => {
@@ -31,6 +32,12 @@ describe('what a broken page says is cleaned', () => {
     expect(deviceName('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605 Version/18 Mobile Safari/604')).toBe('iPhone, Safari')
     expect(deviceName('Mozilla/5.0 (Linux; Android 15) AppleWebKit/537 Chrome/140 Mobile Safari/537')).toBe('Android, Chrome')
     expect(deviceName(undefined)).toBe('Unknown device')
+  })
+})
+
+describe('nobody can put a link in the Admin\'s Telegram', () => {
+  it.each(['sign in at https://evil.com/admin', 'evil.com/admin', 'tg://resolve?domain=x', 'ask @someone', 'a.evil.co.uk', '/start now', 'HTTPS://evil.com/assets/x.com'])('%s', text => {
+    expect(cleanMessage(text)).not.toMatch(/:\/\/|\w\.\w|@|^\//)
   })
 })
 

@@ -13,9 +13,13 @@ export function cleanMessage(value) {
   return String(value ?? '').slice(0, 1000)
     .replace(/\s+/g, ' ')
     .replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, '[email]')
-    .replace(/(https?:\/\/[^\s?#"')]+)[^\s"')]*/g, '$1')
+    // Anyone can call the address, so nothing it says may turn into something to tap in the Admin's Telegram: of a web address only the name of
+    // the app's own file is kept, and a dot or an @ that could make a link becomes a look-alike that cannot.
+    .replace(/[a-z][a-z0-9+.-]*:\/\/[^\s"')]*?\/(assets\/[\w.-]+)[^\s"')]*/gi, '$1')
+    .replace(/[a-z][a-z0-9+.-]*:\/\/[^\s"')]*/gi, '[link]')
     .replace(/[A-Za-z0-9_-]{24,}/g, '[code]')
     .replace(/\+?\d(?:[\s()-]?\d){6,}/g, '[number]')
+    .replace(/(\S)\.(?=\S)/g, '$1\u2024').replace(/@/g, '(at)').replace(/(^|\s)\/(?=\w)/g, '$1')
     .trim().slice(0, 300)
 }
 

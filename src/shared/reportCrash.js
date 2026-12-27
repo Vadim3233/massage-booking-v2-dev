@@ -14,7 +14,7 @@ export function worthReporting(message, stack = '') {
 export function reportCrash(error, { send = globalThis.fetch, on = import.meta.env.PROD } = {}) {
   try {
     const message = error?.message ? `${error.name && error.name !== 'Error' ? `${error.name}: ` : ''}${error.message}` : String(error ?? '')
-    if (!on || !worthReporting(message, error?.stack) || seen.has(message) || seen.size >= MOST_PER_VISIT) return false
+    if (!on || leaving || !worthReporting(message, error?.stack) || seen.has(message) || seen.size >= MOST_PER_VISIT) return false
     seen.add(message)
     Promise.resolve(send('/api/client-error', {
       method: 'POST', headers: { 'content-type': 'application/json' }, keepalive: true,
@@ -24,9 +24,23 @@ export function reportCrash(error, { send = globalThis.fetch, on = import.meta.e
   } catch { return false }
 }
 
+// After an update a page left open can ask for a file that is no longer there. It is loaded again once, which brings the new version; only if that
+// did not help within a minute is it a crash worth telling about.
+const RELOADED = 'reloaded-for-new-version'
+let leaving = false
+export function reloadOnce(event, { storage = globalThis.sessionStorage, reload = () => window.location.reload(), now = Date.now() } = {}) {
+  try {
+    if (now - Number(storage.getItem(RELOADED) || 0) < 60000) return false
+    storage.setItem(RELOADED, String(now))
+  } catch { return false }
+  event.preventDefault(); leaving = true; reload()
+  return true
+}
+
 export function listenForCrashes(target = window) {
+  target.addEventListener('vite:preloadError', event => reloadOnce(event))
   target.addEventListener('error', event => { if (event.error || event.message) reportCrash(event.error || event.message) })
   target.addEventListener('unhandledrejection', event => { if (event.reason) reportCrash(event.reason) })
 }
 
-export const forgetCrashes = () => seen.clear()
+export const forgetCrashes = () => { seen.clear(); leaving = false }

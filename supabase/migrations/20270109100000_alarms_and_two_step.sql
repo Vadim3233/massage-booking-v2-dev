@@ -1,5 +1,5 @@
 -- Alarms for what used to fail in silence, and two-step sign-in for the Admin (ADR-131).
--- Safe to run while clients are booking, and before or after the website update. Until the Admin sets up two-step sign-in, signing in works as before.
+-- Safe to run while clients are booking. Run it before the website update: the health page answers "not well" until it is here. Until the Admin sets up two-step sign-in, signing in works as before.
 
 -- ---------------------------------------------------------------------------------------------
 -- 1. Alarms
@@ -37,8 +37,9 @@ alter table public.system_alerts enable row level security;
 revoke all on table public.sender_heartbeat, public.system_alerts from public, anon, authenticated;
 grant select, insert, update, delete on table public.sender_heartbeat, public.system_alerts to service_role;
 
--- Adds an alert. The same thing again within a day only adds to its count, and one kind sends at most five new ones an hour, so a bad hour
--- (or somebody playing with the public crash address) can never flood the Admin's phone. True when a new alert was made.
+-- Adds an alert. The same thing again within a day only adds to its count. One kind sends at most five new ones an hour, so a bad hour never
+-- floods the Admin's phone; crashes, whose address is public, three an hour and ten a day. When messages to people go over the limit, one last
+-- alert says there are more, so nobody thinks five was all of them. True when a new alert was made.
 create function public.raise_system_alert(p_kind text, p_key text, p_title text, p_body text, p_link_path text default null)
 returns boolean
 language plpgsql
@@ -50,13 +51,19 @@ declare
 begin
   perform pg_advisory_xact_lock(42421, hashtext(p_kind));
   select a.id into v_id from public.system_alerts a
-  where a.kind = p_kind and a.alert_key = p_key and a.created_at > clock_timestamp() - interval '24 hours'
+  where a.kind = p_kind and a.alert_key = p_key and p_key <> 'more' and a.created_at > clock_timestamp() - interval '24 hours'
   order by a.created_at desc limit 1;
   if v_id is not null then
     update public.system_alerts set occurrences = least(occurrences + 1, 1000000), updated_at = clock_timestamp() where id = v_id;
     return false;
   end if;
-  if (select count(*) from public.system_alerts a where a.kind = p_kind and a.created_at > clock_timestamp() - interval '1 hour') >= 5 then
+  if (select count(*) from public.system_alerts a where a.kind = p_kind and a.created_at > clock_timestamp() - interval '1 hour') >= (case when p_kind = 'page_crash' then 3 else 5 end)
+    or (p_kind = 'page_crash' and (select count(*) from public.system_alerts a where a.kind = p_kind and a.created_at > clock_timestamp() - interval '24 hours') >= 10) then
+    if p_kind = 'message_failed' and not exists (select 1 from public.system_alerts a where a.kind = p_kind and a.alert_key = 'more' and a.created_at > clock_timestamp() - interval '1 hour') then
+      insert into public.system_alerts(kind, alert_key, title, body, link_path)
+      values (p_kind, 'more', 'More messages could not be sent', 'Several messages have failed in the last hour, more than I can list here. Email or Telegram itself may be down. Open Alerts to see which messages were not sent, and tell Claude.', '/admin/alerts');
+      return true;
+    end if;
     return false;
   end if;
   insert into public.system_alerts(kind, alert_key, title, body, link_path)
@@ -83,7 +90,9 @@ begin
 end;
 $$;
 
--- An email or Telegram message that was tried five times and given up on.
+-- An email or Telegram message that was tried five times and given up on. Only one that was really being sent counts: the app also stops
+-- waiting messages on purpose (a client who left Telegram, a receipt taken back). A client's Telegram message is a copy, so it counts only
+-- when there is no email of the same news.
 create function public.alert_message_given_up()
 returns trigger
 language plpgsql
@@ -91,7 +100,8 @@ security definer
 set search_path = ''
 as $$
 begin
-  if new.channel <> 'in_app' and new.status = 'failed' and new.attempt_count >= 5 and old.status is distinct from 'failed' then
+  if new.channel <> 'in_app' and new.status = 'failed' and new.attempt_count >= 5 and old.status = 'sending'
+    and (new.channel <> 'telegram_client' or not exists (select 1 from public.notification_deliveries d where d.event_id = new.event_id and d.channel = 'email' and d.audience = 'client')) then
     -- A problem making the alert must never undo the record of the message itself.
     begin
       perform public.raise_system_alert('message_failed', new.id::text,
@@ -156,6 +166,9 @@ begin
     end if;
   end loop;
   update public.sender_heartbeat set last_run_at = clock_timestamp(), failing = v_after where id;
+  -- A message whose fifth try was cut off half way would wait for ever: it is written down as failed, which makes its alert.
+  update public.notification_deliveries set status = 'failed', last_error = coalesce(last_error, 'The last try was cut off')
+  where status = 'sending' and attempt_count >= 5 and updated_at < clock_timestamp() - interval '10 minutes';
   delete from public.system_alerts where created_at < clock_timestamp() - interval '90 days';
 end;
 $$;
@@ -268,3 +281,24 @@ as $$
 $$;
 revoke all on function public.is_admin_account() from public, anon;
 grant execute on function public.is_admin_account() to authenticated;
+
+-- Before the code is typed the Admin's account is not the Admin yet, and must not be taken for a client either: no client profile is ever
+-- joined to it.
+create function public.keep_admin_account_off_clients()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if exists (select 1 from public.admin_users where user_id = new.auth_user_id) then
+    raise exception 'Admin accounts cannot be activated as client accounts' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.keep_admin_account_off_clients() from public, anon, authenticated;
+create trigger clients_not_the_admin_insert before insert on public.clients
+  for each row when (new.auth_user_id is not null) execute function public.keep_admin_account_off_clients();
+create trigger clients_not_the_admin_update before update of auth_user_id on public.clients
+  for each row when (new.auth_user_id is not null and new.auth_user_id is distinct from old.auth_user_id) execute function public.keep_admin_account_off_clients();
