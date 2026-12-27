@@ -5,6 +5,7 @@ import Icon from '../../../ui/icons.jsx'
 import { AskPanel, NoneSuit } from './WantedTime.jsx'
 import Welcome, { HowItWorks } from './Welcome.jsx'
 import { activeHold, durationOf, money, timeLabel } from '../bookingDraft.js'
+import { glideTo } from '../glide.js'
 import DayTimePicker from './DayTimePicker.jsx'
 import { dayParts } from '../dateStrip.js'
 
@@ -12,7 +13,7 @@ import { dayParts } from '../dateStrip.js'
 const extra = amount => (Number(amount) > 0 ? `+${money(amount).replace(/\.00$/, '')}` : '')
 
 // On a phone the welcome can fill the whole screen, so the areas start out of sight. While the first area is still hidden below the bottom
-// of the screen, the page's main button sits there; a tap glides down to the areas. It goes away once the first area is properly in view (and does
+// of the screen, the page's main button sits there; a tap glides slowly down to the areas. It goes away once the first area is properly in view (and does
 // not come back when scrolling up past it).
 function ScrollHint({ target, watch }) {
   const [below, setBelow] = useState(false)
@@ -24,12 +25,8 @@ function ScrollHint({ target, watch }) {
     return () => observer.disconnect()
   }, [watch])
   if (!below) return null
-  const go = () => {
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    target.current?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
-  }
   // Drawn straight into the page body: the step's slide-in animation would otherwise pin it to the step instead of the screen.
-  return createPortal(<div className="scroll-hint"><button type="button" onClick={go}>Choose your area<Icon name="down" size={20} /></button></div>, document.body)
+  return createPortal(<div className="scroll-hint"><button type="button" onClick={() => glideTo(target.current)}>Choose your area<Icon name="down" size={20} /></button></div>, document.body)
 }
 
 export function AreaStep({ catalogue, choose, welcome, rules, usual, bookUsual, intro = null, whatsapp = null }) {
