@@ -1,3 +1,4 @@
+import { glideTo } from '../glide.js'
 import { useEffect, useRef, useState } from 'react'
 import { money } from '../bookingDraft.js'
 import { cancellationNote } from '../../bookingRules.js'
@@ -46,8 +47,7 @@ function PayWay({ chosen, choose, cashOk }) {
 // Takes the client to the question that is still open, with a small shake so it is seen (none when the phone asks for less motion).
 function goTo(section) {
   if (!section) return
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  section.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })
+  glideTo(section, { centre: true, duration: 1100 })
   section.querySelector('h2')?.focus({ preventScroll: true })
   section.classList.remove('is-nudged')
   void section.offsetWidth

@@ -34,6 +34,8 @@ import './booking.css'
 
 const api = createBookingApi(supabase)
 const fallbackBank = paymentConfig(import.meta.env)
+// How long a screen takes to fade away: the same as .is-leaving in booking.css.
+const LEAVE_MS = 350
 
 export default function BookingFlow() {
   const [store] = useState(() => createBookingStore({ api, storage: sessionStorage, clientKey: browserClientKey(localStorage) }))
@@ -51,7 +53,23 @@ export default function BookingFlow() {
     window.addEventListener('pageshow', back)
     return () => { window.removeEventListener('pagehide', leave); window.removeEventListener('pageshow', back) }
   }, [store])
-  const navigate = useBookingHistory(store, step)
+  const jump = useBookingHistory(store, step)
+  // One screen fades away before the next one fades in, so a tap never cuts from page to page (Vadim, 27 Dec 2026). The phone's own Back button,
+  // and links that open part-way through, go straight there.
+  const latestJump = useRef(jump)
+  useEffect(() => { latestJump.current = jump })
+  const [leavingStep, setLeavingStep] = useState(null)
+  const leaveTimer = useRef(0)
+  function navigate(target) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { jump(target); return }
+    clearTimeout(leaveTimer.current)
+    setLeavingStep(step)
+    leaveTimer.current = setTimeout(() => {
+      latestJump.current(target)
+      leaveTimer.current = setTimeout(() => setLeavingStep(null), 400)
+    }, LEAVE_MS)
+  }
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
   const auth = useClientAuth(supabase)
   const [loadedCatalogue, setCatalogue] = useState(null)
   const [travelFee, setTravelFee] = useState({ user: null, free: false })
@@ -199,15 +217,15 @@ export default function BookingFlow() {
     if (!preset?.areaId) return
     store.changeSelection({ areaId: preset.areaId, ...(preset.serviceId ? { serviceId: preset.serviceId, sessions: preset.minutes ? [newSession(preset.minutes)] : [], enhancementIds: [] } : {}) })
       // A length under the area's minimum stops at the lengths, where the reason is shown.
-      .then((saved) => { if (saved) navigate(preset.minutes && preset.minutes < minimumFor(catalogue.areas.find(area => area.id === preset.areaId)) ? 2 : stepForPreset(preset)) })
-  }, [catalogue, step, draft, store, navigate, offerCode])
+      .then((saved) => { if (saved) jump(preset.minutes && preset.minutes < minimumFor(catalogue.areas.find(area => area.id === preset.areaId)) ? 2 : stepForPreset(preset)) })
+  }, [catalogue, step, draft, store, jump, offerCode])
   // The last booking made on this phone is offered again, so a regular client is two taps from choosing a time.
   useEffect(() => { if (draft.bookingId) rememberUsual(localStorage, draft) }, [draft])
   const usual = useMemo(() => (catalogue && !draft.bookingId && !offer ? readUsual(localStorage, catalogue) : null), [catalogue, draft.bookingId, offer])
-  async function bookUsual() {
+  async function bookUsual(go) {
     const total = usual.durations.reduce((sum, minutes) => sum + minutes, 0)
     const short = total < minimumFor(catalogue.areas.find(area => area.id === usual.areaId), noMinimum)
-    if (await store.changeSelection({ areaId: usual.areaId, serviceId: usual.serviceId, sessions: usual.durations.map(newSession), enhancementIds: [] })) navigate(short ? 2 : 3)
+    if (await store.changeSelection({ areaId: usual.areaId, serviceId: usual.serviceId, sessions: usual.durations.map(newSession), enhancementIds: [] })) go(short ? 2 : 3)
   }
   // "Book another session" starts again with the same treatment and length, straight at the times (ADR-097); otherwise from the beginning.
   function startAgain(another = false) {
@@ -222,7 +240,7 @@ export default function BookingFlow() {
     if (url.searchParams.get('another') !== '1') return
     url.searchParams.delete('another')
     window.history.replaceState(window.history.state, '', url)
-    if (usual && step === 0 && !draft.bookingId && !draft.sessions.length) bookUsual()
+    if (usual && step === 0 && !draft.bookingId && !draft.sessions.length) bookUsual(jump)
   }, [catalogue, usual, step, draft]) // eslint-disable-line react-hooks/exhaustive-deps
   // The payment page asks the health question before the appointment is reserved, so nothing is reserved on the way there (ADR-126).
   async function goWithQuote(target) {
@@ -304,8 +322,8 @@ export default function BookingFlow() {
         {/* Details and Payment: what is being booked, always in sight, so nobody pays without seeing it. */}
         {(step === 5 || step === 6) && draft.date && draft.start != null && <p className="trip-pill" aria-label="Your booking">
           <span>{(({ weekday, day, month }) => `${weekday} ${day} ${month}`)(dayParts(draft.date))}</span><span>{timeLabel(draft.start)}</span>{quote && <b>{money(quote.to_pay_gbp ?? quote.total_gbp)}</b>}</p>}
-        <fieldset className={`screen enter ${busy ? 'is-busy' : ''}`} key={step}>
-          {step === 0 && <AreaStep welcome={welcome} whatsapp={whatsapp} rules={rules} catalogue={catalogue} usual={usual} bookUsual={bookUsual} intro={offer ? <OfferCard offer={offer} busy={offerState === 'busy'} /> : draft.gift ? <GiftCard gift={draft.gift} remove={bookWithoutGift} /> : null} choose={async (areaId) => { if (areaId === draft.areaId || await store.changeSelection({ areaId })) navigate(1) }} />}
+        <fieldset className={`screen enter ${busy ? 'is-busy' : ''} ${leavingStep === step ? 'is-leaving' : ''}`} key={step}>
+          {step === 0 && <AreaStep welcome={welcome} whatsapp={whatsapp} rules={rules} catalogue={catalogue} usual={usual} bookUsual={() => bookUsual(navigate)} intro={offer ? <OfferCard offer={offer} busy={offerState === 'busy'} /> : draft.gift ? <GiftCard gift={draft.gift} remove={bookWithoutGift} /> : null} choose={async (areaId) => { if (areaId === draft.areaId || await store.changeSelection({ areaId })) navigate(1) }} />}
           {step === 0 && !offer && !draft.gift && <GiftCodeBox />}
           {step === 1 && <TreatmentStep catalogue={catalogue} choose={async (serviceId) => {
             // An offer's length is fixed, so the people-and-length step is skipped.

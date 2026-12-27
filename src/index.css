@@ -156,6 +156,8 @@
   --action: #4c9af7; --action-strong: #6babf9; --shadow-action: none; --shadow-brand: none;
   --mark: #1f69b8; --pick-bg: #dcebfb; --pick-line: #1f69b8;
   --ok-ink: #2a7043; --ok-bg: #dff3e6;
+  /* Slower and softer than the Admin: a massage is a calm thing (Vadim, 27 Dec 2026). */
+  --ease: cubic-bezier(.3, .1, .2, 1); --dur-fast: 350ms; --dur: 550ms;
 }
 /* Dark, when the phone or computer asks for it. The client pages only, for now. Paper stays white when printing. */
 @media screen and (prefers-color-scheme: dark) {
@@ -194,6 +196,7 @@ a { color: var(--primary); }
 ::selection { background: var(--primary-line); }
 /* Small, quiet feedback on anything pressable, switched off for people who ask for less motion. */
 button, a { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+:where(:root.client) :where(button, a) { transition-duration: var(--dur-fast); }
 button:not(:disabled):active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }

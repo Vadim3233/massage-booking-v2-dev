@@ -409,7 +409,7 @@
 .slot-part[data-part=evening] .slot-group { color: var(--primary-strong); }
 
 /* A total rolls in when it changes (its element is re-keyed on the amount). */
-.roll { display: inline-block; animation: roll 320ms var(--ease) both; }
+.roll { display: inline-block; animation: roll 500ms var(--ease) both; }
 @keyframes roll { from { opacity: 0; transform: translateY(60%); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .roll { animation: none; } .trust > summary::after { transition: none; } }
 
@@ -452,7 +452,7 @@
 
 /* A total rolls in character by character. */
 .rolling { display: inline-flex; overflow: hidden; vertical-align: bottom; }
-.roll-digit { display: inline-block; white-space: pre; animation: roll 220ms var(--ease) both; }
+.roll-digit { display: inline-block; white-space: pre; animation: roll 450ms var(--ease) both; }
 
 /* "Booked": the circle is drawn, then the tick (0.4 s in all). */
 .success-mark--drawn { animation: none; }
@@ -666,22 +666,30 @@
 .last-question { scroll-margin-block: 20px 150px; }
 .last-question h2 { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
-  /* On every step the choices come in one after another, unhurried: a massage is a calm thing, so this should feel like it (Vadim, 27 Dec 2026).
-     About a second in all. Each can be tapped from the start. */
+  /* On every step the choices come in one after another, unhurried: a massage is a calm thing, so this should feel like it (Vadim, 27 Dec 2026,
+     twice: "still a bit too fast"). About a second and a half in all. Each can be tapped from the start. */
   .health-tile,
   .booking-flow .tiles .tile,
-  .booking-shell .dtp .slots button { animation: come-in 600ms cubic-bezier(.22, .61, .36, 1) backwards; }
-  .health-tile:nth-child(2) { animation-delay: 70ms; } .health-tile:nth-child(3) { animation-delay: 140ms; } .health-tile:nth-child(4) { animation-delay: 210ms; } .health-tile:nth-child(5) { animation-delay: 280ms; } .health-tile:nth-child(6) { animation-delay: 350ms; } .health-tile:nth-child(7) { animation-delay: 420ms; } .health-tile:nth-child(8) { animation-delay: 490ms; }
-  .booking-flow .tiles .tile:nth-child(2) { animation-delay: 140ms; } .booking-flow .tiles .tile:nth-child(3) { animation-delay: 280ms; }
-  .booking-flow .tiles .tile:nth-child(n+4) { animation-delay: 420ms; }
-  .booking-shell .dtp .slots button:nth-child(2) { animation-delay: 50ms; } .booking-shell .dtp .slots button:nth-child(3) { animation-delay: 100ms; } .booking-shell .dtp .slots button:nth-child(4) { animation-delay: 150ms; } .booking-shell .dtp .slots button:nth-child(5) { animation-delay: 200ms; } .booking-shell .dtp .slots button:nth-child(6) { animation-delay: 250ms; } .booking-shell .dtp .slots button:nth-child(7) { animation-delay: 300ms; } .booking-shell .dtp .slots button:nth-child(8) { animation-delay: 350ms; } .booking-shell .dtp .slots button:nth-child(9) { animation-delay: 400ms; }
-  .booking-shell .dtp .slots button:nth-child(n+10) { animation-delay: 450ms; }
+  .booking-shell .dtp .slots button { animation: come-in 900ms cubic-bezier(.3, .1, .2, 1) backwards; }
+  .health-tile:nth-child(2) { animation-delay: 100ms; } .health-tile:nth-child(3) { animation-delay: 200ms; } .health-tile:nth-child(4) { animation-delay: 300ms; } .health-tile:nth-child(5) { animation-delay: 400ms; } .health-tile:nth-child(6) { animation-delay: 500ms; } .health-tile:nth-child(7) { animation-delay: 600ms; } .health-tile:nth-child(8) { animation-delay: 700ms; }
+  .booking-flow .tiles .tile:nth-child(2) { animation-delay: 200ms; } .booking-flow .tiles .tile:nth-child(3) { animation-delay: 400ms; }
+  .booking-flow .tiles .tile:nth-child(n+4) { animation-delay: 600ms; }
+  .booking-shell .dtp .slots button:nth-child(2) { animation-delay: 75ms; } .booking-shell .dtp .slots button:nth-child(3) { animation-delay: 150ms; } .booking-shell .dtp .slots button:nth-child(4) { animation-delay: 225ms; } .booking-shell .dtp .slots button:nth-child(5) { animation-delay: 300ms; } .booking-shell .dtp .slots button:nth-child(6) { animation-delay: 375ms; } .booking-shell .dtp .slots button:nth-child(7) { animation-delay: 450ms; } .booking-shell .dtp .slots button:nth-child(8) { animation-delay: 525ms; } .booking-shell .dtp .slots button:nth-child(9) { animation-delay: 600ms; }
+  .booking-shell .dtp .slots button:nth-child(n+10) { animation-delay: 675ms; }
   /* The areas are usually below the screen when the page opens, so each comes in as it is scrolled to, where the browser can do that. */
   @supports (animation-timeline: view()) {
     .booking-flow .tiles--areas .tile { animation: come-in linear both; animation-delay: 0s; animation-timeline: view(); animation-range: entry 0% entry 130%; }
   }
-  .last-question--pay > * { animation: come-in 600ms cubic-bezier(.22, .61, .36, 1) backwards; }
-  .last-question.is-nudged { animation: nudge 350ms; }
+  .last-question--pay > * { animation: come-in 900ms cubic-bezier(.3, .1, .2, 1) backwards; }
+  /* A screen that is being left fades away first (LEAVE_MS in BookingFlow.jsx). */
+  .screen.is-leaving { animation: leave 350ms ease both; pointer-events: none; }
+  /* A press is soft too: no spring. */
+  .booking-shell :is(.btn--primary, .tile, .chip-choice),
+  .booking-shell .dtp :is(.daychip, .slots button) { transition-duration: var(--dur-fast); transition-timing-function: var(--ease); }
+  .booking-shell :is(.btn--primary, .tile, .chip-choice):not(:disabled):active,
+  .booking-shell .dtp :is(.daychip, .slots button):not(:disabled):active { transform: scale(.98); }
+  .last-question.is-nudged { animation: nudge 600ms ease; }
 }
 @keyframes come-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes leave { to { opacity: 0; } }
 @keyframes nudge { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
