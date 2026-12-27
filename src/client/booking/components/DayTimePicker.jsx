@@ -163,7 +163,7 @@ export default function DayTimePicker({ horizonDays, dateLabel = 'Appointment da
       {nextFree && <button type="button" className="btn--tonal btn--block" onClick={goToNextFree}>Next free day: {dayParts(nextFree).long}</button>}
       {renderEmpty?.(viewDate)}
     </>}
-    {groups.length > 0 && <div role="group" aria-label={free.length ? 'Available times' : 'Times you can ask about'}>
+    {groups.length > 0 && <div key={viewDate} role="group" aria-label={free.length ? 'Available times' : 'Times you can ask about'}>
       <p className="day-name">{dayParts(viewDate).long}</p>
       {groups.map((group) => <div key={group.key} className="slot-part" data-part={group.key}>
         {groups.length > 1 && <h2 className="slot-group">{group.label}</h2>}

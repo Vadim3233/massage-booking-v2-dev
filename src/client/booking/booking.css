@@ -666,12 +666,23 @@
 .last-question { scroll-margin-block: 20px 150px; }
 .last-question h2 { outline: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .health-tile { animation: health-in 200ms var(--ease) both; }
+  .health-tile { animation: come-in 200ms var(--ease) both; }
   .health-tile:nth-child(2) { animation-delay: 30ms; } .health-tile:nth-child(3) { animation-delay: 60ms; } .health-tile:nth-child(4) { animation-delay: 90ms; }
   .health-tile:nth-child(5) { animation-delay: 120ms; } .health-tile:nth-child(6) { animation-delay: 150ms; } .health-tile:nth-child(7) { animation-delay: 180ms; }
   .health-tile:nth-child(8) { animation-delay: 200ms; }
-  .last-question--pay > * { animation: health-in 300ms var(--ease) both; }
+  /* The choices on every other step come in one after another too (Vadim, 27 Dec 2026): 0.4 seconds in all, and each can be tapped at once. */
+  .booking-flow .tiles .tile { animation: come-in 200ms var(--ease) backwards; }
+  .booking-flow .tiles .tile:nth-child(2) { animation-delay: 60ms; } .booking-flow .tiles .tile:nth-child(3) { animation-delay: 120ms; }
+  .booking-flow .tiles .tile:nth-child(n+4) { animation-delay: 180ms; }
+  .booking-shell .dtp .slots button { animation: come-in 200ms var(--ease) backwards; }
+  .booking-shell .dtp .slots button:nth-child(2) { animation-delay: 25ms; } .booking-shell .dtp .slots button:nth-child(3) { animation-delay: 50ms; } .booking-shell .dtp .slots button:nth-child(4) { animation-delay: 75ms; } .booking-shell .dtp .slots button:nth-child(5) { animation-delay: 100ms; } .booking-shell .dtp .slots button:nth-child(6) { animation-delay: 125ms; } .booking-shell .dtp .slots button:nth-child(7) { animation-delay: 150ms; } .booking-shell .dtp .slots button:nth-child(8) { animation-delay: 175ms; }
+  .booking-shell .dtp .slots button:nth-child(n+9) { animation-delay: 200ms; }
+  /* The areas are usually below the screen when the page opens, so each comes in as it is scrolled to, where the browser can do that. */
+  @supports (animation-timeline: view()) {
+    .booking-flow .tiles--areas .tile { animation: come-in linear both; animation-delay: 0s; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+  .last-question--pay > * { animation: come-in 300ms var(--ease) both; }
   .last-question.is-nudged { animation: nudge 350ms; }
 }
-@keyframes health-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes come-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes nudge { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
