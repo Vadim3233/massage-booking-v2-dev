@@ -487,7 +487,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 6. Admin: bookings
 
 ### New booking (by Vadim)
-- **What it does:** One numbered page: client, treatment, length, area, time and payment. The client's usual choices fill in (even the area of a client whose bookings were all cancelled). The client's name opens their page and the booking waits. It says exactly which detail is missing. It opens from the small "+ New" button at the bottom right of the Calendar.
+- **What it does:** One numbered page: client, treatment, length, area, time and payment. The client's usual choices fill in (even the area of a client whose bookings were all cancelled). The client's name opens their page and the booking waits. It says exactly which detail is missing. It opens from the small "+ New" button at the bottom right of the Calendar. After each choice made by touch or mouse the page glides slowly to the next step, or first to a missing address or area (ADR-135); a touch or scroll stops it.
 - **Why:** Vadim books many clients himself from WhatsApp messages.
 - **Built in:** PR #8 (`20261008120000_admin_new_booking.sql`), PR #10, PR #59 (ADR-064), PR #60 (ADR-065), PR #93.
 - **For a general app:** nothing specific.
