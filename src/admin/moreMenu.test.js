@@ -16,6 +16,9 @@ describe('finding a page in More', () => {
     expect(names(findPages(PAGES, 'holiday'))).toEqual(['Working hours and special days'])
     expect(findPages(PAGES, 'ho').length).toBe(1) // "hours", not "holiday"
     expect(names(findPages(PAGES, 'mon'))).toEqual(['Income'])
+    expect(names(findPages(PAGES, 'block time'))).toEqual(['Working hours and special days'])
+    expect(names(findPages(PAGES, 'whats app'))).toEqual(['WhatsApp button'])
+    expect(names(findPages(PAGES, 'prices serv'))).toEqual(['Services and prices'])
   })
   it('finds nothing for an empty box or an unknown word', () => { expect(findPages(PAGES, '  ')).toEqual([]); expect(findPages(PAGES, 'zebra')).toEqual([]) })
 })

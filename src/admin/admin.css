@@ -130,7 +130,7 @@
 .admin-timeline-entry.buffer small { color: var(--ink-soft); }
 .admin-block-button { width: 100%; text-align: left; display: grid; gap: 2px; }
 .admin-shell .admin-timeline-entry.block.admin-block-button { min-height: 52px; border: 0; border-left: 4px solid var(--block-rail); border-radius: var(--radius-sm); justify-content: flex-start; align-items: flex-start; flex-direction: column; font-weight: 600; background: var(--block-bg); color: var(--block-ink); }
-/* Special-price offers: a free stretch still to come can be tapped to offer it; an open offer is a gold dashed block until someone books it. */
+/* Special-price offers: a free stretch still to come can be tapped to offer it; an open offer is a blue dashed block until someone books it. */
 .admin-shell .admin-timeline-entry.free.admin-free-button { width: 100%; min-height: 44px; border: 1px dashed var(--sage-line); text-align: left; justify-content: flex-start; font-weight: 400; background: var(--free-bg); color: var(--ok-ink); }
 .admin-shell .admin-timeline-entry.offer.admin-offer-button { width: 100%; min-height: 52px; text-align: left; display: grid; gap: 2px; justify-content: stretch; border: 1.5px dashed var(--primary); border-radius: var(--radius-sm); font-weight: 600; background: var(--surface); color: var(--primary); }
 .admin-timeline-entry.offer small { color: var(--ink-soft); font-weight: 400; }
@@ -330,7 +330,7 @@
 .admin-alerts > li.is-red > .admin-alert-row .admin-alert-icon::after { background: var(--alert-dot); }
 .admin-alerts > li.is-green > .admin-alert-row .admin-alert-icon::after { background: var(--sage-rail); }
 .admin-alerts-todo header { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.admin-alerts-todo h2 { color: var(--alert-dot); font: 600 21px/1.2 var(--font-display); }
+.admin-alerts-todo h2 { color: var(--danger); font: 600 21px/1.2 var(--font-display); }
 .admin-alerts-todo header span { min-width: 24px; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-alert); font: 700 13px/1.6 var(--font-ui); text-align: center; }
 .admin-alerts .is-green .admin-alert-text strong { font-weight: 550; color: var(--ink-soft); }
 .admin-alert-text span { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
@@ -854,7 +854,7 @@
 
 /* Today in the agenda: a soft blue day heading, so today is unmistakable while scrolling. */
 .admin-agenda-day.is-today .admin-agenda-day-heading { background: var(--pick-bg); color: var(--ink); box-shadow: none; }
-.admin-agenda-day.is-today .admin-agenda-day-heading h2 .day-name { color: var(--mark); }
+.admin-agenda-day.is-today .admin-agenda-day-heading h2 .day-name { color: var(--primary-strong); }
 .admin-agenda-day.is-today .admin-agenda-day-heading span { color: var(--ink-soft); }
 
 /* The bottom bar: the current page as a blue pill, like a chosen option in the app. */
@@ -867,6 +867,8 @@
 .admin-shell .admin-menu, .admin-shell .admin-client-list { gap: 0; border-top: 1px solid var(--line); }
 .admin-shell .admin-menu li, .admin-shell .admin-client-list li { border-bottom: 1px solid var(--line); }
 .admin-shell .admin-menu a, .admin-shell .admin-client-list button { padding-inline: 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+.admin-shell .admin-menu a:hover, .admin-shell .admin-client-list button:not(:disabled):hover { background: var(--primary-soft); }
 
 /* More: the search box and the Sort button above the list (ADR-133). */
 .more-tools { position: relative; display: flex; gap: 10px; margin: 0 0 14px; }
@@ -916,6 +918,8 @@
 /* A booking, opened: its top bar (Close, the date and time, Share) is part of the page, with a line under it. */
 .admin-details-bar { border-bottom-color: var(--line); background: var(--surface); color: var(--ink); }
 .admin-details .admin-details-bar > button { color: var(--primary); }
+.admin-details .admin-details-bar > button:not(:disabled):hover,
+.admin-details .admin-details-bar .admin-share-button:not(:disabled):hover { background: var(--primary-soft); }
 .admin-details-when > div > span { color: var(--ink-soft); }
 .admin-details .admin-details-bar .admin-share-button { border-color: transparent; background: var(--cream); color: var(--ink); }
 .admin-details .admin-share-menu { color: var(--ink); }
@@ -1057,7 +1061,7 @@
 .busy-grid td { padding: 0; }
 .busy-cell { display: grid; place-items: center; aspect-ratio: 1; max-width: 100%; border-radius: 7px; background: var(--hairline); font: 700 11px/1 var(--font-ui); color: var(--on-primary); font-variant-numeric: tabular-nums; }
 .busy-cell.is-1 { background: var(--primary-line); color: var(--primary); }
-.busy-cell.is-2 { background: var(--primary-mid); }
+.busy-cell.is-2 { background: var(--primary-mid); color: var(--ink); }
 .busy-cell.is-3 { background: var(--primary); }
 .busy-cell.is-wanted { box-shadow: inset 0 0 0 2px var(--needs-rail); }
 .busy-weekly { margin: 4px 0 0; }
@@ -1104,7 +1108,7 @@
 .admin-shell .activity-filter { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); color: var(--ink-soft); font: 500 14px/1 var(--font-ui); }
 .admin-shell .activity-filter[aria-pressed="true"] { background: var(--action); box-shadow: none; color: var(--on-action); }
 .activity-filter em { font-style: normal; font-weight: 700; color: var(--needs-rail); }
-.activity-filter[aria-pressed="true"] em { color: var(--needs-bg); }
+.activity-filter[aria-pressed="true"] em { color: inherit; }
 .activity-tools { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
 .activity-search { flex: 1 1 auto; min-width: 0; }
 .activity-search input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 16px/1.2 var(--font-ui); }
@@ -1204,7 +1208,7 @@
 .admin-new-bookings ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .admin-shell .new-booking-card { padding: 16px 18px; border-radius: 18px; background: var(--pick-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pick-line); }
 .admin-shell .new-booking-card p { margin: 2px 0 0; }
-.admin-shell .new-booking-card .admin-new-booking-kind { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--mark); font: 600 13px/1.4 var(--font-ui); }
+.admin-shell .new-booking-card .admin-new-booking-kind { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--primary-strong); font: 600 13px/1.4 var(--font-ui); }
 .admin-new-booking-kind::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--needs-badge); }
 .admin-shell .new-booking-card h2 { margin: 4px 0 2px; color: inherit; font: 600 24px/1.2 var(--font-display); overflow-wrap: anywhere; }
 .admin-shell .new-booking-card .admin-new-booking-needs { display: inline-block; margin-top: 8px; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--needs-bg); color: var(--needs-ink); font: 600 13px/1.4 var(--font-ui); }

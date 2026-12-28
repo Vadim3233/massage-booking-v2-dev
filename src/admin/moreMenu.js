@@ -9,11 +9,11 @@ export const SORTS = [
 ]
 // Other words a page is found by, for when its name does not come to mind.
 const ALSO = {
-  '/admin/visitors': 'statistics looked wanted times', '/admin/waitlist': 'waiting list', '/admin/schedule': 'holiday day off time opening',
+  '/admin/visitors': 'statistics stats looked wanted times', '/admin/waitlist': 'waiting list', '/admin/schedule': 'holiday day off time away block time opening schedule',
   '/admin/settings/link': 'share website address', '/admin/settings/family-alerts': 'wife telegram', '/admin/income': 'money earnings paid overdue tax busiest',
   '/admin/gifts': 'gift card present', '/admin/settings/services': 'treatments massage cost lengths', '/admin/settings/areas': 'postcodes congestion charge minimum',
   '/admin/settings/bank': 'wise account payment sort code', '/admin/settings/receipts': 'insurance invoice pdf', '/admin/settings/rules': 'cancellation notice late fee',
-  '/admin/settings/welcome': 'about me', '/admin/settings/book-with-ai': 'claude chatgpt assistant', '/admin/settings/share-message': 'text wording',
+  '/admin/settings/welcome': 'about me', '/admin/settings/whatsapp': 'whats app phone number message me', '/admin/settings/book-with-ai': 'claude chatgpt assistant', '/admin/settings/share-message': 'text wording whats app',
   '/admin/settings/google-reviews': 'stars rating', '/admin/help': 'questions faq how to',
 }
 const EMPTY = { sort: 'groups', own: [], opened: {} }
@@ -59,11 +59,17 @@ export function movePage(paths, path, by) {
   return next
 }
 
-const startsAWord = (text, typed) => { const words = text.toLowerCase().split(/\s+/); return words.some((_, at) => words.slice(at).join(' ').startsWith(typed)) }
-// Names that begin with what is typed, then names with a later word that does, then (from three letters) pages known by another word.
+const startsAWord = (text, typed) => text.toLowerCase().split(/\s+/).some(word => word.startsWith(typed))
+// Every word typed must start a word of the page. Names that begin with it all come first, then other names, then (from three letters) pages known by
+// another word.
 export function findPages(pages, text) {
   const typed = text.trim().toLowerCase().replace(/\s+/g, ' ')
   if (!typed) return []
-  const rank = ([path, name]) => name.toLowerCase().startsWith(typed) ? 0 : startsAWord(name, typed) ? 1 : typed.length > 2 && startsAWord(ALSO[path] || '', typed) ? 2 : 3
+  const words = typed.split(' ')
+  const rank = ([path, name]) => {
+    if (name.toLowerCase().startsWith(typed)) return 0
+    if (words.every(word => startsAWord(name, word))) return 1
+    return typed.length > 2 && words.every(word => startsAWord(`${name} ${ALSO[path] || ''}`, word)) ? 2 : 3
+  }
   return pages.map(page => [rank(page), page]).filter(([at]) => at < 3).sort((a, b) => a[0] - b[0]).map(([, page]) => page)
 }

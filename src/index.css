@@ -169,12 +169,19 @@
     --card-wash: rgb(255 255 255 / .06); --hatch-line: rgb(163 175 191 / .2);
     --shadow-1: 0 0 0 0 transparent; --shadow-2: 0 10px 26px rgb(0 0 0 / .4); --shadow-up: 0 -6px 20px rgb(0 0 0 / .3); --scrim: rgb(4 9 16 / .66);
     --on-dark-wash: rgb(11 24 38 / .14); --on-dark-wash-strong: rgb(11 24 38 / .26);
-    /* The Admin's own: blocked and free time, Edit hours, a day off, the Visitors shades. */
+    /* The Admin's own: blocked and free time, Edit hours, the Visitors shades. */
     --alert-dot: #cf4632; --block-bg: #2a3646; --block-ink: #c5d1dc; --block-rail: #8b98a6; --free-bg: #1d2b2a; --buffer-bg: #223043;
     --grid-open-bg: #21483c; --grid-open-line: #356b58; --grid-open-ink: #d4f0e3; --grid-changed: #7fd6b8; --grid-switch-on: #3fa47a;
     --grid-booking-bg: #2f6cb0; --grid-travel-bg: #22354b; --grid-travel-ink: #b9d6f7;
-    --sunrise-top: #4a3f1f; --sunrise-mid: #3f3720; --sunrise-low: #353022; --sunrise-ink: #ffe9b0; --sunrise-ink-soft: #e4d3a4; --sunrise-line: #7a6530;
     --heat-0: #263648; --heat-1: #2d4966; --heat-2: #386292; --heat-3: #4c86c6; --heat-4: #7db8ff;
+  }
+  /* In the Admin yellow marks whole cards and a day off whole columns. A dark yellow is brown, which Vadim does not like, so by night these are slate
+     blue and the yellow is kept for their edge, rail and words. */
+  :root:not(.client) {
+    --needs-bg: #2b3d54; --needs-tint: #213145;
+    --sand-bg: #213145; --sand-hover: #293c53; --sand-line: #c9a43c; --sand-rail: #f0c24f; --sand-chip: #33475f; --sand-ink: #ffe9a8; --sand-ink-soft: #d3dce6; --sand-hair: #37495f;
+    --sunrise-top: #2f4a6b; --sunrise-mid: #29405d; --sunrise-low: #24374f; --sunrise-ink: #ffe9b0; --sunrise-ink-soft: #d9e2ec; --sunrise-line: #4d6b8c;
+    --primary-mid: #3f6c9e;
   }
   /* The client pages have rows, not cards, so by night their boxes have no edge line. */
   :root.client { --shadow-1: none; }

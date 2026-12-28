@@ -181,19 +181,19 @@ test('it looks as the usual picker does: times in a grid, and the chosen one fil
   await page.getByLabel('Day it happened').fill(pastDay)
   await expect(past(page).locator('.slots').first()).toHaveCSS('display', 'grid')
   await expect(past(page).locator('.date-field')).toHaveCSS('max-width', '240px')
-  // The colour the chosen time should fade to: the brand colour, as the page itself resolves it (the buttons fade, so the check waits for the end).
-  const primary = await page.evaluate(() => {
+  // The colour the chosen time should fade to: the soft blue of a choice, as the page itself resolves it (the buttons fade, so the check waits for the end).
+  const chosen = await page.evaluate(() => {
     const probe = document.createElement('i')
-    probe.style.color = 'var(--primary)'
+    probe.style.color = 'var(--pick-bg)'
     document.body.append(probe)
     const value = getComputedStyle(probe).color
     probe.remove()
     return value
   })
   const other = await chip(page, '09:00').evaluate(el => getComputedStyle(el).backgroundColor)
-  expect(other).not.toBe(primary)
+  expect(other).not.toBe(chosen)
   await chip(page, '10:00').click()
-  await expect(chip(page, '10:00')).toHaveCSS('background-color', primary)
+  await expect(chip(page, '10:00')).toHaveCSS('background-color', chosen)
   await expect(chip(page, '09:00')).toHaveCSS('background-color', other)
 })
 

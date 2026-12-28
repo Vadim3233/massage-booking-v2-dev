@@ -39,7 +39,7 @@ const TEXT = [
   ['--sunrise-ink', '--sunrise-low'], ['--sunrise-ink-soft', '--sunrise-low'],
   // The main button (and pressed), and the grey one that waits for an answer. What is chosen, and the second colour for words. The congestion tag.
   ['--on-action', '--action'], ['--on-action', '--action-strong'], ['--hold-ink', '--hold-bg'],
-  ['--ink', '--pick-bg'], ['--ink-soft', '--pick-bg'], ['--mark', '--paper'], ['--mark', '--surface'], ['--tag-ink', '--tag-bg'],
+  ['--ink', '--pick-bg'], ['--primary-strong', '--pick-bg'], ['--ink', '--primary-mid'], ['--ink-soft', '--pick-bg'], ['--mark', '--paper'], ['--mark', '--surface'], ['--tag-ink', '--tag-bg'],
   // Edit hours: the words on a working half hour, a booking and its travel.
   ['--grid-open-ink', '--grid-open-bg'], ['--grid-open-ink', '--grid-open-line'], ['--grid-booking-ink', '--grid-booking-bg'], ['--grid-travel-ink', '--grid-travel-bg'],
   // The Admin's booking boxes: the name, time and price on the sage and sand tints (and on their pressed colour), the softer words under them, and the pill
@@ -64,7 +64,11 @@ const INTERFACE = [
   ['--grid-changed', '--surface'], ['--grid-changed', '--grid-open-bg'], ['--grid-switch-on', '--surface'],
 ]
 
-const THEMES = [['the app by day', light], ['the app by night', dark]]
+const adminDark = { ...dark, ...read(index.indexOf(':root:not(.client) {')) }
+// Colours only the Admin puts words on.
+const ADMIN_ONLY = /^--(sunrise|primary-mid)/
+const every = () => true
+const THEMES = [['the app by day', light, every], ['the client pages by night', dark, pair => !pair.some(name => ADMIN_ONLY.test(name))], ['the Admin by night', adminDark, every]]
 
 describe('the page by night', () => {
   it('starts a little lighter at the top, where words still read', () => {
@@ -72,16 +76,16 @@ describe('the page by night', () => {
   })
 })
 
-describe.each(THEMES)('the colour tokens of %s', (_, tokens) => {
+describe.each(THEMES)('the colour tokens of %s', (_, tokens, used) => {
   it('are all plain hex colours or shadows, with the ones the checks below rely on present', () => {
     for (const name of new Set([...TEXT, ...INTERFACE].flat())) expect(tokens[name], name).toMatch(/^#[0-9a-f]{6}$/)
   })
 
-  it.each(TEXT)('%s reads on %s (text, 4.5:1)', (text, ground) => {
+  it.each(TEXT.filter(used))('%s reads on %s (text, 4.5:1)', (text, ground) => {
     expect(contrast(tokens, text, ground), `${text} ${tokens[text]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(INTERFACE)('%s stands out against %s (interface part, 3:1)', (part, ground) => {
+  it.each(INTERFACE.filter(used))('%s stands out against %s (interface part, 3:1)', (part, ground) => {
     expect(contrast(tokens, part, ground), `${part} ${tokens[part]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(3)
   })
 })
