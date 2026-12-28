@@ -3,6 +3,7 @@ import Calendar from './Calendar.jsx'
 import { useUnreadAlerts } from './useUnreadAlerts.js'
 import { useNewBookings } from './useNewBookings.js'
 import NewBookings from './NewBookings.jsx'
+import MorePage from './MorePage.jsx'
 import { useToCheck } from './useToCheck.js'
 import { today } from './calendarPresentation.js'
 import { forgetDraftFor } from './adminBookingDraft.js'
@@ -253,10 +254,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {profile && <ClientProfile key={profile[1]} id={profile[1]} back={route.fromBooking ? () => window.history.back() : () => navigate('/admin/clients')} backLabel={route.fromBooking ? 'Back to the booking' : 'Clients'} openBooking={openBooking} newBooking={(clientId, day) => newBooking(day || today(), clientId)} openCombine={openCombine} onDeleted={deletedId => { forgetDraftFor(ownerId, deletedId); refreshAlerts() }} />}
       {combining && <CombineClients key={`${pairA}:${pairB}`} a={pairA} b={pairB} back={() => navigate('/admin/clients')} openClient={id => navigate(`/admin/clients/${id}`)} resolved={refreshAlerts} />}
       {surface === '/admin/alerts' && <Alerts openBooking={openBooking} openPage={path => navigate(path)} changed={settled} unread={unreadAlerts} />}
-      {surface === '/admin/more' && <section className="admin-review"><h1>More</h1>
-        {MORE_GROUPS.map(([title, links]) => <section key={title} aria-label={title}><h2 className="admin-group-title">{title}</h2>
-          <ul role="list" className="admin-menu">{links.map(([path, text]) => <li key={path}><AdminLink href={path} navigate={navigate}>{text}</AdminLink></li>)}</ul></section>)}
-        <button className="btn--quiet" onClick={signOut}>Sign out</button></section>}
+      {surface === '/admin/more' && <MorePage groups={MORE_GROUPS} Link={AdminLink} navigate={navigate} signOut={signOut} />}
       {SETTINGS_PAGES.includes(surface) && <AdminLink className="admin-back-link" href="/admin/more" navigate={navigate}>← More</AdminLink>}
       {surface === '/admin/schedule' && <ScheduleSettings />}
       {surface === '/admin/settings/services' && <ServicesSettings />}

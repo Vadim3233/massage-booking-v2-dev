@@ -37,6 +37,8 @@ const paths = {
   move: <><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17M9 15h6m-2-2 2 2-2 2" /></>,
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />,
   receipt: <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17zM9 8.5h6M9 12h6" />,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  sort: <path d="M8 5v14l-3.5-3.5M8 19l3.5-3.5M16 19V5l-3.5 3.5M16 5l3.5 3.5" />,
   send: <path d="m4 11.5 16-7-6 16-2.5-6.5L4 11.5z" />,
 }
 

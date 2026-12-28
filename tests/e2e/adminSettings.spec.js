@@ -28,6 +28,28 @@ test('the More menu leads to each settings page', async ({ page }) => {
   }
 })
 
+test('More: a page is found by typing, and the list can be sorted', async ({ page }) => {
+  await f.authorize()
+  await signIn(page, '/admin/more')
+  const names = () => page.getByRole('main').getByRole('listitem').allInnerTexts()
+  const sort = async name => { await page.getByRole('button', { name: 'Sort', exact: true }).click(); await page.getByRole('group', { name: 'Sort the pages' }).getByRole('button', { name }).click() }
+  const search = page.getByRole('searchbox', { name: 'Search the More menu' })
+  await search.fill('w')
+  await expect.poll(async () => (await names())[0]).toBe('Waitlist')
+  await search.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Waitlist', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: '← More' }).click()
+  await sort(/Most used/)
+  await expect.poll(async () => (await names())[0]).toBe('Waitlist')
+  await sort(/My order/)
+  await page.getByRole('button', { name: 'Move Visitors up' }).click()
+  await page.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.reload()
+  await expect.poll(async () => (await names()).slice(0, 2)).toEqual(['Visitors', 'Waitlist'])
+  await sort(/By group/)
+  await expect(page.getByRole('heading', { name: 'Money', level: 2 })).toBeVisible()
+})
+
 test('a treatment can be added with prices, changed, hidden from clients and moved', async ({ page }) => {
   await f.authorize()
   await signIn(page, '/admin/settings/services')

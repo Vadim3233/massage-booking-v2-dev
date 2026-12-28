@@ -9,10 +9,9 @@ const here = fileURLToPath(new URL('.', import.meta.url))
 const withoutComments = css => css.replace(/\/\*[\s\S]*?\*\//g, '')
 const index = withoutComments(readFileSync(join(here, 'index.css'), 'utf8'))
 const read = start => Object.fromEntries([...index.slice(start, index.indexOf('}', start)).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
-const admin = read(index.indexOf(':root {'))
-// The client pages change some of them, by day and again by night (ADR-129).
-const light = { ...admin, ...read(index.indexOf(':root.client {')) }
-const dark = { ...light, ...read(index.lastIndexOf(':root.client {')) }
+// One set of colours for the booking pages and the Admin, and the ones that change by night (ADR-129, ADR-132).
+const light = read(index.indexOf(':root {'))
+const dark = { ...light, ...read(index.lastIndexOf(':root {')) }
 
 const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
 const linear = value => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
@@ -25,7 +24,7 @@ const TEXT = [
   ...['--ink', '--ink-soft', '--muted'].flatMap(text => GROUNDS.map(ground => [text, ground])),
   ['--ink', '--cancel-surface'], ['--ink-soft', '--cancel-surface'], ['--muted', '--cancel-surface'],
   // White on the brand colour and on what it turns into when pressed, on the alert badge and on the destructive button.
-  ['--on-primary', '--primary'], ['--on-primary', '--primary-strong'], ['--on-primary', '--alert-dot'], ['--on-primary', '--danger'],
+  ['--on-primary', '--primary'], ['--on-primary', '--primary-strong'], ['--on-alert', '--alert-dot'], ['--on-primary', '--danger'],
   // The brand colour as text and as an icon: links, outline buttons, the selected tab.
   ...GROUNDS.map(ground => ['--primary', ground]), ['--primary-strong', '--primary-soft'],
   // Each status: its words on its own background, and on the page and white, where a bare label can sit.
@@ -35,7 +34,7 @@ const TEXT = [
   ['--cancel-ink', '--cancel-surface'], ['--cancel-ink', '--cream'], ['--ok-ink', '--cream'], ['--needs-ink', '--cream'], ['--done-ink', '--primary-soft'],
   // The tints the Day view and the cards sit on: a card that needs the Admin, a block of time, travel, free time, a pressed pale button, the alert badge.
   ['--ink', '--needs-tint'], ['--ink-soft', '--needs-tint'], ['--muted', '--needs-tint'], ['--needs-ink', '--needs-tint'],
-  ['--block-ink', '--block-bg'], ['--ink-soft', '--buffer-bg'], ['--ok-ink', '--free-bg'], ['--primary', '--primary-line'], ['--ink', '--needs-badge'],
+  ['--block-ink', '--block-bg'], ['--ink-soft', '--buffer-bg'], ['--ok-ink', '--free-bg'], ['--primary', '--primary-line'], ['--on-action', '--needs-badge'],
   ['--on-primary', '--ink'], ['--ink-soft', '--hairline'], ['--on-primary', '--accent'],
   ['--sunrise-ink', '--sunrise-low'], ['--sunrise-ink-soft', '--sunrise-low'],
   // The main button (and pressed), and the grey one that waits for an answer. What is chosen, and the second colour for words. The congestion tag.
@@ -65,9 +64,7 @@ const INTERFACE = [
   ['--grid-changed', '--surface'], ['--grid-changed', '--grid-open-bg'], ['--grid-switch-on', '--surface'],
 ]
 
-// Colours only the Admin shows, so the client pages' day and night do not change them.
-const ADMIN_ONLY = /^--(grid|sunrise|block|free|buffer|needs-(tint|badge)|alert|gift)/
-const THEMES = [['the Admin', admin, () => true], ['the client pages by day', light, pair => !pair.some(name => ADMIN_ONLY.test(name))], ['the client pages by night', dark, pair => !pair.some(name => ADMIN_ONLY.test(name))]]
+const THEMES = [['the app by day', light], ['the app by night', dark]]
 
 describe('the page by night', () => {
   it('starts a little lighter at the top, where words still read', () => {
@@ -75,16 +72,16 @@ describe('the page by night', () => {
   })
 })
 
-describe.each(THEMES)('the colour tokens of %s', (_, tokens, used) => {
+describe.each(THEMES)('the colour tokens of %s', (_, tokens) => {
   it('are all plain hex colours or shadows, with the ones the checks below rely on present', () => {
     for (const name of new Set([...TEXT, ...INTERFACE].flat())) expect(tokens[name], name).toMatch(/^#[0-9a-f]{6}$/)
   })
 
-  it.each(TEXT.filter(used))('%s reads on %s (text, 4.5:1)', (text, ground) => {
+  it.each(TEXT)('%s reads on %s (text, 4.5:1)', (text, ground) => {
     expect(contrast(tokens, text, ground), `${text} ${tokens[text]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(4.5)
   })
 
-  it.each(INTERFACE.filter(used))('%s stands out against %s (interface part, 3:1)', (part, ground) => {
+  it.each(INTERFACE)('%s stands out against %s (interface part, 3:1)', (part, ground) => {
     expect(contrast(tokens, part, ground), `${part} ${tokens[part]} on ${ground} ${tokens[ground]}`).toBeGreaterThanOrEqual(3)
   })
 })

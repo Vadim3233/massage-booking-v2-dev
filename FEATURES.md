@@ -590,6 +590,13 @@ These are the things that are written for Vadim today. In a general therapist ap
 
 ## 8. Settings Vadim changes himself (More)
 
+### Find a page in More: search and sort
+- **What it does:** At the top of More are a search box and a Sort button. Typing W lists Waitlist, Working hours and so on; other words work too ("holiday" finds Working hours, "price" finds Services and prices). Sort offers By group, Most used, A to Z, and My order, where arrows move a page up or down.
+- **Why:** The list has grown to about twenty pages, and Vadim opens the same few every day.
+- **Good to know:** Each phone or computer remembers its own choice, and newer habits count more than old ones.
+- **Built in:** the blue Admin PR (ADR-133), no migration.
+- **For a general app:** copy as is; only the list of pages and the extra search words change.
+
 ### Services, prices, extras and areas
 - **What it does:** Add, change, hide and reorder treatments (with their lengths and prices), extras, and areas (travel fee, congestion charge, postcodes, minimum booking). New prices apply to new bookings only.
 - **Why:** He changes prices without a developer.
@@ -661,12 +668,12 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 11. Look and feel
 
 ### One design for clients and Admin
-- **The client pages:** one calm design in two lightings that follows the phone's own light or dark setting. The layout, letters, main button, signature and gift card stay the same; only the page, the words and the quiet greys change. The main button is the same blue in both, everything else you can tap is a deeper (by night, lighter) blue, and choices are plain rows between thin lines instead of boxes. Gold is only for the signature, the gift card, the star and the congestion tag.
-- **The Admin:** deep navy and gold on a cool white page. The one next step (New booking) is a gold button with navy words; everything else you can tap is navy.
-- **Everywhere:** colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed navy edge on the calendar. There is no brown (Vadim's choice, 22 Dec 2026).
-- **Type and motion:** Inter throughout the client pages; Playfair Display headings in the Admin and on the vouchers. The choices on each booking step come in one after another, softly, over about a second and a half; one step fades away before the next fades in, and a tap changes colour gently. All switch off for people who ask for reduced motion. The example in an empty box goes away as soon as the box is tapped.
+- **Clients and Admin:** one calm blue design in two lightings that follows the phone's own light or dark setting. The layout, letters, main button, signature and gift card stay the same; only the page, the words and the quiet greys change. The main button is the same blue in both, everything else you can tap is a deeper (by night, lighter) blue, and choices are plain rows between thin lines instead of boxes. Gold is only for the signature, the gift card, the star and the congestion tag.
+- **The Admin:** the same blue, light and dark. Main buttons, the chosen tab or day and the page you are on share the client pages' blue; a new booking is a soft blue card; More and the client list are plain rows. Cards stay where they hold a booking, a payment or an alert, because their colour says what needs Vadim.
+- **Everywhere:** colours that carry a meaning always come with words: green = settled, yellow = waiting for Vadim or for money, rose red = overdue or lost, grey = quiet (cancelled, or in the Week and Month calendar a payment still to come). A special-price offer has a dashed blue edge on the calendar. There is no brown (Vadim's choice, 22 Dec 2026).
+- **Type and motion:** Inter throughout; Playfair Display on the vouchers. The choices on each booking step come in one after another, softly, over about a second and a half; one step fades away before the next fades in, and a tap changes colour gently. All switch off for people who ask for reduced motion. The example in an empty box goes away as soon as the box is tapped.
 - **Why:** A warm, premium first impression, and screens that feel like one product.
-- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold, then the blue client pages with light and dark, in PR #182 (ADR-128, ADR-129). No migration.
+- **Built in:** PR #11 (ADR-029, ADR-032), PR #46 (ADR-054), PR #106 (design refresh), PR #108 (Admin in the same style), navy and gold, then the blue client pages with light and dark, in PR #182 (ADR-128, ADR-129), then the Admin in the same blue (ADR-132). No migration.
 - **For a general app:** brand colours, fonts, logo and photo. All colours are named in one file (`src/index.css`), and a test checks that words stay readable, so a therapist could be offered a few ready-made schemes (deep green, sea teal and plum were drawn too).
 
 ---
