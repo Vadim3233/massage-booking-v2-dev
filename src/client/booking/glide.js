@@ -5,7 +5,7 @@ export const glideAt = part => (part <= 0 ? 0 : part >= 1 ? 1 : (1 - Math.cos(Ma
 let stopLast = null
 
 // Scrolls the page to an element slowly, in under two seconds (Vadim, 27 Dec 2026: the browser's own smooth scroll is too quick for a massage).
-// The client is always in charge: a touch, the wheel or a key stops it. No glide when the phone asks for less motion.
+// The client is always in charge: a touch, the wheel, a key or going back stops it. No glide when the phone asks for less motion.
 export function glideTo(element, { duration = 1700, gap = 16, centre = false } = {}) {
   if (!element) return
   stopLast?.()
@@ -14,7 +14,7 @@ export function glideTo(element, { duration = 1700, gap = 16, centre = false } =
   const furthest = document.documentElement.scrollHeight - window.innerHeight
   const to = Math.max(0, Math.min(furthest, from + box.top - (centre ? (window.innerHeight - box.height) / 2 : gap)))
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, to); return }
-  const stops = ['wheel', 'touchstart', 'keydown', 'pointerdown']
+  const stops = ['wheel', 'touchstart', 'keydown', 'pointerdown', 'popstate']
   let frame = 0
   let start = null
   const end = () => { cancelAnimationFrame(frame); for (const name of stops) window.removeEventListener(name, end) }
@@ -28,4 +28,12 @@ export function glideTo(element, { duration = 1700, gap = 16, centre = false } =
   for (const name of stops) window.addEventListener(name, end, { passive: true })
   stopLast = end
   frame = requestAnimationFrame(step)
+}
+
+// Was a button pressed by touch or mouse? A press from the keyboard says 0. Only then does the page glide on by itself.
+export const byHand = event => event.detail > 0
+
+// Glides to the next step once the page has drawn what the choice changed. `find` looks for it then; nothing there means the page stays.
+export function glideOn(find, options) {
+  requestAnimationFrame(() => requestAnimationFrame(() => glideTo(find(), options)))
 }

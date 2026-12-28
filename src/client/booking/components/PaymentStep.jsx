@@ -1,4 +1,4 @@
-import { glideTo } from '../glide.js'
+import { byHand, glideOn, glideTo } from '../glide.js'
 import { useEffect, useRef, useState } from 'react'
 import { money } from '../bookingDraft.js'
 import { cancellationNote } from '../../bookingRules.js'
@@ -68,7 +68,12 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
   const [payWay, setPayWay] = useState('')
   const question = useRef(null)
   const payQuestion = useRef(null)
+  const pageEnd = useRef(null)
   const problemBox = useRef(null)
+  // A finished answer made by touch or mouse glides the page on (ADR-136): "None of these" to how to pay, and how to pay to the button. Answers of
+  // which there may be more than one leave the page still.
+  const tapped = useRef(false)
+  const noteTap = (event) => { tapped.current = byHand(event) }
   useEffect(() => { if (health.problem) problemBox.current?.scrollIntoView({ block: 'center' }) }, [health])
   const [healthAttempt, setHealthAttempt] = useState(0)
   const healthNames = JSON.stringify(draft.sessions.map((session) => session.recipient_name?.trim() || null))
@@ -135,13 +140,14 @@ export default function PaymentStep({ rules, draft, quote, quoteError, bank, api
         : loading ? (health.failed ? <div role="alert" className="error"><p>I couldn't load the last question. Please check your connection.</p><button type="button" className="btn--small" onClick={() => setHealthAttempt(healthAttempt + 1)}>Try again</button></div>
           : <div className="skeleton-rows" role="status"><span className="sr-only">Loading the last question…</span><span className="skeleton" /><span className="skeleton" /></div>)
           : <>
-            {form && asking && <div className="last-question" ref={question}><HealthCheck form={form} names={sessionNames(draft.sessions, bookerName(draft.details))} answer={answer} change={(next) => setHealth({ ...health, answer: next, problem: '' })} later={chooseTimeAgain} />
+            {form && asking && <div className="last-question" ref={question} onClickCapture={noteTap}><HealthCheck form={form} names={sessionNames(draft.sessions, bookerName(draft.details))} answer={answer} change={(next) => { setHealth({ ...health, answer: next, problem: '' }); if (next.none && tapped.current) glideOn(() => payQuestion.current, { centre: true }) }} later={chooseTimeAgain} />
               {health.problem && <p role="alert" className="error" ref={problemBox}>{health.problem}</p>}</div>}
             {outcome !== 'stop' && <>
               {asking && form && <p className="fine health-trust">Insured. Table and face cushion cleaned, fresh face cover and washed hands for every client. Nut-free oil if you ask.</p>}
-              {asksPay && cashOk !== null && <section className="last-question last-question--pay" ref={payQuestion}><PayWay chosen={chosen} cashOk={cashOk} choose={(way) => { setPayWay(way); store.setPaymentMethod(way) }} /></section>}
+              {asksPay && cashOk !== null && <section className="last-question last-question--pay" ref={payQuestion} onClickCapture={noteTap}><PayWay chosen={chosen} cashOk={cashOk} choose={(way) => { setPayWay(way); store.setPaymentMethod(way); if (tapped.current) glideOn(() => pageEnd.current) }} /></section>}
               {(error || !form) && <button className="btn--quiet" onClick={store.retryQuote}>Refresh price</button>}
               <div className="action-bar"><button className={`btn--primary btn--lg btn--block${waiting ? ' is-waiting' : ''}`} onClick={reserve}>{draft.pending ? 'Try again' : waiting || (form ? healthButton(form, answer) : freeGift ? 'Book my appointment' : 'Reserve appointment')}</button></div>
+              <span ref={pageEnd} aria-hidden="true" />
             </>}
           </>}
     </>
