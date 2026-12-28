@@ -3,13 +3,17 @@
 export const LOOK_KEY = 'vad-admin-look'
 export const LOOKS = ['device', 'light', 'dark']
 
+// Only when the browser would not save it: the choice for as long as the page is open.
+let unsaved = null
+
 export function readLook() {
+  if (unsaved) return unsaved
   try {
     const saved = localStorage.getItem(LOOK_KEY)
     return LOOKS.includes(saved) ? saved : 'device'
   } catch { return 'device' }
 }
 export function chooseLook(look) {
-  try { localStorage.setItem(LOOK_KEY, look) } catch { /* It still changes now; it is only forgotten when the page closes. */ }
+  try { localStorage.setItem(LOOK_KEY, look); unsaved = null } catch { unsaved = look }
   window.dispatchEvent(new CustomEvent('vad-look', { detail: look }))
 }
