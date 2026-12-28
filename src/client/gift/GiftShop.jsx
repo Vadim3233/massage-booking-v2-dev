@@ -5,6 +5,7 @@ import { designsInOrder, giftChoices, isChristmasTime, MESSAGE_LIMIT, occasionsI
 import VoucherCard from './VoucherCard.jsx'
 import BankDetails from '../booking/components/BankDetails.jsx'
 import { bankFromSettings, chooseBank, paymentConfig } from '../booking/paymentConfig.js'
+import { byHand, glideOn } from '../booking/glide.js'
 import { friendlyError } from '../booking/friendlyError.js'
 import { downloadReceiptPdf } from '../../lib/receiptPdf.js'
 import '../booking/booking.css'
@@ -85,6 +86,8 @@ export default function GiftShop({ client = supabase }) {
     terms: !terms && 'Please tick the box to say you understand the voucher terms.',
   }
   const firstProblem = Object.entries(problems).find(([, text]) => text)
+  // A finished choice made by touch or mouse glides the page to the next step (ADR-136). Where several can be ticked, or something is typed next, it stays.
+  const onTo = (event, step) => { if (byHand(event)) glideOn(() => document.getElementById(step)) }
   const show = key => tried && problems[key] ? <p className="gift-problem" id={`gift-${key}-problem`}>{problems[key]}</p> : null
 
   async function buy(event) {
@@ -183,12 +186,12 @@ export default function GiftShop({ client = supabase }) {
     </section>
 
     <section className="gift-step" aria-labelledby="gift-s1"><h2 id="gift-s1"><span>1</span>Choose the gift</h2>
-      <div className="gift-tiles">{choices.map(item => <button type="button" key={item.key} className="gift-tile" aria-pressed={item.key === chosen.key} onClick={() => setPick(item.key)}>
+      <div className="gift-tiles">{choices.map(item => <button type="button" key={item.key} className="gift-tile" aria-pressed={item.key === chosen.key} onClick={event => { setPick(item.key); onTo(event, 'gift-s2') }}>
         {item.loved && <span className="gift-badge">Most loved</span>}<span className="gift-tile-title">{item.title}</span><span className="gift-tile-note">{item.note}</span><b>{whole(item.price)}</b></button>)}</div>
     </section>
 
     <section className="gift-step" aria-labelledby="gift-s2"><h2 id="gift-s2"><span>2</span>Choose the design</h2>
-      <div className="gift-designs">{designs.map(item => <button type="button" key={item.id} className="gift-design" aria-pressed={item.id === design} onClick={() => setDesign(item.id)}>
+      <div className="gift-designs">{designs.map(item => <button type="button" key={item.id} className="gift-design" aria-pressed={item.id === design} onClick={event => { setDesign(item.id); onTo(event, 'gift-s3') }}>
         <span className={`gift-swatch gift-swatch--${item.id}`} aria-hidden="true" />{item.name}</button>)}</div>
     </section>
 
@@ -199,14 +202,14 @@ export default function GiftShop({ client = supabase }) {
       </div>
       <p className="gift-label" id="gift-occasion-label">Pick a ready message, or write your own</p>
       <div className="gift-chips" role="group" aria-labelledby="gift-occasion-label">{occasions.map((item, index) => <button type="button" key={item.name} className="gift-chip" aria-pressed={index === occasion} onClick={() => { setOccasion(index); setLine(0); setCustom(null) }}>{item.name}</button>)}</div>
-      <div className="gift-lines">{occasions[occasion].messages.map((text, index) => <button type="button" key={text} className="gift-line" aria-pressed={custom === null && index === line} onClick={() => { setLine(index); setCustom(null) }}>“{text}”</button>)}</div>
+      <div className="gift-lines">{occasions[occasion].messages.map((text, index) => <button type="button" key={text} className="gift-line" aria-pressed={custom === null && index === line} onClick={event => { setLine(index); setCustom(null); if (to.trim() && from.trim()) onTo(event, 'gift-s4') }}>“{text}”</button>)}</div>
       <label className="field">Your message (you can change it)<textarea id="gift-message" rows={3} value={message} maxLength={MESSAGE_LIMIT + 20} onChange={e => setCustom(e.target.value)} />{show('message')}</label>
     </section>
 
     <section className="gift-step" aria-labelledby="gift-s4"><h2 id="gift-s4"><span>4</span>Where do they live?</h2>
       <p className="gift-hint">I only visit the areas below. Please don't buy a voucher for someone who lives elsewhere.</p>
       <div className="gift-stack" role="group" aria-labelledby="gift-s4">
-        {tiers.map((item, index) => <Choice key={item.key} className="gift-tier" pressed={tier.key === item.key} onClick={() => setTierKey(item.key)}
+        {tiers.map((item, index) => <Choice key={item.key} className="gift-tier" pressed={tier.key === item.key} onClick={event => { setTierKey(item.key); onTo(event, enhancements.length ? 'gift-sx' : 'gift-s5') }}
           title={<>{item.key === 'all' && tiers.length > 1 && <span className="gift-tier-tag">Not sure? Choose this</span>}<span className="gift-tier-top"><span>{item.title}</span><span className="gift-tier-price">+{whole(item.cover)}</span></span></>}
           note={item.key === 'none'
             ? <>Nothing more to pay in <b>{item.names.join(', ')}</b>.{tiers.length > 1 && ' Anywhere else in my areas they pay just that area\'s charge when they book.'}</>
@@ -227,7 +230,7 @@ export default function GiftShop({ client = supabase }) {
 
     <section className="gift-step" aria-labelledby="gift-s5"><h2 id="gift-s5"><span>{enhancements.length ? 6 : 5}</span>How should it arrive?</h2>
       <div className="gift-stack">
-        <Choice pressed={delivery === 'self'} onClick={() => setDelivery('self')} title="I'll give it myself" note="A voucher to print or save as a PDF, or send it yourself by email or WhatsApp." />
+        <Choice pressed={delivery === 'self'} onClick={event => { setDelivery('self'); onTo(event, 'gift-s6') }} title="I'll give it myself" note="A voucher to print or save as a PDF, or send it yourself by email or WhatsApp." />
         <Choice pressed={delivery === 'email'} onClick={() => setDelivery('email')} title="Surprise them by email" note="It arrives on the day you choose, in an envelope matching the design, which they open to find their surprise." />
       </div>
       {delivery === 'email' && <div className="gift-names">
