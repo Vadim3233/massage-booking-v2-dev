@@ -886,6 +886,13 @@
 .more-sorts [aria-pressed="true"] small { color: var(--ink-soft); }
 .more-sorts .icon { flex: none; color: var(--mark); }
 .more-now { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.look-choices { display: grid; margin-top: 8px; }
+.admin-shell .look-choices button { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 68px; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font-weight: 600; text-align: left; }
+.look-choices span { flex: 1; }
+.look-choices small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; font-weight: 400; }
+.look-choices .icon { flex: none; color: var(--mark); }
+.admin-shell .look-choices button[aria-pressed="true"] { border-color: transparent; border-radius: var(--radius); background: var(--pick-bg); }
+.look-choices [aria-pressed="true"] small { color: var(--ink-soft); }
 .admin-shell .more-now button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primary); font-weight: 600; }
 .admin-shell .more-flat { margin-top: 0; }
 .more-moving { display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 6px 2px; font-weight: 600; }

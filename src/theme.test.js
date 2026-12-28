@@ -11,7 +11,7 @@ const index = withoutComments(readFileSync(join(here, 'index.css'), 'utf8'))
 const read = start => Object.fromEntries([...index.slice(start, index.indexOf('}', start)).matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]))
 // One set of colours for the booking pages and the Admin, and the ones that change by night (ADR-129, ADR-132).
 const light = read(index.indexOf(':root {'))
-const dark = { ...light, ...read(index.lastIndexOf(':root {')) }
+const dark = { ...light, ...read(index.indexOf(':root.dark {')) }
 
 const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16))
 const linear = value => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
@@ -64,7 +64,7 @@ const INTERFACE = [
   ['--grid-changed', '--surface'], ['--grid-changed', '--grid-open-bg'], ['--grid-switch-on', '--surface'],
 ]
 
-const adminDark = { ...dark, ...read(index.indexOf(':root:not(.client) {')) }
+const adminDark = { ...dark, ...read(index.indexOf(':root.dark:not(.client) {')) }
 // Colours only the Admin puts words on.
 const ADMIN_ONLY = /^--(sunrise|primary-mid)/
 const every = () => true

@@ -38,6 +38,10 @@ const paths = {
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />,
   receipt: <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2v-17zM9 8.5h6M9 12h6" />,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  mobile: <><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M11 18h2" /></>,
+  computer: <><rect x="3.5" y="4.5" width="17" height="11.5" rx="2" /><path d="M9 20h6M12 16v4" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" /></>,
+  moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
   sort: <path d="M8 5v14l-3.5-3.5M8 19l3.5-3.5M16 19V5l-3.5 3.5M16 5l3.5 3.5" />,
   send: <path d="m4 11.5 16-7-6 16-2.5-6.5L4 11.5z" />,
 }

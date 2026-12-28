@@ -597,6 +597,13 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** the blue Admin PR (ADR-133), no migration.
 - **For a general app:** copy as is; only the list of pages and the extra search words change.
 
+### Light and dark
+- **What it does:** More › Light and dark sets how the Admin looks on that phone or computer: Same as my phone (the start), Always light or Always dark. It changes at once, also in other open tabs.
+- **Why:** Vadim wanted to choose for himself and not only follow the phone.
+- **Good to know:** Each device remembers its own choice. Client pages always follow the client's own phone. Printing is always light.
+- **Built in:** the light and dark PR (ADR-134), no migration.
+- **For a general app:** copy as is; the same choice could be offered to clients.
+
 ### Services, prices, extras and areas
 - **What it does:** Add, change, hide and reorder treatments (with their lengths and prices), extras, and areas (travel fee, congestion charge, postcodes, minimum booking). New prices apply to new bookings only.
 - **Why:** He changes prices without a developer.
