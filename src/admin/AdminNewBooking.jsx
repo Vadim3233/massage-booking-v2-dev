@@ -6,6 +6,8 @@ import { clientLabel, defaultsFromLast, emptyAddress, isPaidArrangement, pastQue
 import TreatmentStep from './newBooking/TreatmentStep.jsx'
 import { DateTimeStep, PaymentStep, Summary } from './newBooking/BookingSteps.jsx'
 import { money } from './calendarPresentation.js'
+import { glideTo } from '../client/booking/glide.js'
+import { afterClient, afterRadio, STEP } from './newBooking/nextStep.js'
 import { repeatProblem, repeatRequest } from './repeatPattern.js'
 import './newBooking/newBooking.css'
 
@@ -31,7 +33,15 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
   const completed = useRef(false)
   const errorRef = useRef(null)
   // A booking brought back (from the client's page, or after a reload) keeps what she chose: defaults fill in only for a client chosen now.
-  const defaultsFor = useRef(draft.client?.id || '')
+  const [defaultsForStart] = useState(draft.client?.id || '')
+  const defaultsFor = useRef(defaultsForStart)
+  // The client whose last booking has been looked up (found or not): only then is the page complete enough to glide on.
+  const [defaultsReady, setDefaultsReady] = useState(defaultsForStart)
+  // Choices made by touch or mouse glide on; with the keyboard the page stays where the focus is. `clientTapped`: a client was tapped, and the
+  // page moves on once their details are in, unless Vadim does anything else first.
+  const byHand = useRef(false)
+  const clientTapped = useRef(false)
+  const section = useRef(null)
   const patchRef = useRef(patch)
   useEffect(() => { patchRef.current = patch })
   const current = useRef({ draft, meaningful })
@@ -93,7 +103,7 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
       if (!live) return
       const change = defaultsFromLast(current.current.draft, catalogue, last)
       if (Object.keys(change).length) patchRef.current(change)
-    }, () => { /* Defaults are a convenience; the Admin can still choose everything. */ })
+    }, () => { /* Defaults are a convenience; the Admin can still choose everything. */ }).then(() => { if (current.current.draft.client?.id === clientId) setDefaultsReady(clientId) })
     return () => { live = false }
   }, [clientId, catalogue])
   useEffect(() => {
@@ -135,8 +145,32 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
     }, () => { /* The booking still shows the client as chosen. */ })
   }, [])
   useEffect(() => { if (error) errorRef.current?.focus() }, [error])
+  // Glides once the page has drawn what the choice changed.
+  const glide = useCallback(selector => {
+    if (selector) requestAnimationFrame(() => requestAnimationFrame(() => glideTo(section.current?.querySelector(selector))))
+  }, [])
+  useEffect(() => {
+    const touched = () => { byHand.current = true; clientTapped.current = false }
+    const other = () => { byHand.current = false; clientTapped.current = false }
+    const listeners = [['pointerdown', touched], ['wheel', other], ['touchmove', other], ['keydown', other]]
+    for (const [name, listener] of listeners) window.addEventListener(name, listener, { capture: true, passive: true })
+    return () => { for (const [name, listener] of listeners) window.removeEventListener(name, listener, { capture: true }) }
+  }, [])
+  // A client was tapped: their address and usual choices are filled in first, then the page moves on to Treatment, or to what is missing.
+  const addressRead = addressState.clientId === clientId && !addressState.loading && !addressState.error
+  useEffect(() => {
+    if (!clientTapped.current || !clientId || !addressRead || defaultsReady !== clientId) return
+    // A saved address is about to be filled in: wait for it, as it changes how tall this step is.
+    if (addressState.addresses.length && !draft.details.savedAddressId) return
+    clientTapped.current = false
+    glide(afterClient({ address: draft.details.address, areaId: draft.areaId }))
+  }, [clientId, addressRead, defaultsReady, addressState.addresses, draft.details.savedAddressId, draft.details.address, draft.areaId, glide])
 
   function edit(change) { if (!locked) { patch(change); setError('') } }
+  function tapClient(client) {
+    clientTapped.current = byHand.current
+    selectClient(client)
+  }
   function selectClient(client) {
     patch({ client, details: { ...emptyAddress } })
     setError('')
@@ -155,6 +189,7 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
   }
   async function createClient(details) {
     if (clientBusy) return false
+    clientTapped.current = byHand.current
     setClientBusy(true); setClientError('')
     try {
       // savedAddressId is a form-only field; the server accepts only real client and address fields.
@@ -166,7 +201,7 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
       setQuery(client.email || client.phone || client.first_name)
       setAttempt(value => value + 1)
       return true
-    } catch (failure) { setClientError(message(failure)); setQuery(details.email || details.phone || details.first_name); return false }
+    } catch (failure) { clientTapped.current = false; setClientError(message(failure)); setQuery(details.email || details.phone || details.first_name); return false }
     finally { setClientBusy(false) }
   }
   // The first thing still missing, in the order the page reads, with a plain sentence.
@@ -212,18 +247,35 @@ export default function AdminNewBooking({ initialDate, initialClientId, ownerId,
   const loadDay = useCallback(date => api.availability(date, duration).then(slots => slots.map(slot => slot.start_minutes)), [duration])
   const data = catalogue || EMPTY_CATALOGUE
   const addressCurrent = addressState.clientId === draft.client?.id
-  return <section className="admin-new-booking" aria-labelledby="new-booking-title">
+  // A tap on a choice that is already made moves on too, so what was filled in from the last booking can simply be tapped through.
+  function tapped(event) {
+    if (!locked && byHand.current && event.target.matches?.('input[type="radio"]')) glide(afterRadio(event.target.name, draft.sessions.length))
+  }
+  function editClient(change) {
+    edit(change)
+    if (byHand.current && change.areaId && draft.details.address?.trim()) glide(STEP.treatment)
+  }
+  // With a note beside the times that a client has one of them open, the page stays, so the note is read.
+  function editTime(change) {
+    edit(change)
+    if (byHand.current && change.start !== null && change.start !== undefined && !section.current.querySelector('.anb-time-note--held')) glide(STEP.payment)
+  }
+  // A choice belongs to the touch it came with. Only a list, such as the service area, tells its choice later.
+  function touchOver(event) {
+    if (!event.target.closest?.('select, label:has(select)')) setTimeout(() => { byHand.current = false })
+  }
+  return <section className="admin-new-booking" aria-labelledby="new-booking-title" ref={section} onClickCapture={touchOver} onClick={tapped}>
     <header className="anb-header"><h1 id="new-booking-title">New booking</h1><button type="button" className="btn--quiet" disabled={busy} onClick={onCancel}>Cancel</button></header>
     {error && <p className="anb-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}
     {!catalogue && !catalogueError && <p role="status">Loading booking options…</p>}
     {catalogueError && <><p role="alert">{catalogueError}</p><button onClick={() => setAttempt(value => value + 1)}>Retry booking options</button></>}
     {catalogue && <><fieldset className="anb-content" disabled={locked}>
       <section className="anb-block" aria-labelledby="anb-client-title"><h2 id="anb-client-title">Client</h2>
-        <ClientStep draft={draft} patch={edit} catalogue={data} query={query} setQuery={setQuery} clients={search.clients} searchLoading={search.loading} searchError={search.error} selectClient={selectClient} addresses={addressCurrent ? addressState.addresses : []} addressLoading={Boolean(draft.client) && (!addressCurrent || addressState.loading)} addressError={addressCurrent ? addressState.error : ''} createClient={createClient} clientBusy={clientBusy} clientError={clientError} openClient={openClient && !locked ? openClient : undefined} /></section>
+        <ClientStep draft={draft} patch={editClient} catalogue={data} query={query} setQuery={setQuery} clients={search.clients} searchLoading={search.loading} searchError={search.error} selectClient={tapClient} addresses={addressCurrent ? addressState.addresses : []} addressLoading={Boolean(draft.client) && (!addressCurrent || addressState.loading)} addressError={addressCurrent ? addressState.error : ''} createClient={createClient} clientBusy={clientBusy} clientError={clientError} openClient={openClient && !locked ? openClient : undefined} /></section>
       <section className="anb-block" aria-labelledby="anb-treatment-title"><h2 id="anb-treatment-title">Treatment</h2>
         <TreatmentStep draft={draft} patch={edit} catalogue={data} /></section>
       <section className="anb-block" aria-labelledby="anb-time-title"><h2 id="anb-time-title">Date and time</h2>
-        <DateTimeStep draft={draft} patch={edit} duration={duration} loadDay={loadDay} loadTimes={api.times} loadPastTimes={api.pastTimes} reloadKey={availabilityAttempt} /></section>
+        <DateTimeStep draft={draft} patch={editTime} duration={duration} loadDay={loadDay} loadTimes={api.times} loadPastTimes={api.pastTimes} reloadKey={availabilityAttempt} /></section>
       <section className="anb-block" aria-labelledby="anb-payment-title"><h2 id="anb-payment-title">Payment, note and repeat</h2>
         <PaymentStep draft={draft} patch={edit} /></section>
     </fieldset>

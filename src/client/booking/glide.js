@@ -1,10 +1,14 @@
 // How far along a glide is (0 to 1) after a part of its time: it starts softly, and settles softly.
 export const glideAt = part => (part <= 0 ? 0 : part >= 1 ? 1 : (1 - Math.cos(Math.PI * part)) / 2)
 
+// The glide under way, if any: a new one takes over from it, so two never pull the page in different directions.
+let stopLast = null
+
 // Scrolls the page to an element slowly, in under two seconds (Vadim, 27 Dec 2026: the browser's own smooth scroll is too quick for a massage).
 // The client is always in charge: a touch, the wheel or a key stops it. No glide when the phone asks for less motion.
 export function glideTo(element, { duration = 1700, gap = 16, centre = false } = {}) {
   if (!element) return
+  stopLast?.()
   const from = window.scrollY
   const box = element.getBoundingClientRect()
   const furthest = document.documentElement.scrollHeight - window.innerHeight
@@ -22,5 +26,6 @@ export function glideTo(element, { duration = 1700, gap = 16, centre = false } =
     else end()
   }
   for (const name of stops) window.addEventListener(name, end, { passive: true })
+  stopLast = end
   frame = requestAnimationFrame(step)
 }
