@@ -78,19 +78,12 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const [newBookings, bookingSeen, refreshNewBookings] = useNewBookings(revision)
   // Something was dealt with on another page: the card, and both numbers, are read again at once.
   const settled = useCallback(() => { refreshAlerts(); refreshNewBookings(); refreshToCheck() }, [refreshAlerts, refreshNewBookings, refreshToCheck])
-  const [fabCompact, setFabCompact] = useState(false)
   const guard = useRef(null)
   const viewedDay = useRef(undefined)
   const rememberDay = useCallback(day => { viewedDay.current = day }, [])
   const currentRoute = useRef(route)
   useEffect(() => { currentRoute.current = route }, [route])
   const registerGuard = useCallback(fn => { guard.current = fn }, [])
-  // The New booking button shrinks to a plus while she scrolls, and opens out again at the top.
-  useEffect(() => {
-    const scroll = () => setFabCompact(window.scrollY > 120)
-    window.addEventListener('scroll', scroll, { passive: true })
-    return () => window.removeEventListener('scroll', scroll)
-  }, [])
   useEffect(() => {
     const pop = () => {
       const next = readRoute()
@@ -283,7 +276,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       </main>
       {match && <BookingDestination key={match[1]} id={match[1]} close={close} returnFocus={opener} changed={() => setRevision(value => value + 1)} openPage={path => { headingFocusWanted.current = true; navigate(path) }} />}
     </Suspense>
-    {calendarSurface && !match && <button className={`btn btn--primary btn--lg admin-fab ${fabCompact ? 'is-compact' : ''}`} onClick={() => newBooking((['/admin', '/admin/week', '/admin/month'].includes(surface) && viewedDay.current) || date || today())}><span className="fab-plus">+</span><span className="fab-label"> New booking</span></button>}
+    {calendarSurface && !match && <button className="btn btn--primary admin-fab" aria-label="New booking" title="New booking" onClick={() => newBooking((['/admin', '/admin/week', '/admin/month'].includes(surface) && viewedDay.current) || date || today())}><Icon name="plus" size={20} />New</button>}
     <ToastHost />
   </>
 }

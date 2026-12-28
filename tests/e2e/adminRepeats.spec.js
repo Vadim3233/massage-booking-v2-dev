@@ -28,9 +28,9 @@ async function login(page, route) {
 async function startBooking(page) {
   await page.setViewportSize({ width: 390, height: 844 })
   await login(page, '/admin/day')
-  await expect(page.getByRole('button', { name: '+ New booking', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'New booking', exact: true })).toBeVisible()
   await page.getByLabel('Calendar date', { exact: true }).fill(f.date)
-  await page.getByRole('button', { name: '+ New booking', exact: true }).click()
+  await page.getByRole('button', { name: 'New booking', exact: true }).click()
   await page.getByLabel('Find a client').fill(f.recipient.email)
   await page.getByRole('button', { name: new RegExp(f.recipient.first_name) }).click()
   await page.getByRole('combobox', { name: 'Service area', exact: true }).selectOption(f.ids.area)
