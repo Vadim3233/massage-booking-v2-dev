@@ -54,10 +54,18 @@ export function phoneNote(phone) {
   return problem ? `${problem} Please double-check it. You can still continue.` : ''
 }
 
-export function validDetails(details) {
-  return ['first_name', 'last_name', 'email', 'phone'].every((key) => details[key].trim()) &&
-    (Boolean(details.savedAddressId) || Boolean(details.address.trim()))
+// What is still empty, in the words on the screen, so a client is told which box and never just "everything".
+const NEEDED = { first_name: 'first name', last_name: 'last name', email: 'email address', phone: 'contact number' }
+export function missingDetails(details) {
+  const missing = Object.keys(NEEDED).filter((key) => !details[key]?.trim()).map((key) => NEEDED[key])
+  if (!details.savedAddressId && !details.address?.trim()) missing.push('address')
+  return missing
 }
+export const validDetails = (details) => missingDetails(details).length === 0
+
+// The details as the screen shows them. With an account the email is always the sign-in's own, so what is shown is also what is checked and
+// kept, even when the saved details could not be loaded.
+export const detailsShown = (details, user, guest) => (guest ? details : { ...details, email: user.email || details.email || '' })
 
 // A saved address fills these boxes on the details screen; "Enter an address" leaves them empty, as they start.
 // The Postcode box is filled from the postcode inside a saved address (empty when it has none, so the client is asked for it).

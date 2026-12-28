@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { addressFields, addressTyped, blankAddressFields, contactComplete, detailProblems, phoneNote, usualAddress, validDetails, withPostcode } from '../bookingDraft.js'
+import { addressFields, addressTyped, blankAddressFields, contactComplete, detailProblems, detailsShown, missingDetails, phoneNote, usualAddress, withPostcode } from '../bookingDraft.js'
 import { friendlyError } from '../friendlyError.js'
 import { MAX_ADDRESS, postcodeCheck } from '../../../lib/address.js'
 
@@ -17,6 +17,9 @@ function buildTestClient() {
   }
 }
 
+// A brand new account that never gave a name: its client record is made when Continue is pressed, with the name typed here. Not an error.
+const needsName = (error) => error.code === '22023' && error.message === 'First name is required for a new client account'
+
 const UNAVAILABLE = "Online booking isn't available on this account just now. Please get in touch and I'll arrange your appointment."
 
 export default function DetailsStep({ draft, areas = [], user, api, edit, next, report, newTestGuest, onSwitchToAccount, chooseArea, guest = false }) {
@@ -28,6 +31,8 @@ export default function DetailsStep({ draft, areas = [], user, api, edit, next, 
   const [problems, setProblems] = useState({})
   const [phoneLeft, setPhoneLeft] = useState(false)
   const [unlocked, setUnlocked] = useState(false)
+  // Whether the account itself has a name and phone saved: only then is there anything to lock.
+  const [savedContact, setSavedContact] = useState(false)
   const showTestTools = import.meta.env.DEV
   useEffect(() => {
     let live = true
@@ -38,13 +43,16 @@ export default function DetailsStep({ draft, areas = [], user, api, edit, next, 
 
     const metadata = user.user_metadata || {}
     api.activate().catch((error) => {
-      if (error.code !== '22023' || error.message !== 'First name is required for a new client account') throw error
-      return api.activate({ first_name: metadata.first_name || metadata.full_name?.split(' ')[0], last_name: metadata.last_name })
+      if (!needsName(error)) throw error
+      const first_name = metadata.first_name || metadata.full_name?.split(' ')[0]
+      return first_name?.trim() ? api.activate({ first_name, last_name: metadata.last_name }) : null
     })
       .then(async (profile) => {
+        if (!profile) { if (live) edit({ ownerUserId: user.id }); return }
         const rows = await api.addresses()
         if (!live) return
         setAddresses(rows)
+        setSavedContact(Boolean(contactComplete(profile)))
         if (!profile.online_booking_enabled) { report(UNAVAILABLE); return }
         const details = { ...draft.details, email: user.email || draft.details.email || '' }
         for (const key of ['first_name', 'last_name', 'phone']) if (!details[key]) details[key] = profile[key] || ''
@@ -58,10 +66,10 @@ export default function DetailsStep({ draft, areas = [], user, api, edit, next, 
     // Activation runs once per account; typing must not reactivate it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, user.id, guest])
-  const details = draft.details
+  const details = detailsShown(draft.details, user, guest)
   // A returning client's name and phone are saved on their account, and pressing Continue saves what is here back to it. So they are locked until
-  // "Edit my details" is pressed, and nothing changes by accident. A guest, and anyone with something still missing, has open boxes.
-  const locked = !guest && !loading && !unlocked && contactComplete(details)
+  // "Edit my details" is pressed, and nothing changes by accident. A guest, and anyone whose account has something missing, has open boxes, also while they are typing.
+  const locked = !guest && !loading && !unlocked && savedContact && contactComplete(details)
   // Is the postcode in the area chosen at the start? In another area, the booking cannot go ahead (its price would be wrong); in none of them, or with no
   // postcode, it can, and waits for Vad to look before anything is paid.
   // The postcode has a box of its own and is needed to continue. A saved address that already has one keeps it, locked like the rest; one without asks for it.
@@ -97,7 +105,8 @@ export default function DetailsStep({ draft, areas = [], user, api, edit, next, 
     event.preventDefault()
     if (saving) return
     // The button is never greyed out; what is missing is said in words instead.
-    if (!validDetails(details)) { report('Please fill in everything that is not marked optional.'); return }
+    const missing = missingDetails(details)
+    if (missing.length) { report(`Please fill in: ${missing.join(', ')}.`); return }
     if (full.problem) {
       setProblems((known) => ({ ...known, postcode: full.problem }))
       report('')
@@ -142,7 +151,7 @@ export default function DetailsStep({ draft, areas = [], user, api, edit, next, 
         <label>First name<input id="details-first-name" readOnly={locked} autoComplete="given-name" maxLength={60} value={details.first_name} required onChange={(event) => field('first_name', event.target.value)} /></label>
         <label>Last name<input readOnly={locked} autoComplete="family-name" maxLength={60} value={details.last_name} required onChange={(event) => field('last_name', event.target.value)} /></label>
       </div>
-      <label>Email address<input type="email" inputMode="email" autoComplete="email" maxLength={120} value={guest ? details.email : (user.email || details.email)} readOnly={!guest} required onChange={(event) => guest && field('email', event.target.value)} /></label>
+      <label>Email address<input type="email" inputMode="email" autoComplete="email" maxLength={120} value={details.email} readOnly={!guest} required onChange={(event) => guest && field('email', event.target.value)} /></label>
       <label>Contact number<input id="details-phone" readOnly={locked} type="tel" inputMode="tel" autoComplete="tel" maxLength={30} placeholder="Example: 07700 900123" aria-invalid={Boolean(problems.phone)} aria-describedby={problems.phone ? 'details-phone-hint details-phone-problem' : 'details-phone-hint'} value={details.phone} required onBlur={() => setPhoneLeft(true)} onChange={(event) => field('phone', event.target.value)} /></label>
       {!locked && <p className="fine" id="details-phone-hint">A UK mobile has 11 digits and starts with 07. Not a UK number? Start with + and your country code.</p>}
       {problems.phone && <p className="field-problem" id="details-phone-problem" role="alert">{problems.phone}</p>}
