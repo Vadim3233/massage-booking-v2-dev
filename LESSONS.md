@@ -1,6 +1,6 @@
 # VadMassage booking app: lessons learned
 
-Last updated: 22 December 2026 (fixes from the first iPhone test of the health check).
+Last updated: 28 December 2026 (the details page that would not let a new account continue).
 
 `FEATURES.md` says **what** the app does. This file says **what went wrong** while building it, **why**, and the **rule** that stops it happening again. It is written for Vadim's separate therapist app: before building a feature there, read the lessons for that area here, so the new app starts with the fix instead of the bug.
 
@@ -213,6 +213,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Why:** names were only used when typed again on the preferences step.
 - **Rule:** never ask for, or hide, something the client has already told us.
 - **Where:** PR #179.
+
+### A full details page said "Please fill in everything"
+- **What went wrong:** on 28 December 2026 Vadim signed in on his phone with an account that had never booked. Every box on "Your details" was filled in, but Continue only said "Please fill in everything that is not marked optional". Also, a new client typing a phone number had the box locked after the first digit, until they pressed "Edit my details".
+- **Why:** the account had no name yet, so loading its saved details failed. The email on the screen came from the sign-in, but the booking's own copy of it was still empty, and that copy was the one checked. The lock looked at what was in the boxes, not at what was saved on the account.
+- **Rule:** check the same value the person sees. A message about something missing names the box. Lock a box only for what is really saved, never for what is being typed. A new account with nothing saved is normal, not an error. Test typing key by key, not only pasting.
+- **Where:** PR #185.
 
 ## 5. Database changes and going live
 

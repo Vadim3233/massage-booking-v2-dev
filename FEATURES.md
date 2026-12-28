@@ -101,7 +101,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **For a general app:** nothing specific.
 
 ### Returning clients: details and address filled in
-- **What it does:** A signed-in client's usual address is already chosen, and their name and phone are locked until they press "Edit my details". A regular is offered their usual booking.
+- **What it does:** A signed-in client's usual address is already chosen, and their name and phone are locked until they press "Edit my details". A regular is offered their usual booking. An account with nothing saved yet has open boxes, and if something is missing the page names the box (PR #185).
 - **Why:** Fewer taps for loyal clients, and no accidental changes.
 - **Built in:** PR #23, PR #25, PR #11 (ADR-041, ADR-042).
 - **For a general app:** nothing specific.

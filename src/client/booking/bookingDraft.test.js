@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addressFields, addressTyped, blankAddressFields, contactComplete, detailProblems, emptyDetails, phoneNote, migrateDetails, restoreDraft, usualAddress, validDetails, withPostcode } from './bookingDraft.js'
+import { addressFields, addressTyped, blankAddressFields, contactComplete, detailProblems, detailsShown, emptyDetails, missingDetails, phoneNote, migrateDetails, restoreDraft, usualAddress, validDetails, withPostcode } from './bookingDraft.js'
 
 const details = (changes = {}) => ({ first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.test', phone: '07700 900123', address: '1 Test Road, London SW3 1AA', savedAddressId: '', ...changes })
 
@@ -60,6 +60,19 @@ describe('the address boxes on the details screen', () => {
     expect(validDetails(details())).toBe(true)
     expect(validDetails(details({ address: '   ' }))).toBe(false)
     expect(validDetails(details({ address: '', savedAddressId: 'a1' }))).toBe(true)
+  })
+})
+
+describe('what is still to be filled in', () => {
+  it('is named box by box', () => {
+    expect(missingDetails(details())).toEqual([])
+    expect(missingDetails(details({ last_name: ' ', address: '' }))).toEqual(['last name', 'address'])
+    expect(missingDetails(emptyDetails)).toEqual(['first name', 'last name', 'email address', 'contact number', 'address'])
+  })
+  it("never counts a signed-in client's email as missing: the sign-in's own is used", () => {
+    const typed = details({ email: '' })
+    expect(validDetails(detailsShown(typed, { email: 'ada@example.test' }, false))).toBe(true)
+    expect(missingDetails(detailsShown(typed, {}, true))).toEqual(['email address'])
   })
 })
 
