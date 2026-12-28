@@ -145,9 +145,10 @@
   --gift-env-gold: #e3c47e; --gift-env-gold-hover: #ecd393; --gift-env-gold-ink: #2a2116;
   --gift-env-glass: rgb(255 255 255 / .42); --gift-env-glass-hover: rgb(255 255 255 / .6); --gift-env-lift: rgb(60 40 20 / .28);
 }
-/* Dark, when the phone or computer asks for it. Paper stays white when printing. */
-@media screen and (prefers-color-scheme: dark) {
-  :root {
+/* Dark: index.html puts class "dark" on the page when the phone or computer asks for it, or when the Admin is set to stay dark. Paper stays white when
+   printing. */
+@media screen {
+  :root.dark {
     color-scheme: dark;
     --ink: #f0f4f8; --ink-soft: #b9c6d4; --muted: #9aabbd;
     --paper: #141d28; --page-top: #22303f; --paper-clear: rgb(20 29 40 / 0); --surface: #1b2735; --cream: #263648;
@@ -177,14 +178,14 @@
   }
   /* In the Admin yellow marks whole cards and a day off whole columns. A dark yellow is brown, which Vadim does not like, so by night these are slate
      blue and the yellow is kept for their edge, rail and words. */
-  :root:not(.client) {
+  :root.dark:not(.client) {
     --needs-bg: #2b3d54; --needs-tint: #213145;
     --sand-bg: #213145; --sand-hover: #293c53; --sand-line: #c9a43c; --sand-rail: #f0c24f; --sand-chip: #33475f; --sand-ink: #ffe9a8; --sand-ink-soft: #d3dce6; --sand-hair: #37495f;
     --sunrise-top: #2f4a6b; --sunrise-mid: #29405d; --sunrise-low: #24374f; --sunrise-ink: #ffe9b0; --sunrise-ink-soft: #d9e2ec; --sunrise-line: #4d6b8c;
     --primary-mid: #3f6c9e;
   }
   /* The client pages have rows, not cards, so by night their boxes have no edge line. */
-  :root.client { --shadow-1: none; }
+  :root.dark.client { --shadow-1: none; }
 }
 /* The client pages (index.html marks them, everything but /admin, with class "client" before anything is drawn) move slower and softer than the Admin:
    a massage is a calm thing (Vadim, 27 Dec 2026). */

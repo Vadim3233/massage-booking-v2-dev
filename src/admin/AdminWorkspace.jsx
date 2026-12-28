@@ -40,6 +40,7 @@ const ReviewSettings = lazy(() => import('./SettingsReviews.jsx'))
 const HelpPage = lazy(() => import('./HelpPage.jsx'))
 const GoogleCalendarSettings = lazy(() => import('./SettingsGoogleCalendar.jsx'))
 const FamilyAlertsSettings = lazy(() => import('./SettingsFamilyAlerts.jsx'))
+const LookSettings = lazy(() => import('./SettingsLook.jsx'))
 const Waitlist = lazy(() => import('./Waitlist.jsx'))
 const Visitors = lazy(() => import('./Visitors.jsx'))
 const ExtrasSettings = lazy(() => import('./SettingsCatalogue.jsx').then(module => ({ default: module.ExtrasSettings })))
@@ -56,6 +57,7 @@ const MORE_GROUPS = [
   ['What you offer', [['/admin/settings/services', 'Services and prices'], ['/admin/settings/extras', 'Extras'], ['/admin/settings/areas', 'Areas and travel fees']]],
   ['Payments and rules', [['/admin/settings/bank', 'Bank transfer details'], ['/admin/settings/receipts', 'Receipt details'], ['/admin/settings/rules', 'Booking rules']]],
   ['What clients read', [['/admin/settings/welcome', 'Welcome message'], ['/admin/settings/whatsapp', 'WhatsApp button'], ['/admin/settings/book-with-ai', 'Book with AI'], ['/admin/settings/share-message', 'Share message'], ['/admin/settings/google-reviews', 'Google reviews']]],
+  ['The app', [['/admin/settings/look', 'Light and dark']]],
   ['Help', [['/admin/help', 'Help: how the app works']]],
 ]
 const SETTINGS_PAGES = MORE_GROUPS.flatMap(([, links]) => links.map(([path]) => path))
@@ -76,19 +78,12 @@ export default function AdminWorkspace({ signOut, ownerId }) {
   const [newBookings, bookingSeen, refreshNewBookings] = useNewBookings(revision)
   // Something was dealt with on another page: the card, and both numbers, are read again at once.
   const settled = useCallback(() => { refreshAlerts(); refreshNewBookings(); refreshToCheck() }, [refreshAlerts, refreshNewBookings, refreshToCheck])
-  const [fabCompact, setFabCompact] = useState(false)
   const guard = useRef(null)
   const viewedDay = useRef(undefined)
   const rememberDay = useCallback(day => { viewedDay.current = day }, [])
   const currentRoute = useRef(route)
   useEffect(() => { currentRoute.current = route }, [route])
   const registerGuard = useCallback(fn => { guard.current = fn }, [])
-  // The New booking button shrinks to a plus while she scrolls, and opens out again at the top.
-  useEffect(() => {
-    const scroll = () => setFabCompact(window.scrollY > 120)
-    window.addEventListener('scroll', scroll, { passive: true })
-    return () => window.removeEventListener('scroll', scroll)
-  }, [])
   useEffect(() => {
     const pop = () => {
       const next = readRoute()
@@ -274,13 +269,14 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/help' && <HelpPage />}
       {surface === '/admin/settings/google-calendar' && <GoogleCalendarSettings />}
       {surface === '/admin/settings/family-alerts' && <FamilyAlertsSettings />}
+      {surface === '/admin/settings/look' && <LookSettings />}
       {surface === '/admin/visitors' && <Visitors openClient={id => navigate(`/admin/clients/${id}`)} openRules={() => navigate('/admin/settings/rules')} />}
       {surface === '/admin/waitlist' && <Waitlist bookFor={request => newBooking(request.requested_date, request.client_id)} />}
       {!creating && !match && !['/admin', '/admin/agenda', '/admin/week', '/admin/month', '/admin/day-settings', '/admin/day-hours', '/admin/review', '/admin/alerts', '/admin/more', '/admin/clients', ...SETTINGS_PAGES].includes(surface) && !profile && !combining && <section className="admin-review"><h1>Admin page not found</h1><a href="/admin">Back to Calendar</a></section>}
       </main>
       {match && <BookingDestination key={match[1]} id={match[1]} close={close} returnFocus={opener} changed={() => setRevision(value => value + 1)} openPage={path => { headingFocusWanted.current = true; navigate(path) }} />}
     </Suspense>
-    {calendarSurface && !match && <button className={`btn btn--primary btn--lg admin-fab ${fabCompact ? 'is-compact' : ''}`} onClick={() => newBooking((['/admin', '/admin/week', '/admin/month'].includes(surface) && viewedDay.current) || date || today())}><span className="fab-plus">+</span><span className="fab-label"> New booking</span></button>}
+    {calendarSurface && !match && <button className="btn btn--primary admin-fab" aria-label="New booking" title="New booking" onClick={() => newBooking((['/admin', '/admin/week', '/admin/month'].includes(surface) && viewedDay.current) || date || today())}><Icon name="plus" size={20} />New</button>}
     <ToastHost />
   </>
 }

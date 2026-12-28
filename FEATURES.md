@@ -487,7 +487,7 @@ These are the things that are written for Vadim today. In a general therapist ap
 ## 6. Admin: bookings
 
 ### New booking (by Vadim)
-- **What it does:** One numbered page: client, treatment, length, area, time and payment. The client's usual choices fill in (even the area of a client whose bookings were all cancelled). The client's name opens their page and the booking waits. It says exactly which detail is missing.
+- **What it does:** One numbered page: client, treatment, length, area, time and payment. The client's usual choices fill in (even the area of a client whose bookings were all cancelled). The client's name opens their page and the booking waits. It says exactly which detail is missing. It opens from the small "+ New" button at the bottom right of the Calendar.
 - **Why:** Vadim books many clients himself from WhatsApp messages.
 - **Built in:** PR #8 (`20261008120000_admin_new_booking.sql`), PR #10, PR #59 (ADR-064), PR #60 (ADR-065), PR #93.
 - **For a general app:** nothing specific.
@@ -596,6 +596,13 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Good to know:** Each phone or computer remembers its own choice, and newer habits count more than old ones.
 - **Built in:** the blue Admin PR (ADR-133), no migration.
 - **For a general app:** copy as is; only the list of pages and the extra search words change.
+
+### Light and dark
+- **What it does:** More › Light and dark sets how the Admin looks on that phone or computer: Same as my phone (the start), Always light or Always dark. It changes at once, also in other open tabs.
+- **Why:** Vadim wanted to choose for himself and not only follow the phone.
+- **Good to know:** Each device remembers its own choice. Client pages always follow the client's own phone. Printing is always light.
+- **Built in:** the light and dark PR (ADR-134), no migration.
+- **For a general app:** copy as is; the same choice could be offered to clients.
 
 ### Services, prices, extras and areas
 - **What it does:** Add, change, hide and reorder treatments (with their lengths and prices), extras, and areas (travel fee, congestion charge, postcodes, minimum booking). New prices apply to new bookings only.

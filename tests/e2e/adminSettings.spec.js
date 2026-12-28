@@ -50,6 +50,23 @@ test('More: a page is found by typing, and the list can be sorted', async ({ pag
   await expect(page.getByRole('heading', { name: 'Money', level: 2 })).toBeVisible()
 })
 
+test('the Admin can stay light or dark whatever the device does, and clients are not affected', async ({ page }) => {
+  await f.authorize()
+  await page.emulateMedia({ colorScheme: 'light' })
+  await signIn(page, '/admin/settings/look')
+  const html = page.locator('html')
+  await expect(page.getByRole('button', { name: /^Same as my/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(html).toHaveClass(/dark/)
+  await page.getByRole('button', { name: /^Always light/ }).click()
+  await expect(html).not.toHaveClass(/dark/)
+  await page.reload()
+  await expect(page.getByRole('button', { name: /^Always light/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(html).not.toHaveClass(/dark/)
+  await page.goto('/')
+  await expect(html).toHaveClass(/dark/)
+})
+
 test('a treatment can be added with prices, changed, hidden from clients and moved', async ({ page }) => {
   await f.authorize()
   await signIn(page, '/admin/settings/services')
