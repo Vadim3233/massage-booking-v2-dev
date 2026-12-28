@@ -14,16 +14,15 @@
 .admin-primary-nav a[aria-current="page"]::before { background: var(--primary-soft); }
 .admin-primary-nav a[aria-current="page"] .icon { transform: translateY(-1px); stroke-width: 2.1; }
 .admin-primary-nav a:hover::before { background: var(--primary-soft); }
-.admin-badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 20px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-primary); font: 700 11px/1.5 var(--font-ui) !important; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
-.admin-badge--needs { background: var(--needs-badge); color: var(--ink); }
+.admin-badge { position: absolute; top: 3px; left: calc(50% + 6px); min-width: 20px; padding: 1px 6px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-alert); font: 700 11px/1.5 var(--font-ui) !important; text-align: center; box-shadow: 0 0 0 2px var(--surface); }
+.admin-badge--needs { background: var(--needs-badge); color: var(--on-action); }
 
-.admin-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 15; min-height: 56px; padding: 0 22px 0 18px; border-radius: 28px; font-size: 17px; box-shadow: var(--shadow-2), var(--shadow-brand); }
+.admin-fab { position: fixed; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 15; min-height: 56px; padding: 0 22px 0 18px; border-radius: 28px; font-size: 17px; box-shadow: var(--shadow-2); }
 .admin-fab .fab-plus { font-size: 28px; font-weight: 500; line-height: 1; margin-top: -2px; }
 
 /* ---------- Calendar / Agenda switch ---------- */
 .admin-shell .admin-calendar-views { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 16px 4px; padding: 4px; border: 0; border-radius: var(--radius); background: var(--primary-soft); }
 .admin-shell .admin-calendar-views a { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 16px/1 var(--font-ui); text-decoration: none; transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.admin-shell .admin-calendar-views a[aria-current="page"] { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-1); }
 
 /* ---------- Agenda ---------- */
 .admin-agenda { padding: 8px 16px 16px; }
@@ -98,7 +97,7 @@
 .admin-card-times { font: 600 18px/1.2 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
 .admin-card-length { margin-left: auto; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary); font: 600 13px/1.3 var(--font-ui); white-space: nowrap; }
 .admin-card-when .admin-next-tag { margin: 0; }
-.admin-new-tag { padding: 3px 9px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-primary); font: 600 12px/1.2 var(--font-ui); font-style: normal; }
+.admin-new-tag { padding: 3px 9px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-alert); font: 600 12px/1.2 var(--font-ui); font-style: normal; }
 /* Treatment and postcode on one line under the name; the postcode never breaks, the treatment wraps if it must. */
 .admin-card-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: 6px; min-width: 0; color: var(--ink-soft); font-size: 13px; }
 .admin-card-treatment { min-width: 0; overflow-wrap: anywhere; }
@@ -131,7 +130,7 @@
 .admin-timeline-entry.buffer small { color: var(--ink-soft); }
 .admin-block-button { width: 100%; text-align: left; display: grid; gap: 2px; }
 .admin-shell .admin-timeline-entry.block.admin-block-button { min-height: 52px; border: 0; border-left: 4px solid var(--block-rail); border-radius: var(--radius-sm); justify-content: flex-start; align-items: flex-start; flex-direction: column; font-weight: 600; background: var(--block-bg); color: var(--block-ink); }
-/* Special-price offers: a free stretch still to come can be tapped to offer it; an open offer is a gold dashed block until someone books it. */
+/* Special-price offers: a free stretch still to come can be tapped to offer it; an open offer is a blue dashed block until someone books it. */
 .admin-shell .admin-timeline-entry.free.admin-free-button { width: 100%; min-height: 44px; border: 1px dashed var(--sage-line); text-align: left; justify-content: flex-start; font-weight: 400; background: var(--free-bg); color: var(--ok-ink); }
 .admin-shell .admin-timeline-entry.offer.admin-offer-button { width: 100%; min-height: 52px; text-align: left; display: grid; gap: 2px; justify-content: stretch; border: 1.5px dashed var(--primary); border-radius: var(--radius-sm); font-weight: 600; background: var(--surface); color: var(--primary); }
 .admin-timeline-entry.offer small { color: var(--ink-soft); font-weight: 400; }
@@ -160,9 +159,9 @@
 .admin-shell .admin-date-strip > button:first-child, .admin-shell .admin-date-strip > button:last-child { font-size: 26px; color: var(--primary); }
 .admin-shell .admin-date-strip .admin-day-choice { display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; font-weight: 500; overflow-wrap: normal; white-space: nowrap; }
 .admin-day-choice strong { font: 600 19px/1 var(--font-display); font-variant-numeric: lining-nums; }
-.admin-shell .admin-date-strip .admin-day-choice[aria-current="date"] { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-brand); }
+.admin-shell .admin-date-strip .admin-day-choice[aria-current="date"] { background: var(--action); color: var(--on-action); box-shadow: none; }
 .admin-day-choice[data-today]::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
-.admin-shell .admin-date-strip .admin-day-choice[aria-current="date"][data-today]::after { background: var(--on-primary); }
+.admin-shell .admin-date-strip .admin-day-choice[aria-current="date"][data-today]::after { background: var(--on-action); }
 .admin-day { padding: 8px 16px 16px; }
 .admin-day-caption { display: none; }
 .admin-working-hours { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; padding: 11px 14px; border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-strong); font-size: 15px; font-weight: 500; }
@@ -196,7 +195,7 @@
 .admin-login form { padding: 20px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
 .admin-login label { display: grid; gap: 6px; margin: 14px 0; font-size: 14px; font-weight: 600; }
 .admin-shell .admin-forgot { display: inline-flex; min-height: 44px; border: 0; background: transparent; padding: 0; text-decoration: underline; font-size: 15px; font-weight: 500; }
-.admin-login button:last-of-type { width: 100%; min-height: 54px; background: var(--primary); color: var(--on-primary); }
+.admin-login button:last-of-type { width: 100%; min-height: 54px; border-color: var(--action); background: var(--action); color: var(--on-action); }
 
 /* ---------- Booking details: a hero, the one next step, then the rest ---------- */
 .admin-details { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--ink); background: var(--paper); overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; font-size: 15px; }
@@ -331,8 +330,8 @@
 .admin-alerts > li.is-red > .admin-alert-row .admin-alert-icon::after { background: var(--alert-dot); }
 .admin-alerts > li.is-green > .admin-alert-row .admin-alert-icon::after { background: var(--sage-rail); }
 .admin-alerts-todo header { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.admin-alerts-todo h2 { color: var(--alert-dot); font: 600 21px/1.2 var(--font-display); }
-.admin-alerts-todo header span { min-width: 24px; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-primary); font: 700 13px/1.6 var(--font-ui); text-align: center; }
+.admin-alerts-todo h2 { color: var(--danger); font: 600 21px/1.2 var(--font-display); }
+.admin-alerts-todo header span { min-width: 24px; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--alert-dot); color: var(--on-alert); font: 700 13px/1.6 var(--font-ui); text-align: center; }
 .admin-alerts .is-green .admin-alert-text strong { font-weight: 550; color: var(--ink-soft); }
 .admin-alert-text span { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
 .admin-alert-side { flex: none; align-self: flex-start; display: grid; justify-items: end; gap: 2px; padding-top: 1px; }
@@ -351,7 +350,7 @@
 
 .admin-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 14px 0; padding: 4px; border-radius: var(--radius); background: var(--primary-soft); }
 .admin-shell .admin-tabs button { border: 0; background: transparent; color: var(--ink-soft); min-height: 44px; border-radius: var(--radius-sm); }
-.admin-shell .admin-tabs button[aria-selected="true"] { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-1); }
+.admin-shell .admin-tabs button[aria-selected="true"] { background: var(--action); color: var(--on-action); box-shadow: none; }
 .admin-week, .admin-special-form { display: grid; gap: 12px; }
 .admin-weekday { border: 0; border-radius: var(--radius); padding: 12px 16px 16px; margin: 0; display: grid; gap: 8px; background: var(--surface); box-shadow: var(--shadow-card); }
 .admin-weekday legend { font: 600 18px/1.2 var(--font-display); padding: 0; float: left; width: 100%; margin-bottom: 4px; }
@@ -732,11 +731,11 @@
 .admin-income-key .key-booked::before { border: 1.5px dashed var(--sage-line); }
 .admin-income-key .key-owed::before { border: 1.5px solid var(--accent); background: var(--accent-soft); }
 .admin-income-key .key-dot::before { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.admin-income-key .key-travel::before { background: var(--sand-line); }
+.admin-income-key .key-travel::before { background: var(--primary-mid); }
 .admin-income-hour { margin-top: 8px; }
 .admin-review .admin-income-rate { display: grid; justify-items: center; gap: 2px; margin: 4px 0 12px; text-align: center; color: var(--ink-soft); font-size: 14px; }
 .admin-income-rate strong { font: 600 44px/1.05 var(--font-display); color: var(--ink); }
-.admin-income-split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--sand-line); }
+.admin-income-split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--primary-mid); }
 .admin-income-split .is-work { flex: 0 0 calc(var(--share) * 100%); background: var(--sage-rail); }
 .admin-income-rates { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .admin-income-rates li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-card); }
@@ -745,7 +744,7 @@
 
 /* More › Visitors (ADR-095). */
 .admin-visitors-tabs { grid-template-columns: repeat(3, 1fr); }
-.admin-shell .admin-visitors-tabs button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-1); }
+.admin-shell .admin-visitors-tabs button[aria-pressed="true"] { background: var(--action); color: var(--on-action); box-shadow: none; }
 .admin-visitors-card { margin: 14px 0; padding: 4px 16px 16px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); }
 .admin-visitors-card > .admin-income-subhead { margin-top: 14px; margin-bottom: 2px; }
 .admin-visitors-card > .admin-detail-hint { margin: 0 0 10px; }
@@ -781,7 +780,7 @@
 .admin-shell .admin-visitors-people .admin-contact-actions button { min-height: 64px; }
 .admin-visitors-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
 .admin-shell .admin-visitors-filters button { min-height: 36px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-soft); font: 600 13px/1 var(--font-ui); }
-.admin-shell .admin-visitors-filters button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--on-primary); }
+.admin-shell .admin-visitors-filters button[aria-pressed="true"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .admin-visitors-day { margin: 14px 0 2px; color: var(--muted); font: 700 12px/1.2 var(--font-ui); letter-spacing: .06em; text-transform: uppercase; }
 .admin-visits { list-style: none; margin: 0; padding: 0; }
 .admin-visit { border-top: 1px solid var(--hairline); }
@@ -807,117 +806,122 @@
 .admin-visit-detail .figure { display: inline-block; min-width: 3.2em; color: var(--muted); }
 @media (max-width: 380px) { .admin-visitors-stats dd { font-size: 26px; } .admin-visit-detail { margin-left: 0; } }
 
-/* ============ Design refresh (2026-11-08): the Admin in the same style as the client app ============
+/* ============ The Admin in the same blue as the client pages, light and dark (ADR-132, 2026-12-28) ============
    Only how things look; every screen works as before. Colour from the shared tokens; motion stays to press feedback (AGENTS.md). */
 
-/* Calendar / Agenda switch on a navy band at the top, like the client app's header. */
-.admin-shell .admin-calendar-views { margin: 0 0 6px; padding: 12px 16px 14px; gap: 6px; border-radius: 0; background: var(--primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-shell .admin-calendar-views a { border-radius: var(--radius-pill); background: var(--on-dark-wash); color: var(--on-primary); }
-.admin-shell .admin-calendar-views a[aria-current="page"] { background: var(--surface); color: var(--primary-strong); box-shadow: none; }
-.admin-shell .admin-calendar-views a:focus-visible { outline-color: var(--on-primary); }
+/* Day / 3 days / Month / Agenda: one soft row of four, the chosen one blue. */
+.admin-shell .admin-calendar-views { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 10px 12px 8px; padding: 4px; border-radius: var(--radius-pill); background: var(--cream); }
+.admin-shell .admin-calendar-views a { padding: 0 4px; border-radius: var(--radius-pill); }
+.admin-shell .admin-calendar-views a[aria-current="page"] { background: var(--action); color: var(--on-action); }
 
-/* Every page heading (Alerts, Clients, To check, Income, Working hours and the settings pages) sits on the navy band:
-   the title in white Playfair, the line under it pale blue, a heading button white-on-wash. */
-.admin-review:has(> .admin-review-heading:first-child) { padding-top: 0; }
-.admin-review > .admin-review-heading { margin-bottom: 16px; padding: 18px 0 20px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-review > .admin-review-heading h1 { margin-top: 0; color: var(--on-primary); }
-.admin-review > .admin-review-heading p { margin-bottom: 0; color: var(--primary-line); }
-.admin-shell .admin-review > .admin-review-heading > button { border-color: var(--on-dark-wash-strong); background: var(--on-dark-wash); color: var(--on-primary); }
-.admin-review > .admin-review-heading :focus-visible { outline-color: var(--on-primary); }
+/* Every page opens the same way: a plain heading on the page, the quieter line under it, and the "← More / ← Day / ← Clients" link above it in blue. */
+.admin-review:has(> .admin-review-heading:first-child),
+.admin-review:has(> h1:first-child),
+.admin-review:has(> .admin-back-link:first-child),
+.admin-content > .admin-back-link + .admin-review,
+.admin-review.admin-day-grid,
+.admin-new-booking { padding-top: 0; }
+.admin-review > .admin-review-heading { margin-bottom: 16px; padding: 18px 0 20px; }
+.admin-review > .admin-review-heading h1 { margin-top: 0; }
+.admin-review > .admin-review-heading p { margin-bottom: 0; }
+.admin-shell .admin-review > .admin-review-heading > button,
+.admin-shell .admin-day-grid-head > button { border-color: transparent; background: var(--cream); color: var(--ink); }
+.admin-shell .admin-content > .admin-back-link,
+.admin-shell .admin-review > .admin-back-link:first-child { display: flex; width: auto; min-height: 44px; margin: 0; padding: 4px 16px 0; border-radius: 0; background: transparent; color: var(--primary); text-decoration: none; }
+.admin-shell .admin-review > .admin-back-link:first-child { padding-inline: 0; }
+.admin-shell .admin-content > .admin-back-link:focus-visible,
+.admin-shell .admin-review > .admin-back-link:first-child:focus-visible { outline-offset: -3px; }
+.admin-content > .admin-back-link + .admin-review > .admin-review-heading { padding-top: 4px; }
+.admin-review > h1:first-child,
+.admin-review > .admin-back-link:first-child + h1 { margin: 0; padding: 18px 0 20px; }
+.admin-review > .admin-back-link:first-child + h1 { padding-top: 6px; }
+.admin-review > h1:first-child:has(+ p),
+.admin-review > .admin-back-link:first-child + h1:has(+ p) { padding-bottom: 4px; }
+.admin-review > h1:first-child + p,
+.admin-review > .admin-back-link:first-child + h1 + p { margin: 0 0 16px; padding: 0 0 20px; color: var(--ink-soft); }
+.admin-review > h1:first-child:not(:has(+ p)),
+.admin-review > .admin-back-link:first-child + h1:not(:has(+ p)) { margin-bottom: 16px; }
+.admin-review > h1:first-child:focus-visible,
+.admin-review > .admin-back-link:first-child + h1:focus-visible { outline-offset: -3px; }
+.admin-day-grid > .admin-day-grid-head:first-child { margin: 0 0 16px; padding: 18px 0 20px; }
+.admin-day-grid-head p { color: var(--ink-soft); }
+.admin-day-grid-head .admin-day-grid-summary { color: var(--ink); }
+.admin-new-booking > .anb-header { margin-bottom: 14px; padding: 16px 0 18px; }
+.admin-shell .admin-new-booking > .anb-header .btn--quiet { color: var(--primary); }
+.admin-login { padding-top: 0; }
+.admin-login > .admin-login-brand { margin: 0 0 24px; padding: 22px 0; }
+.admin-login-brand .brand-mark { border-color: var(--primary); background: transparent; color: var(--primary); }
 
-/* Today in the agenda: the sticky day heading turns navy, so today is unmistakable while scrolling. */
-.admin-agenda-day.is-today .admin-agenda-day-heading { background: var(--primary); color: var(--on-primary); box-shadow: none; }
-.admin-agenda-day.is-today .admin-agenda-day-heading h2 .day-name { color: var(--sand-chip); }
-.admin-agenda-day.is-today .admin-agenda-day-heading span { color: var(--primary-line); }
+/* Today in the agenda: a soft blue day heading, so today is unmistakable while scrolling. */
+.admin-agenda-day.is-today .admin-agenda-day-heading { background: var(--pick-bg); color: var(--ink); box-shadow: none; }
+.admin-agenda-day.is-today .admin-agenda-day-heading h2 .day-name { color: var(--primary-strong); }
+.admin-agenda-day.is-today .admin-agenda-day-heading span { color: var(--ink-soft); }
 
-/* The bottom bar: the current page as a navy pill with a white icon, like a chosen option in the app. */
+/* The bottom bar: the current page as a blue pill, like a chosen option in the app. */
 .admin-primary-nav a[aria-current="page"] { color: var(--primary-strong); }
-.admin-primary-nav a[aria-current="page"]::before { background: var(--primary); }
-.admin-primary-nav a[aria-current="page"] .icon { color: var(--on-primary); }
+.admin-primary-nav a[aria-current="page"]::before { background: var(--action); }
+.admin-primary-nav a[aria-current="page"] .icon { color: var(--on-action); }
+.admin-shell .admin-fab { box-shadow: var(--shadow-2); }
 
-/* New booking: the one big action is gold, the client app's action colour, so it stands out from the navy around it.
-   Main buttons inside the Admin stay navy. */
-.admin-shell .admin-fab { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: var(--shadow-2), var(--shadow-action); }
-.admin-shell .admin-fab:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
+/* More and the client list: plain rows between thin lines, as on the client pages. */
+.admin-shell .admin-menu, .admin-shell .admin-client-list { gap: 0; border-top: 1px solid var(--line); }
+.admin-shell .admin-menu li, .admin-shell .admin-client-list li { border-bottom: 1px solid var(--line); }
+.admin-shell .admin-menu a, .admin-shell .admin-client-list button { padding-inline: 2px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+.admin-shell .admin-menu a:hover, .admin-shell .admin-client-list button:not(:disabled):hover { background: var(--primary-soft); }
+
+/* More: the search box and the Sort button above the list (ADR-133). */
+.more-tools { position: relative; display: flex; gap: 10px; margin: 0 0 14px; }
+.more-search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--control-border); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); }
+.more-search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.more-search .icon { flex: none; }
+.admin-shell .more-search input { flex: 1; width: 100%; min-width: 0; min-height: 0; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); }
+.more-search input::placeholder { color: var(--muted); opacity: 1; }
+.more-search input:focus::placeholder { color: transparent; }
+.admin-shell .more-sort { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.more-sorts { position: absolute; z-index: 5; top: 56px; right: 0; display: grid; width: min(290px, 100%); padding: 6px; border-radius: var(--radius); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-2); }
+.admin-shell .more-sorts button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 12px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font-weight: 600; text-align: left; }
+.admin-shell .more-sorts button[aria-pressed="true"] { background: var(--pick-bg); }
+.more-sorts small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.more-sorts [aria-pressed="true"] small { color: var(--ink-soft); }
+.more-sorts .icon { flex: none; color: var(--mark); }
+.more-now { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.admin-shell .more-now button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--primary); font-weight: 600; }
+.admin-shell .more-flat { margin-top: 0; }
+.more-moving { display: flex; align-items: center; gap: 6px; min-height: 58px; padding: 6px 2px; font-weight: 600; }
+.more-moving span { flex: 1; min-width: 0; }
+.admin-shell .more-moving button { flex: none; display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
+.admin-shell .more-moving button:disabled { opacity: .35; }
+
+/* Days and times: plain words; only the chosen day is filled and only the chosen time is framed, as on the client pages. */
+.admin-shell .dtp .daychip:not([aria-pressed=true]) { border-color: transparent; background: transparent; }
+.admin-shell .dtp .daychip[aria-pressed=true] { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: none; }
+.admin-shell .dtp .daychip[aria-pressed=true] .daychip-dow { color: var(--on-action); }
+.admin-shell .dtp .daychip[aria-pressed=true] .daychip-dot { background: var(--on-action); }
+.admin-shell .dtp .slots button { border-color: transparent; }
+.admin-shell .dtp .slot-part .slots button:not(.slot-faded):not([aria-pressed=true]) { background: transparent; color: var(--ink); }
+.admin-shell .dtp .slots button[aria-pressed=true] { border-color: var(--pick-line); background: var(--pick-bg); color: var(--ink); box-shadow: none; }
+.admin-shell .slot-part .slot-group { color: var(--ink); }
 
 /* Choices in the Admin are rounded pills, like the times and choices in the app. */
 .admin-shell .chip-choice,
 .admin-shell .preference-chip { border-radius: var(--radius-pill); }
-
-/* Sign-in: the brand mark filled navy, as in the app's header. */
-.admin-login-brand .brand-mark { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
 
 /* Press feedback (the only motion in the Admin): buttons and pills sink a touch and settle back. */
 .admin-shell button:not(:disabled):active,
 .admin-shell .admin-primary-nav a:active,
 .admin-shell .admin-calendar-views a:active { transform: scale(.96); }
 
-/* Design refresh, stage 2 (2026-11-08): the same navy band on every Admin page, not only the ones with a page heading box.
-   The pages below were still opening on the plain page: More, Day settings, Edit hours, New booking, a client's page and Same person?.
-   Their heading (and the line under it) now sits on the navy band too, and the "← More / ← Day / ← Clients" link above a heading
-   joins the band in white, so every page opens the same way. Only how things look. */
-
-/* The back link above a page: part of the band, white on navy. */
-.admin-shell .admin-content > .admin-back-link,
-.admin-shell .admin-review > .admin-back-link:first-child { display: flex; width: auto; min-height: 44px; margin: 0; padding: 4px 16px 0; border-radius: 0; background: var(--primary); color: var(--on-primary); text-decoration: none; box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax -2px); position: relative; z-index: 1; }
-.admin-shell .admin-review > .admin-back-link:first-child { padding-inline: 0; }
-.admin-shell .admin-content > .admin-back-link:hover,
-.admin-shell .admin-review > .admin-back-link:first-child:hover { background: var(--primary); color: var(--on-primary); }
-.admin-shell .admin-content > .admin-back-link:focus-visible,
-.admin-shell .admin-review > .admin-back-link:first-child:focus-visible { outline-color: var(--on-primary); outline-offset: -3px; }
-/* The page right under a back link starts in the band, with no pale gap between them. */
-.admin-content > .admin-back-link + .admin-review { padding-top: 0; }
-.admin-content > .admin-back-link + .admin-review > .admin-review-heading { padding-top: 4px; }
-
-/* Pages whose heading is a plain h1 (More, Day settings, a client, Same person?): the heading, and the line right under it, on the band. */
-.admin-review:has(> h1:first-child),
-.admin-review:has(> .admin-back-link:first-child) { padding-top: 0; }
-.admin-review > h1:first-child,
-.admin-review > .admin-back-link:first-child + h1 { margin: 0; padding: 18px 0 20px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax -2px); position: relative; z-index: 1; }
-.admin-review > .admin-back-link:first-child + h1 { padding-top: 6px; }
-.admin-review > h1:first-child:has(+ p),
-.admin-review > .admin-back-link:first-child + h1:has(+ p) { padding-bottom: 4px; }
-.admin-review > h1:first-child + p,
-.admin-review > .admin-back-link:first-child + h1 + p { margin: 0 0 16px; padding: 0 0 20px; background: var(--primary); color: var(--primary-line); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-review > h1:first-child:not(:has(+ p)),
-.admin-review > .admin-back-link:first-child + h1:not(:has(+ p)) { margin-bottom: 16px; }
-.admin-review > h1:first-child:focus-visible,
-.admin-review > .admin-back-link:first-child + h1:focus-visible { outline-color: var(--on-primary); outline-offset: -3px; }
-
-/* Edit hours: its heading row (title, date, hours, Cancel) on the band; Cancel white on a light wash. */
-.admin-day-grid > .admin-day-grid-head:first-child { margin: 0 0 16px; padding: 18px 0 20px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-review.admin-day-grid { padding-top: 0; }
-.admin-day-grid-head h1 { color: var(--on-primary); }
-.admin-day-grid-head p { color: var(--primary-line); }
-.admin-day-grid-head .admin-day-grid-summary { color: var(--on-primary); }
-.admin-shell .admin-day-grid-head > button { border-color: var(--on-dark-wash-strong); background: var(--on-dark-wash); color: var(--on-primary); }
-.admin-day-grid-head :focus-visible { outline-color: var(--on-primary); }
-
-/* New booking: the title and Cancel on the band. */
-.admin-new-booking { padding-top: 0; }
-.admin-new-booking > .anb-header { margin-bottom: 14px; padding: 16px 0 18px; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-new-booking > .anb-header h1 { color: var(--on-primary); }
-.admin-shell .admin-new-booking > .anb-header .btn--quiet { color: var(--on-primary); }
-.admin-shell .admin-new-booking > .anb-header .btn--quiet:not(:disabled):hover { background: var(--on-dark-wash); }
-.admin-new-booking > .anb-header :focus-visible { outline-color: var(--on-primary); }
-
-/* Sign-in: the brand on a navy band across the top, like the header of the client app. */
-.admin-login { padding-top: 0; }
-.admin-login > .admin-login-brand { margin: 0 0 24px; padding: 22px 0; background: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 100vmax var(--primary); clip-path: inset(0 -100vmax); }
-.admin-login .admin-login-brand h1 { color: var(--on-primary); }
-.admin-login-brand .brand-mark { border-color: var(--on-primary); background: transparent; color: var(--on-primary); }
-
-/* New booking: the step numbers are filled powder-blue badges, like the number badges in the client app. */
+/* New booking: the step numbers are filled pale blue badges, like the number badges in the client app. */
 .anb-block > h2::before { border-color: transparent; background: var(--primary-soft); }
 
-/* A booking, opened: its top bar (Close, the date and time, Share) is a navy strip, like the ticket on the client app's Review step. */
-.admin-details-bar { border-bottom-color: var(--primary); background: var(--primary); color: var(--on-primary); }
-.admin-details .admin-details-bar > button { color: var(--on-primary); }
-.admin-details .admin-details-bar > button:not(:disabled):hover { background: var(--on-dark-wash); }
-.admin-details-when > div > span { color: var(--primary-line); }
-.admin-details .admin-details-bar .admin-share-button { border-color: var(--on-dark-wash-strong); background: var(--on-dark-wash); color: var(--on-primary); }
-.admin-details .admin-details-bar .admin-share-button:not(:disabled):hover { background: var(--on-dark-wash-strong); }
-.admin-details-bar :focus-visible { outline-color: var(--on-primary); }
+/* A booking, opened: its top bar (Close, the date and time, Share) is part of the page, with a line under it. */
+.admin-details-bar { border-bottom-color: var(--line); background: var(--surface); color: var(--ink); }
+.admin-details .admin-details-bar > button { color: var(--primary); }
+.admin-details .admin-details-bar > button:not(:disabled):hover,
+.admin-details .admin-details-bar .admin-share-button:not(:disabled):hover { background: var(--primary-soft); }
+.admin-details-when > div > span { color: var(--ink-soft); }
+.admin-details .admin-details-bar .admin-share-button { border-color: transparent; background: var(--cream); color: var(--ink); }
 .admin-details .admin-share-menu { color: var(--ink); }
 
 /* More › Family alerts: the linked chats, one per line with its Switch off button. */
@@ -939,7 +943,7 @@
 
 .client-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .admin-shell .client-filters button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-soft); font: 600 14px/1 var(--font-ui); }
-.admin-shell .client-filters button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.admin-shell .client-filters button[aria-pressed="true"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 
 .client-name-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .client-tag { flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: var(--radius-pill); font: 600 12px/1.2 var(--font-ui); }
@@ -963,11 +967,11 @@
 .client-stat-card--quiet li { border-top-color: var(--sand-hair); }
 .admin-shell .client-stat-person { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 4px 0; border: 0; background: transparent; color: var(--ink); text-align: left; justify-content: flex-start; font: 400 15px/1.35 var(--font-ui); }
 .client-stat-person .admin-client-text { min-width: 0; }
-.client-stat-message { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--primary); color: var(--on-primary); font: 600 14px/1 var(--font-ui); text-decoration: none; }
-.client-stat-message:hover { background: var(--primary-strong); }
+.client-stat-message { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); font: 600 14px/1 var(--font-ui); text-decoration: none; }
+.client-stat-message:hover { background: var(--action-strong); }
 .client-stat-toggle { display: flex; padding: 3px; border-radius: var(--radius-pill); background: var(--cream); }
 .admin-shell .client-stat-toggle button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink-soft); font: 600 13px/1 var(--font-ui); }
-.admin-shell .client-stat-toggle button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.admin-shell .client-stat-toggle button[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
 .client-loyal-rank { flex: 0 0 18px; text-align: center; font: 600 15px/1 var(--font-display); color: var(--muted); }
 .client-loyal-figures { flex: none; display: grid; justify-items: end; font-size: 13px; color: var(--muted); }
 .client-loyal-figures strong { font-size: 15px; color: var(--ink); }
@@ -998,7 +1002,7 @@
 .admin-review .busy-ideas p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
 .busy-views { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius); background: var(--primary-soft); }
 .admin-shell .busy-views button { min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); font: 600 14px/1.2 var(--font-ui); }
-.admin-shell .busy-views button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-1); }
+.admin-shell .busy-views button[aria-pressed="true"] { background: var(--action); color: var(--on-action); box-shadow: none; }
 .busy .admin-income-yeartype { margin: 0; }
 .busy-card { display: grid; gap: 12px; padding: 14px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-card); }
 .admin-review .busy-headline { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); }
@@ -1057,7 +1061,7 @@
 .busy-grid td { padding: 0; }
 .busy-cell { display: grid; place-items: center; aspect-ratio: 1; max-width: 100%; border-radius: 7px; background: var(--hairline); font: 700 11px/1 var(--font-ui); color: var(--on-primary); font-variant-numeric: tabular-nums; }
 .busy-cell.is-1 { background: var(--primary-line); color: var(--primary); }
-.busy-cell.is-2 { background: var(--primary-mid); }
+.busy-cell.is-2 { background: var(--primary-mid); color: var(--ink); }
 .busy-cell.is-3 { background: var(--primary); }
 .busy-cell.is-wanted { box-shadow: inset 0 0 0 2px var(--needs-rail); }
 .busy-weekly { margin: 4px 0 0; }
@@ -1102,9 +1106,9 @@
 .activity-filters { display: flex; gap: 6px; margin: 12px -16px 0; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
 .activity-filters::-webkit-scrollbar { display: none; }
 .admin-shell .activity-filter { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); color: var(--ink-soft); font: 500 14px/1 var(--font-ui); }
-.admin-shell .activity-filter[aria-pressed="true"] { background: var(--primary); box-shadow: none; color: var(--on-primary); }
+.admin-shell .activity-filter[aria-pressed="true"] { background: var(--action); box-shadow: none; color: var(--on-action); }
 .activity-filter em { font-style: normal; font-weight: 700; color: var(--needs-rail); }
-.activity-filter[aria-pressed="true"] em { color: var(--needs-bg); }
+.activity-filter[aria-pressed="true"] em { color: inherit; }
 .activity-tools { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
 .activity-search { flex: 1 1 auto; min-width: 0; }
 .activity-search input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--hairline); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 400 16px/1.2 var(--font-ui); }
@@ -1202,13 +1206,13 @@
 /* ---------- New bookings, above every calendar view (ADR-127) ---------- */
 .admin-new-bookings { margin: 12px 16px 4px; }
 .admin-new-bookings ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.admin-shell .new-booking-card { padding: 16px 18px; border-radius: 18px; background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-1); }
+.admin-shell .new-booking-card { padding: 16px 18px; border-radius: 18px; background: var(--pick-bg); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--pick-line); }
 .admin-shell .new-booking-card p { margin: 2px 0 0; }
-.admin-shell .new-booking-card .admin-new-booking-kind { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--needs-bg); font: 600 13px/1.4 var(--font-ui); }
+.admin-shell .new-booking-card .admin-new-booking-kind { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--primary-strong); font: 600 13px/1.4 var(--font-ui); }
 .admin-new-booking-kind::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--needs-badge); }
 .admin-shell .new-booking-card h2 { margin: 4px 0 2px; color: inherit; font: 600 24px/1.2 var(--font-display); overflow-wrap: anywhere; }
 .admin-shell .new-booking-card .admin-new-booking-needs { display: inline-block; margin-top: 8px; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--needs-bg); color: var(--needs-ink); font: 600 13px/1.4 var(--font-ui); }
 .admin-new-booking-buttons { display: flex; gap: 10px; margin-top: 12px; }
-.admin-new-booking-buttons button { flex: 1; min-height: 48px; border: 1.5px solid var(--on-primary-soft); border-radius: var(--radius-sm); background: transparent; color: var(--on-primary); font: 600 16px/1.2 var(--font-ui); cursor: pointer; }
-.admin-new-booking-buttons button.is-open { background: var(--surface); border-color: var(--surface); color: var(--primary-strong); }
+.admin-new-booking-buttons button { flex: 1; min-height: 48px; border: 1.5px solid var(--pick-line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 600 16px/1.2 var(--font-ui); cursor: pointer; }
+.admin-new-booking-buttons button.is-open { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .admin-new-booking-buttons button:focus-visible { outline: 3px solid var(--needs-badge); outline-offset: 2px; }

@@ -1,36 +1,37 @@
 /* The colours, type, shape and depth of the whole app, in one place. Every screen, the booking pages and the Admin alike, reads these, so a value
    changed here changes everywhere. src/theme.test.js checks that the text and interface colours below keep their contrast.
 
-   The look (owner's choice, 2026-12-22): navy and gold. Cool white and white do most of the work, navy is the one interactive colour and carries the
-   headings, and gold is the next step: the main button, matching the gold signature and gift card. Green, yellow and rose appear only where they mean
-   something (settled, waiting, overdue). No brown anywhere: Vadim does not like it. */
+   The look (owner's choice, 27 and 28 December 2026): blue, one design in two lightings for the booking pages (ADR-129) and the Admin (ADR-132), following the
+   phone. Between day and night only the page, the words and the quiet greys change; the main button and what each colour means stay the same. Gold is
+   only for the signature, the gift card, the star and the congestion tag. Green, yellow and rose appear only where they mean something (settled,
+   waiting, overdue). No brown anywhere: Vadim does not like it. */
 :root {
   /* Text. Navy for what matters, two quieter slates for the rest; each reads at 4.5:1 or better on every ground below. */
-  --ink: #12283f;
-  --ink-soft: #4b5c6d;
-  --muted: #5c6876;
+  --ink: #16233a;
+  --ink-soft: #46526a;
+  --muted: #5f6b7d;
 
-  /* Page and surfaces. A cool white is the page, white the cards, --cream (now a pale blue-grey) the quiet areas, --primary-soft the brand's own tint. */
-  --paper: #f8f9fb;
-  --paper-clear: rgb(248 249 251 / 0);
-  --page-top: #f8f9fb;
+  /* Page and surfaces. A warm white is the page, white the cards, --cream (now a pale blue-grey) the quiet areas, --primary-soft the brand's own tint. */
+  --paper: #fdfcfa;
+  --paper-clear: rgb(253 252 250 / 0);
+  --page-top: #fdfcfa;
   --surface: #ffffff;
   --cream: #eef2f7;
 
   /* Lines. Hairlines and tile borders are decoration; a field or anything tapped without another outline uses --control-border, 3:1 on the page. */
-  --hairline: #e3e8ee;
-  --line: #dae0e6;
-  --line-strong: #c2cad2;
-  --tile-border: #cfd6dd;
-  --field-border: #7b8794;
-  --control-border: #7b8794;
+  --hairline: #e2e6ec;
+  --line: #e2e6ec;
+  --line-strong: #c5ccd6;
+  --tile-border: #d3d9e1;
+  --field-border: #7f8a99;
+  --control-border: #7f8a99;
 
-  /* Brand: navy. White text on it is 11:1; --primary-strong is the pressed and hover colour. */
-  --primary: #173a5e;
-  --primary-strong: #0f2a47;
-  --primary-soft: #e6eef8;
-  --primary-line: #c5ced7;
-  --primary-mid: #8699ab;
+  /* Brand: blue, for links, outlines and anything that can be tapped. --primary-strong is the pressed and hover colour. */
+  --primary: #1f69b8;
+  --primary-strong: #18528f;
+  --primary-soft: #eaf2fc;
+  --primary-line: #dceafa;
+  --primary-mid: #8fb8e3;
   --on-primary: #ffffff;
   --on-primary-soft: rgb(255 255 255 / .82);
 
@@ -39,15 +40,15 @@
   --accent-ink: #a1304a;
   --accent-soft: #fce9ec;
 
-  /* The one big action (Continue, Review booking, Reserve; New booking in the Admin): gold, so the next step stands out from the navy around it. Its words
-     are navy (--on-action), 7.6:1; white on gold cannot be read. The Admin's other main buttons stay navy. Gold is for backgrounds, never for text on a pale page. */
-  --action: #e0b24f;
-  --action-strong: #cf9f38;
+  /* The main button and whatever is chosen (a tab, a day, the page you are on): one lighter blue, the same by day and by night. Its words are navy
+     (--on-action); white on it cannot be read. For backgrounds, never for text on a pale page. */
+  --action: #4c9af7;
+  --action-strong: #6babf9;
   --on-action: #12283f;
-  --shadow-action: 0 6px 16px -8px rgb(224 178 79 / .8);
-  /* The client pages' second colour for words: the slanted half of a heading, chevrons, a length. --pick-* is the shape round what is chosen. */
-  --mark: #2f6690;
-  --pick-bg: #fdf5df; --pick-line: #b07f00;
+  --shadow-action: none;
+  /* The second colour for words: the slanted half of a heading, chevrons, a length. --pick-* is the shape round what is chosen. */
+  --mark: #1f69b8;
+  --pick-bg: #dcebfb; --pick-line: #1f69b8;
   /* The main button while something above it is still to be answered: grey, and it says what is missing. */
   --hold-bg: #ced5de; --hold-ink: #3a465a;
   /* The congestion tag beside an area, the star beside the rating, and the light blue behind Vadim's cut-out photo. */
@@ -66,7 +67,7 @@
   /* Colour says whose turn it is: amber = you act, dashed = the client acts, sage = settled. Each status keeps its words, and its dot or shape, as well. */
   --needs-ink: #5a4700; --needs-bg: #fff0bf; --needs-rail: #b07f00;
   --wait-ink: #55606b; --wait-rail: #8591a0;
-  --ok-ink: #587336; --ok-bg: #eaf0e5; --ok-rail: #789d4a;
+  --ok-ink: #2a7043; --ok-bg: #dff3e6; --ok-rail: #789d4a;
   --done-ink: #3d4f5f; --done-bg: #e8edf1; --done-rail: #3d4f5f;
   --cancel-ink: #59616d; --cancel-bg: #eceef1; --cancel-rail: #8790a0; --cancel-surface: #f6f7f8;
   --noshow-ink: #7a2740; --noshow-bg: #f7e1e7; --noshow-rail: #b04566;
@@ -82,16 +83,16 @@
   /* Edit hours (ADR-080): a working half hour is a soft green with no words on it, a changed one has a dark green dashed edge, a booking is blue and its
      travel a pale blue. */
   --grid-open-bg: #cdebdd; --grid-open-line: #a6d6bf; --grid-open-ink: #0e3d32; --grid-changed: #1f6f5c; --grid-switch-on: #2f8a64;
-  --grid-booking-bg: #4a5c9e; --grid-booking-ink: #ffffff; --grid-travel-bg: #e6eaf7; --grid-travel-ink: #34437a;
-  --alert-dot: #a8321f;
+  --grid-booking-bg: #1f69b8; --grid-booking-ink: #ffffff; --grid-travel-bg: #e4eefb; --grid-travel-ink: #18528f;
+  --alert-dot: #a8321f; --on-alert: #ffffff;
   /* Day off in the Agenda: a sunrise. */
   --sunrise-top: #fff3c9; --sunrise-mid: #ffe9a3; --sunrise-low: #ffdb7a; --sunrise-ink: #12283f; --sunrise-ink-soft: #2e4256; --sunrise-line: #ecc95a;
   --sun-face: #ffc857; --sun-ray: #f6b32e; --sun-cheek: #f79a6b; --sun-features: #12283f;
-  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep navy. No words sit on these. */
-  --heat-0: #eef2f7; --heat-1: #d1d8df; --heat-2: #a2b0bf; --heat-3: #6f859b; --heat-4: #335271;
+  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep blue. No words sit on these. */
+  --heat-0: #eef2f7; --heat-1: #d5e3f3; --heat-2: #a9c8ea; --heat-3: #6fa1d8; --heat-4: #1f69b8;
 
   /* Type. */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-ui);
   --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 
@@ -102,7 +103,7 @@
   --shadow-ring: 0 0 0 1px var(--hairline);
   --shadow-card: var(--shadow-ring), var(--shadow-1);
   --shadow-card-raised: var(--shadow-ring), var(--shadow-2);
-  --shadow-brand: 0 6px 16px -8px rgb(23 58 94 / .6);
+  --shadow-brand: none;
   --shadow-up: 0 -6px 20px rgb(20 47 70 / .06);
   --scrim: rgb(20 47 70 / .46);
   --on-dark-wash: rgb(255 255 255 / .16);
@@ -144,24 +145,9 @@
   --gift-env-gold: #e3c47e; --gift-env-gold-hover: #ecd393; --gift-env-gold-ink: #2a2116;
   --gift-env-glass: rgb(255 255 255 / .42); --gift-env-glass-hover: rgb(255 255 255 / .6); --gift-env-lift: rgb(60 40 20 / .28);
 }
-/* The client pages (index.html marks them, everything but /admin, with class "client" before anything is drawn). One design in two lightings
-   (ADR-129): blue, with modern headings. Between day and night only the page, the words and the quiet greys change; the main button, the signature, the
-   gift card and what each colour means stay the same. Gold is only for the signature, the gift card, the star and the congestion tag. */
-:root.client {
-  --font-display: var(--font-ui);
-  --ink: #16233a; --ink-soft: #46526a; --muted: #5f6b7d;
-  --paper: #fdfcfa; --page-top: #fdfcfa; --paper-clear: rgb(253 252 250 / 0); --surface: #ffffff; --cream: #eef2f7;
-  --hairline: #e2e6ec; --line: #e2e6ec; --line-strong: #c5ccd6; --tile-border: #d3d9e1; --field-border: #7f8a99; --control-border: #7f8a99;
-  --primary: #1f69b8; --primary-strong: #18528f; --primary-soft: #eaf2fc; --primary-line: #dceafa; --primary-mid: #8fb8e3;
-  --action: #4c9af7; --action-strong: #6babf9; --shadow-action: none; --shadow-brand: none;
-  --mark: #1f69b8; --pick-bg: #dcebfb; --pick-line: #1f69b8;
-  --ok-ink: #2a7043; --ok-bg: #dff3e6;
-  /* Slower and softer than the Admin: a massage is a calm thing (Vadim, 27 Dec 2026). */
-  --ease: cubic-bezier(.3, .1, .2, 1); --dur-fast: 350ms; --dur: 550ms;
-}
-/* Dark, when the phone or computer asks for it. The client pages only, for now. Paper stays white when printing. */
+/* Dark, when the phone or computer asks for it. Paper stays white when printing. */
 @media screen and (prefers-color-scheme: dark) {
-  :root.client {
+  :root {
     color-scheme: dark;
     --ink: #f0f4f8; --ink-soft: #b9c6d4; --muted: #9aabbd;
     --paper: #141d28; --page-top: #22303f; --paper-clear: rgb(20 29 40 / 0); --surface: #1b2735; --cream: #263648;
@@ -181,10 +167,28 @@
     --sage-bg: #20342b; --sage-hover: #284034; --sage-line: #55795f; --sage-rail: #7faa68; --sage-chip: #2f4a3a; --sage-ink: #cfe8c6; --sage-ink-soft: #b3ccab; --sage-hair: #34503f;
     --sand-bg: #2f2c20; --sand-hover: #3a3625; --sand-line: #7a6530; --sand-rail: #d9a93a; --sand-chip: #4a3f1f; --sand-ink: #f8e8bd; --sand-ink-soft: #dccb9c; --sand-hair: #4a4128;
     --card-wash: rgb(255 255 255 / .06); --hatch-line: rgb(163 175 191 / .2);
-    --shadow-1: none; --shadow-2: 0 10px 26px rgb(0 0 0 / .4); --shadow-up: 0 -6px 20px rgb(0 0 0 / .3); --scrim: rgb(4 9 16 / .66);
+    --shadow-1: 0 0 0 0 transparent; --shadow-2: 0 10px 26px rgb(0 0 0 / .4); --shadow-up: 0 -6px 20px rgb(0 0 0 / .3); --scrim: rgb(4 9 16 / .66);
     --on-dark-wash: rgb(11 24 38 / .14); --on-dark-wash-strong: rgb(11 24 38 / .26);
+    /* The Admin's own: blocked and free time, Edit hours, the Visitors shades. */
+    --alert-dot: #cf4632; --block-bg: #2a3646; --block-ink: #c5d1dc; --block-rail: #8b98a6; --free-bg: #1d2b2a; --buffer-bg: #223043;
+    --grid-open-bg: #21483c; --grid-open-line: #356b58; --grid-open-ink: #d4f0e3; --grid-changed: #7fd6b8; --grid-switch-on: #3fa47a;
+    --grid-booking-bg: #2f6cb0; --grid-travel-bg: #22354b; --grid-travel-ink: #b9d6f7;
+    --heat-0: #263648; --heat-1: #2d4966; --heat-2: #386292; --heat-3: #4c86c6; --heat-4: #7db8ff;
   }
+  /* In the Admin yellow marks whole cards and a day off whole columns. A dark yellow is brown, which Vadim does not like, so by night these are slate
+     blue and the yellow is kept for their edge, rail and words. */
+  :root:not(.client) {
+    --needs-bg: #2b3d54; --needs-tint: #213145;
+    --sand-bg: #213145; --sand-hover: #293c53; --sand-line: #c9a43c; --sand-rail: #f0c24f; --sand-chip: #33475f; --sand-ink: #ffe9a8; --sand-ink-soft: #d3dce6; --sand-hair: #37495f;
+    --sunrise-top: #2f4a6b; --sunrise-mid: #29405d; --sunrise-low: #24374f; --sunrise-ink: #ffe9b0; --sunrise-ink-soft: #d9e2ec; --sunrise-line: #4d6b8c;
+    --primary-mid: #3f6c9e;
+  }
+  /* The client pages have rows, not cards, so by night their boxes have no edge line. */
+  :root.client { --shadow-1: none; }
 }
+/* The client pages (index.html marks them, everything but /admin, with class "client" before anything is drawn) move slower and softer than the Admin:
+   a massage is a calm thing (Vadim, 27 Dec 2026). */
+:root.client { --ease: cubic-bezier(.3, .1, .2, 1); --dur-fast: 350ms; --dur: 550ms; }
 * { box-sizing: border-box; }
 /* Something focused or jumped to is never hidden behind a sticky bar. */
 html { scroll-padding-top: 76px; scroll-padding-bottom: 150px; }

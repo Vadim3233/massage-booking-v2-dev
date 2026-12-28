@@ -14,10 +14,10 @@
 .calview-summary { color: var(--ink-soft); font-size: 14px; }
 .calview-summary.is-line { margin: -4px 12px 8px; font-size: 13px; }
 .calview-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--control-border); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--font-ui); cursor: pointer; }
-.calview-pill[aria-expanded="true"], .calview-hours-only[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.calview-pill[aria-expanded="true"], .calview-hours-only[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .calview-arrow { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--ink); cursor: pointer; }
 .calview-arrow:hover, .calview-pill:hover { background: var(--primary-soft); color: var(--ink); }
-.calview-hours-only[aria-pressed="true"]:hover { background: var(--primary-strong); color: var(--on-primary); }
+.calview-hours-only[aria-pressed="true"]:hover { background: var(--action-strong); color: var(--on-action); }
 .calview-error { margin: 8px; }
 
 /* View options */

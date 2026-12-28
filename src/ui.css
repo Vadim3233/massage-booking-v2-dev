@@ -16,6 +16,9 @@
 
 :is(.booking-shell, .admin-shell) .btn--primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-brand); }
 :is(.booking-shell, .admin-shell) .btn--primary:not(:disabled):hover { background: var(--primary-strong); border-color: var(--primary-strong); }
+.admin-shell .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: none; }
+.admin-shell :is(.btn--primary, .admin-day-grid-save):disabled { border-color: var(--hold-bg); background: var(--hold-bg); color: var(--hold-ink); opacity: 1; }
+.admin-shell .btn--primary:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
 :is(.booking-shell, .admin-shell) .btn--lg { min-height: 56px; font-size: 17px; padding-inline: 22px; }
 :is(.booking-shell, .admin-shell) .btn--block { display: flex; width: 100%; }
 :is(.booking-shell, .admin-shell) .btn--quiet { border-color: transparent; background: transparent; padding-inline: 10px; }
