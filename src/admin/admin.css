@@ -1225,3 +1225,6 @@
 /* White by night too: a phone cannot scan a black code on dark blue. */
 .two-step-setup img { display: block; margin: 12px 0; padding: 10px; border-radius: var(--radius-lg); background: var(--on-alert); }
 .two-step-setup code { overflow-wrap: anywhere; user-select: all; }
+.talk-to-claude h2 { margin: 26px 0 8px; font-size: 18px; }
+.talk-to-claude :is(ol, ul):not(.two-step-list) { margin: 0 0 12px; padding-left: 22px; }
+.talk-to-claude li { margin: 0 0 8px; }

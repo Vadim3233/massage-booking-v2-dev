@@ -25,7 +25,7 @@ export class GoogleError extends Error {
 export class NeedsReconnect extends Error {}
 
 // One booking's event as Google takes it: the booking event has the address as its location (the phone offers directions, even offline).
-// Travel events have no location and no reminders of their own.
+// Travel and time off have no location and no reminders of their own.
 export function eventBody(event) {
   return {
     id: event.google_event_id,
@@ -37,7 +37,7 @@ export function eventBody(event) {
     transparency: 'opaque',
     status: 'confirmed',
     extendedProperties: { private: { bookingId: event.booking_id, kind: event.kind } },
-    ...(event.kind === 'travel' ? { reminders: { useDefault: false } } : {}),
+    ...(['travel', 'time_off'].includes(event.kind) ? { reminders: { useDefault: false } } : {}),
   }
 }
 

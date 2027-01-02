@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { createTools, INSTRUCTIONS } from './tools.js'
+import { ADMIN_INSTRUCTIONS, createAdminTools } from './adminTools.js'
 import { canShowCard } from './confirm.js'
 import { SKILL_MD, SKILL_RESOURCE, SKILL_URI, skillEntry } from './skill.js'
 
@@ -23,7 +24,8 @@ export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '202
 const SERVER_INFO = { name: 'vad-massage-booking', title: 'Vad Massage booking', version: '1.1.0' }
 const META = 'io.modelcontextprotocol/'
 const SKILLS = `${META}skills`
-const TTL = { ttlMs: 300000, cacheScope: 'public' }
+// The Admin's Claude and a client's assistant are shown different tools at the same address, so nothing listed may be shared between people.
+const TTL = { ttlMs: 300000, cacheScope: 'private' }
 
 export function originOf(request, env = {}) {
   if (env.PUBLIC_SITE_URL) return env.PUBLIC_SITE_URL.replace(/\/$/, '')
@@ -86,15 +88,15 @@ async function legacy(id, method, params, tools) {
       protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
       capabilities: { tools: { listChanged: false }, resources: {} },
       serverInfo: SERVER_INFO,
-      instructions: INSTRUCTIONS,
+      instructions: tools.instructions || INSTRUCTIONS,
     })
   }
   if (method === 'ping') return reply(id, {})
   if (method === 'tools/list') return reply(id, { tools: tools.list() })
-  if (method === 'resources/list') return reply(id, { resources: [SKILL_RESOURCE] })
+  if (method === 'resources/list') return reply(id, { resources: tools.admin ? [] : [SKILL_RESOURCE] })
   if (method === 'resources/templates/list') return reply(id, { resourceTemplates: [] })
   if (method === 'resources/read') {
-    const file = skillFile(params.uri)
+    const file = tools.admin ? null : skillFile(params.uri)
     return file ? reply(id, file) : failure(id, -32602, 'Resource not found')
   }
   if (method === 'tools/call') {
@@ -121,19 +123,19 @@ async function modern(id, method, params, tools) {
   if (method === 'server/discover') {
     return done({
       supportedVersions: [MODERN_VERSION],
-      capabilities: { tools: { listChanged: false }, resources: {}, extensions: { [SKILLS]: {} } },
-      instructions: INSTRUCTIONS, ...TTL,
+      capabilities: { tools: { listChanged: false }, resources: {}, extensions: tools.admin ? {} : { [SKILLS]: {} } },
+      instructions: tools.instructions || INSTRUCTIONS, ...TTL,
     })
   }
   if (method === 'tools/list') return done({ tools: tools.list(), ...TTL })
-  if (method === 'resources/list') return done({ resources: [SKILL_RESOURCE], ...TTL })
+  if (method === 'resources/list') return done({ resources: tools.admin ? [] : [SKILL_RESOURCE], ...TTL })
   if (method === 'resources/templates/list') return done({ resourceTemplates: [], ...TTL })
   if (method === 'resources/read') {
-    const file = skillFile(params.uri)
+    const file = tools.admin ? null : skillFile(params.uri)
     return file ? done({ ...file, ...TTL }) : failure(id, -32602, 'Resource not found')
   }
-  if (method === 'skills/list') return done({ skills: [skillEntry()], ...TTL })
-  if (method === 'skills/get') return params.uri === SKILL_URI ? done({ skill: skillEntry(), ...TTL }) : failure(id, -32602, 'Skill not found')
+  if (method === 'skills/list') return done({ skills: tools.admin ? [] : [skillEntry()], ...TTL })
+  if (method === 'skills/get') return !tools.admin && params.uri === SKILL_URI ? done({ skill: skillEntry(), ...TTL }) : failure(id, -32602, 'Skill not found')
   if (method === 'tools/call') {
     if (typeof params.name !== 'string') return failure(id, -32602, 'A tool name is needed')
     const outcome = await tools.call(params.name, params.arguments, {
@@ -156,7 +158,7 @@ function send(response, status, body, headers = {}) {
 }
 
 // The whole request: sign-in check, then one message or a batch. Exported with its pieces replaceable, so it can be tested without a server.
-export async function handleMcp(request, response, { env = process.env, makeClient = createClient, makeTools = createTools } = {}) {
+export async function handleMcp(request, response, { env = process.env, makeClient = createClient, makeTools = createTools, makeAdminTools = createAdminTools } = {}) {
   const origin = originOf(request, env)
   response.setHeader('access-control-allow-origin', '*')
   response.setHeader('access-control-expose-headers', 'WWW-Authenticate, Mcp-Session-Id')
@@ -178,7 +180,9 @@ export async function handleMcp(request, response, { env = process.env, makeClie
   if (request.method !== 'POST') { send(response, 405, failure(null, -32000, 'Use POST'), { allow: 'POST' }); return }
   const body = readBody(request)
   if (body === undefined) { send(response, 400, failure(null, -32700, 'Parse error')); return }
-  const tools = makeTools({ client, userId: data.user.id, origin, env })
+  // Vadim's own Claude gets his tools, everybody else a client's. This only picks the list: the database decides what either may do.
+  const isAdmin = (await client.rpc('is_admin_account'))?.data === true
+  const tools = isAdmin ? { ...makeAdminTools({ client, userId: data.user.id, origin, env }), admin: true, instructions: ADMIN_INSTRUCTIONS } : makeTools({ client, userId: data.user.id, origin, env })
   if (Array.isArray(body)) {
     const answers = (await Promise.all(body.map(message => answer(message, tools)))).filter(Boolean).map(withoutStatus)
     if (answers.length) send(response, 200, answers)

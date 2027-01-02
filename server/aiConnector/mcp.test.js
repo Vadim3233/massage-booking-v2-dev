@@ -7,7 +7,7 @@ function exchange(request, options) {
   const response = { statusCode: 0, headers: {}, body: '', setHeader(name, value) { this.headers[name.toLowerCase()] = value }, end(body = '') { this.body = body } }
   return handleMcp({ method: 'POST', headers: { host: 'book.example.com' }, ...request }, response, options).then(() => ({ ...response, json: response.body ? JSON.parse(response.body) : null }))
 }
-const signedIn = (user = { id: 'user-1' }) => () => ({ auth: { getUser: async () => ({ data: { user }, error: null }) } })
+const signedIn = (user = { id: 'user-1' }) => () => ({ auth: { getUser: async () => ({ data: { user }, error: null }) }, rpc: async () => ({ data: false, error: null }) })
 const fakeTools = { list: () => [{ name: 'ping_tool' }], call: vi.fn(async name => name === 'bad' ? { isError: true, text: 'No.' } : { isError: false, data: { ok: true } }) }
 
 describe('the connector at /mcp', () => {
@@ -71,7 +71,7 @@ describe('the 2026-07-28 protocol (no initialize, version in every request)', ()
     expect(list.skills).toHaveLength(1)
     expect(list.skills[0]).toMatchObject({ uri: 'skill://book-with-vadim/SKILL.md', frontmatter: { name: 'book-with-vadim' } })
     expect(list.skills[0].resources[0].digest).toMatch(/^sha256:[0-9a-f]{64}$/)
-    expect(list).toMatchObject({ ttlMs: 300000, cacheScope: 'public' })
+    expect(list).toMatchObject({ ttlMs: 300000, cacheScope: 'private' })
     const got = (await answer({ jsonrpc: '2.0', id: 3, method: 'skills/get', params: { uri: 'skill://book-with-vadim/SKILL.md', _meta: modernMeta() } }, fakeTools)).result
     expect(got.skill.uri).toBe('skill://book-with-vadim/SKILL.md')
     expect((await answer({ jsonrpc: '2.0', id: 4, method: 'skills/get', params: { uri: 'skill://other/SKILL.md', _meta: modernMeta() } }, fakeTools)).error.code).toBe(-32602)

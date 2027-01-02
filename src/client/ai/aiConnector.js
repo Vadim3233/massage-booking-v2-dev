@@ -39,7 +39,7 @@ export function assistantDestination(redirectUri) {
     if (LOOPBACK.includes(host)) return { host, known: true, label: 'the assistant on this computer' }
     if (url.protocol === 'https:') {
       const match = KNOWN_ASSISTANTS.find(item => item.hosts?.includes(host) || item.pattern?.test(host))
-      if (match) return { host, known: true, label: `${match.name} (${host})` }
+      if (match) return { host, known: true, name: match.name, label: `${match.name} (${host})` }
     }
   }
   return { host: url.protocol === 'http:' || url.protocol === 'https:' ? host : `${url.protocol}//${host}`, known: false }

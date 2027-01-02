@@ -5,7 +5,7 @@ import { telegramLink } from '../../src/client/booking/telegramLink.js'
 import { sessionPayReference } from '../../src/lib/payReference.js'
 import { areaForPostcode, areasHavePostcodes, postcodeOf } from '../../src/lib/address.js'
 import { hoursWords, minimumFor, minimumSentence } from '../../src/booking/bookingWords.js'
-import { CONFIRM_MINUTES, cardAnswer, cardRequest, confirmSecret, createConfirmer } from './confirm.js'
+import { INPUT_REQUIRED, confirmSecret, createAsking, createConfirmer } from './confirm.js'
 
 // The actions a client's own AI assistant can take, signed in as that client (see api/mcp.js). Each one goes through the same client functions
 // as the app, so the database's rules (free times, notice, how far ahead, prices, one hold per client, the client's own bookings only) decide.
@@ -27,20 +27,17 @@ export const INSTRUCTIONS = `This connector books mobile massage appointments wi
 - New addresses, bookings for three or more people, extras, gift vouchers and changing the treatment are done in the app at the client's account page.
 - The full guide is the skill book-with-vadim (resource skill://book-with-vadim/SKILL.md).`
 
-// A tool's answer that is a question for the client (a confirmation card), not a result: see answer() in mcp.js.
-export const INPUT_REQUIRED = Symbol('input required')
-
 export class ToolProblem extends Error {}
 // A new client (no completed, paid visit) pays by bank transfer unless Vadim marked them Trusted (20261209100000_new_clients_pay_by_transfer.sql).
 const FIRST_VISIT_CASH = 'For a first visit Vadim asks for a bank transfer to secure the booking. Cash is welcome from the second visit. Offer the bank transfer.'
 
-const pad = number => String(number).padStart(2, '0')
-const clock = minutes => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`
-const gbp = amount => `£${Number(amount).toFixed(2).replace(/\.00$/, '')}`
-const dayName = date => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
-const DATE = /^\d{4}-\d{2}-\d{2}$/
+export const pad = number => String(number).padStart(2, '0')
+export const clock = minutes => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`
+export const gbp = amount => `£${Number(amount).toFixed(2).replace(/\.00$/, '')}`
+export const dayName = date => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+export const DATE = /^\d{4}-\d{2}-\d{2}$/
 
-function addDays(date, days) {
+export function addDays(date, days) {
   const moved = new Date(`${date}T12:00:00Z`)
   moved.setUTCDate(moved.getUTCDate() + days)
   return moved.toISOString().slice(0, 10)
@@ -65,7 +62,7 @@ function lengthsOf(value) {
 }
 
 // Messages the database writes for clients. Anything else is not shown, so nothing technical leaks into the conversation.
-function readable(error) {
+export function readable(error) {
   if (error instanceof ToolProblem) return error.message
   const message = String(error?.message || '')
   if (/request key reused|command in progress/i.test(message)) return 'That change is already being made. Check list_my_bookings in a moment.'
@@ -131,31 +128,7 @@ export function createTools({ client, userId, origin = '', env = {}, now = () =>
   const accountLink = origin ? `${origin}/account` : 'the account page in the app'
   const confirmer = createConfirmer({ secret: confirmSecret(env), userId, now })
 
-  // The yes before a change. Returns { go: true, code } when the client said yes, or { stop } with what to answer instead: a card for the
-  // client's app, a preview with a confirmation code for the assistant, or "nothing changed" when they said no.
-  function confirmation(tool, details, amount, ctx, { message, yes, preview }) {
-    if (!confirmer.available) throw new ToolProblem(`This can't be done through the assistant just now. Please use the app: ${accountLink}.`)
-    const fresh = note => ({ stop: {
-      needs_confirmation: true, done: false, ...(note ? { note } : {}), preview,
-      confirmation_code: confirmer.sign(tool, details, amount), expires_in_minutes: CONFIRM_MINUTES,
-      next: `Nothing has changed yet. Show the client this preview in your own words and ask for a clear yes. Only then call ${tool} again with the same details and this confirmation_code.`,
-    } })
-    if (ctx.card) {
-      const answer = cardAnswer(ctx.inputResponses)
-      const saidNo = { stop: { done: false, note: 'The client said no on the card. Nothing was changed.' } }
-      // A no always stands. A yes counts only with the card's own state, for these exact details and amount; otherwise the card is shown again.
-      if (answer === 'no') return saidNo
-      if (answer === 'yes' && confirmer.check(ctx.requestState, tool, details, amount, 'card') === 'ok') return { go: true, code: ctx.requestState }
-      return { stop: { [INPUT_REQUIRED]: { inputRequests: cardRequest(message, yes), requestState: confirmer.sign(tool, details, amount, 'card') } } }
-    }
-    const code = details.confirmation_code
-    if (!code) return fresh()
-    const state = confirmer.check(code, tool, details, amount)
-    if (state === 'ok') return { go: true, code }
-    if (state === 'expired') return fresh('That confirmation code has expired. Here is a fresh preview: show it to the client again.')
-    if (state === 'changed') return fresh('The fee or price has changed since the last preview. Show the client this new preview and ask again.')
-    throw new ToolProblem(`That confirmation code is not for this change. Call ${tool} again without a confirmation_code for a fresh preview.`)
-  }
+  const confirmation = createAsking({ confirmer, unavailable: `This can't be done through the assistant just now. Please use the app: ${accountLink}.`, problem: ToolProblem })
 
   async function changeTerms(booking) {
     const found = await rpc('get_my_change_terms', { p_booking_id: booking.id })

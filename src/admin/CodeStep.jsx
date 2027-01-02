@@ -17,6 +17,6 @@ export default function CodeStep({ onDone, onCancel, api = twoStep, title = 'Ent
     <label>6-digit code<input name="code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus required value={code} readOnly={busy} onChange={event => setCode(cleanCode(event.target.value))} /></label>
     {error && <p role="alert" className="error">{error}</p>}
     <button type="button" className="admin-forgot" disabled={busy} onClick={onCancel}>Sign out</button>
-    <button disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Continue'}</button>
+    <button className="btn--primary" disabled={busy || code.length !== 6}>{busy ? 'Checking…' : 'Continue'}</button>
   </form>
 }

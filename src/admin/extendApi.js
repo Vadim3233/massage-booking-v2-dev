@@ -1,6 +1,8 @@
 import { supabase } from '../lib/supabase.js'
 import { hasStarted, shiftDate, time, today } from './calendarPresentation.js'
 import { whatsappNumber } from './contactLinks.js'
+import { extensionsOf, owedExtraMinutes } from './extraMinutes.js'
+export { extensionsOf, owedExtraMinutes }
 
 // Extra time: a client asks to stay longer (20261219100000_extend_session.sql). Only the Admin adds it, from the session's start until 7 days after.
 
@@ -13,11 +15,7 @@ export const PAY_LABELS = {
   free: 'No charge',
 }
 
-export const extensionsOf = booking => booking?.booking_extensions || []
 export const extraMinutes = booking => extensionsOf(booking).reduce((sum, item) => sum + Number(item.minutes || 0), 0)
-// The extra time still to be paid by transfer (not the cash, free or received ones): what a reminder or To check names.
-export const owedExtraMinutes = booking => extensionsOf(booking).filter(item => item.pay_by === 'transfer' && !item.received_at)
-  .reduce((sum, item) => sum + Number(item.minutes || 0), 0)
 // Whether "Remove" can undo this extra time: not once its money came in (cash, a received transfer, a bill paid or sent), and only on a session that went ahead.
 export function canRemoveExtension(booking, extension) {
   if (!['confirmed', 'completed'].includes(booking?.booking_status) || extension.received_at || extension.pay_by === 'cash') return false

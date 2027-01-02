@@ -9,6 +9,7 @@ export const SORTS = [
 ]
 // Other words a page is found by, for when its name does not come to mind.
 const ALSO = {
+  '/admin/settings/talk-to-claude': 'ai assistant voice speak microphone connect disconnect',
   '/admin/visitors': 'statistics stats looked wanted times', '/admin/waitlist': 'waiting list', '/admin/schedule': 'holiday day off time away block time opening schedule',
   '/admin/settings/link': 'share website address', '/admin/settings/family-alerts': 'wife telegram', '/admin/income': 'money earnings paid overdue tax busiest',
   '/admin/gifts': 'gift card present', '/admin/settings/services': 'treatments massage cost lengths', '/admin/settings/areas': 'postcodes congestion charge minimum',

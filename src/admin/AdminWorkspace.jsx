@@ -32,6 +32,7 @@ const ReceiptSettings = lazy(() => import('./SettingsReceipts.jsx'))
 const RulesSettings = lazy(() => import('./SettingsRules.jsx'))
 const WelcomeSettings = lazy(() => import('./SettingsWelcome.jsx'))
 const WhatsAppSettings = lazy(() => import('./SettingsWhatsApp.jsx'))
+const TalkToClaudeSettings = lazy(() => import('./SettingsTalkToClaude.jsx'))
 const BookWithAiSettings = lazy(() => import('./SettingsBookWithAi.jsx'))
 const ShareLink = lazy(() => import('./ShareLink.jsx'))
 const Income = lazy(() => import('./Income.jsx'))
@@ -53,7 +54,7 @@ const GiftVouchers = lazy(() => import('./GiftVouchers.jsx'))
 
 // The More menu, grouped by what she is doing. Each pair is a route and the words on the link.
 const MORE_GROUPS = [
-  ['Every day', [['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts']]],
+  ['Every day', [['/admin/settings/talk-to-claude', 'Talk to Claude'], ['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts']]],
   ['Money', [['/admin/income', 'Income'], ['/admin/gifts', 'Gift vouchers']]],
   ['What you offer', [['/admin/settings/services', 'Services and prices'], ['/admin/settings/extras', 'Extras'], ['/admin/settings/areas', 'Areas and travel fees']]],
   ['Payments and rules', [['/admin/settings/bank', 'Bank transfer details'], ['/admin/settings/receipts', 'Receipt details'], ['/admin/settings/rules', 'Booking rules']]],
@@ -262,6 +263,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/rules' && <RulesSettings />}
       {surface === '/admin/settings/welcome' && <WelcomeSettings />}
       {surface === '/admin/settings/whatsapp' && <WhatsAppSettings />}
+      {surface === '/admin/settings/talk-to-claude' && <TalkToClaudeSettings openBooking={openBooking} />}
       {surface === '/admin/settings/book-with-ai' && <BookWithAiSettings />}
       {surface === '/admin/settings/link' && <ShareLink />}
       {surface === '/admin/income' && <Income openBooking={openBooking} openDay={day => navigate(`/admin?date=${day}`)} openHours={openDayHours} />}
