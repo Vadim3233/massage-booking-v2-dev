@@ -40,6 +40,7 @@ const ReviewSettings = lazy(() => import('./SettingsReviews.jsx'))
 const HelpPage = lazy(() => import('./HelpPage.jsx'))
 const GoogleCalendarSettings = lazy(() => import('./SettingsGoogleCalendar.jsx'))
 const FamilyAlertsSettings = lazy(() => import('./SettingsFamilyAlerts.jsx'))
+const SignInSettings = lazy(() => import('./SettingsSignIn.jsx'))
 const LookSettings = lazy(() => import('./SettingsLook.jsx'))
 const Waitlist = lazy(() => import('./Waitlist.jsx'))
 const Visitors = lazy(() => import('./Visitors.jsx'))
@@ -57,6 +58,7 @@ const MORE_GROUPS = [
   ['What you offer', [['/admin/settings/services', 'Services and prices'], ['/admin/settings/extras', 'Extras'], ['/admin/settings/areas', 'Areas and travel fees']]],
   ['Payments and rules', [['/admin/settings/bank', 'Bank transfer details'], ['/admin/settings/receipts', 'Receipt details'], ['/admin/settings/rules', 'Booking rules']]],
   ['What clients read', [['/admin/settings/welcome', 'Welcome message'], ['/admin/settings/whatsapp', 'WhatsApp button'], ['/admin/settings/book-with-ai', 'Book with AI'], ['/admin/settings/share-message', 'Share message'], ['/admin/settings/google-reviews', 'Google reviews']]],
+  ['Safety', [['/admin/settings/sign-in', 'Two-step sign-in']]],
   ['The app', [['/admin/settings/look', 'Light and dark']]],
   ['Help', [['/admin/help', 'Help: how the app works']]],
 ]
@@ -267,6 +269,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/share-message' && <ShareMessageSettings />}
       {surface === '/admin/settings/google-reviews' && <ReviewSettings />}
       {surface === '/admin/help' && <HelpPage />}
+      {surface === '/admin/settings/sign-in' && <SignInSettings />}
       {surface === '/admin/settings/google-calendar' && <GoogleCalendarSettings />}
       {surface === '/admin/settings/family-alerts' && <FamilyAlertsSettings />}
       {surface === '/admin/settings/look' && <LookSettings />}

@@ -695,6 +695,24 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR #37, PR #84 (scripts in `scripts/`).
 - **For a general app:** a managed backup instead of a PC script.
 
+### Alarms on Vadim's phone
+- **What it does:** Tells Vadim on Telegram (or by email if Telegram is down) when a page breaks on a client's phone, when a message is given up on after 5 tries, when Google Calendar disconnects, or when an automatic job keeps failing. A public health page (`/api/health`) lets a free outside checker ring him within minutes if the app, or its message sender, stops.
+- **Why:** The live audit of 27 Dec 2026 found all of these failed in silence.
+- **Built in:** PR #184, migration `20270109100000_alarms_and_two_step.sql`, ADR-131.
+- **For a general therapist app:** where alarms go (Telegram, email) becomes a setting; the health page works as it is.
+
+### Two-step sign-in for the Admin
+- **What it does:** More › Two-step sign-in: as well as the password, signing in asks for a 6-digit code from a phone app. A spare phone can be added. New Admin passwords need 12 characters.
+- **Why:** A password alone opened every client's name, address and health answers.
+- **Built in:** PR #184, same migration, ADR-131. Checked in the database, not only on the screen.
+- **For a general therapist app:** required for every therapist, not a choice.
+
+### Test copy
+- **What it does:** Each update's preview link uses a separate database with made-up clients, with a yellow TEST COPY strip on every page.
+- **Why:** Previews used to share the live database, so a test booking was a real one.
+- **Built in:** PR #184, `docs/TEST_COPY.md`, ADR-131.
+- **For a general therapist app:** set this up on day one, before the first real client.
+
 ### Site check every half hour
 - **What it does:** A GitHub check confirms every half hour that the live site and database answer.
 - **Built in:** PR #38 (`.github/workflows/site-check.yml`).

@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import { createDispatcher, readConfig } from '../server/notifications.js'
 import { createFamilySender } from '../server/familyAlerts.js'
+import { createSystemAlertSender } from '../server/systemAlerts.js'
 import { planWeeklySummary } from '../server/weeklySummary.js'
 import { calendarConfigured, createCalendarSync, readCalendarConfig } from '../server/calendarSync.js'
 
@@ -59,6 +60,11 @@ export async function handle(request, response, { env = process.env, createServi
     const summary = { ...(await sendAll(createDispatcher({ client, config, fetchImpl }))), repeats, reminders, dayBefore, healthCleared, nextPayments, reviews, weekly, gifts, ...(calendar ? { calendar: await calendar } : {}) }
     // The family alerts go out with the clients' bot, once it is set up. A problem with them never stops the rest.
     if (config.telegramClient.token) summary.family = await createFamilySender({ client, token: config.telegramClient.token, fetchImpl }).run().catch(() => ({ failed: true }))
+    // The alarms about the app itself, then the heartbeat: this run finished, and these jobs did not work. The health page goes red when the
+    // heartbeat stops (ADR-131). Until the database update is applied both do nothing.
+    const failing = ['repeats', 'reminders', 'dayBefore', 'healthCleared', 'nextPayments', 'reviews', 'weekly', 'gifts', 'calendar', 'family'].filter(job => summary[job]?.failed === true)
+    await createSystemAlertSender({ client, config, fetchImpl }).run().catch(() => {})
+    await Promise.resolve(client.rpc('record_sender_run', { p_failed: failing })).catch(() => {})
     response.statusCode = 200
     response.setHeader('content-type', 'application/json')
     response.end(JSON.stringify(summary))

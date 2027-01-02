@@ -1,8 +1,10 @@
 import { Component } from 'react'
+import { reportCrash } from './reportCrash.js'
 
 export default class ErrorBoundary extends Component {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(error) { reportCrash(error) }
   render() {
     if (this.state.failed) {
       const admin = /^\/admin(?:\/|$)/.test(window.location.pathname)

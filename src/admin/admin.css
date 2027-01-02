@@ -1216,3 +1216,12 @@
 .admin-new-booking-buttons button { flex: 1; min-height: 48px; border: 1.5px solid var(--pick-line); border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 600 16px/1.2 var(--font-ui); cursor: pointer; }
 .admin-new-booking-buttons button.is-open { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .admin-new-booking-buttons button:focus-visible { outline: 3px solid var(--needs-badge); outline-offset: 2px; }
+
+/* More › Two-step sign-in (ADR-131) */
+.two-step-list { list-style: none; margin: 12px 0; padding: 0; }
+.two-step-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.two-step-setup ol { margin: 0; padding-left: 22px; }
+.two-step-setup li { margin: 0 0 16px; }
+/* White by night too: a phone cannot scan a black code on dark blue. */
+.two-step-setup img { display: block; margin: 12px 0; padding: 10px; border-radius: var(--radius-lg); background: var(--on-alert); }
+.two-step-setup code { overflow-wrap: anywhere; user-select: all; }

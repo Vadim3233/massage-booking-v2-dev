@@ -15,6 +15,7 @@ const ALSO = {
   '/admin/settings/bank': 'wise account payment sort code', '/admin/settings/receipts': 'insurance invoice pdf', '/admin/settings/rules': 'cancellation notice late fee',
   '/admin/settings/welcome': 'about me', '/admin/settings/whatsapp': 'whats app phone number message me', '/admin/settings/book-with-ai': 'claude chatgpt assistant', '/admin/settings/share-message': 'text wording whats app',
   '/admin/settings/google-reviews': 'stars rating', '/admin/help': 'questions faq how to',
+  '/admin/settings/sign-in': 'password security code 2fa login authenticator',
   '/admin/settings/look': 'night mode theme colours appearance phone',
 }
 const EMPTY = { sort: 'groups', own: [], opened: {} }

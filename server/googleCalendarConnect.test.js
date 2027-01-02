@@ -4,6 +4,8 @@ import { handleGoogleCalendar, makeState, readState, SCOPES } from './googleCale
 const env = { GOOGLE_CLIENT_ID: 'client-id', GOOGLE_CLIENT_SECRET: 'CLIENT-SECRET', APP_BASE_URL: 'https://booking.example.com/', SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'SERVICE-KEY' }
 const NOW = 1_800_000_000_000
 const users = { 'admin-jwt': { id: 'admin-1' }, 'client-jwt': { id: 'client-1' }, 'guest-jwt': { id: 'admin-1', is_anonymous: true } }
+const levelJwt = aal => `x.${Buffer.from(JSON.stringify({ aal })).toString('base64url')}.y`
+for (const aal of ['aal1', 'aal2']) users[levelJwt(aal)] = { id: 'admin-1', factors: [{ status: 'verified' }] }
 const idToken = `x.${Buffer.from(JSON.stringify({ email: 'owner@gmail.example' })).toString('base64url')}.y`
 
 function fakeDatabase({ calendarId = null, refreshToken = 'OLD-REFRESH' } = {}) {
@@ -56,6 +58,13 @@ describe('starting the Google sign-in', () => {
   it('is only for the Admin, signed in properly', async () => {
     for (const headers of [{}, { authorization: 'Bearer client-jwt' }, { authorization: 'Bearer guest-jwt' }, { authorization: 'Bearer nonsense' }]) {
       expect((await call({ url: '/api/google-calendar?action=start', headers })).statusCode).toBe(401)
+    }
+  })
+  it('needs the code as well once two-step sign-in is on, to connect and to disconnect', async () => {
+    for (const [method, action] of [['GET', 'start'], ['POST', 'disconnect']]) {
+      const ask = aal => call({ method, url: `/api/google-calendar?action=${action}`, headers: { authorization: `Bearer ${levelJwt(aal)}` } })
+      expect((await ask('aal1')).statusCode).toBe(401)
+      expect((await ask('aal2')).statusCode).toBe(200)
     }
   })
   it('sends the Admin to Google for a lasting sign-in to its own calendar only, with a signed state tied to a cookie', async () => {
