@@ -49,6 +49,10 @@ function back(response, result) {
   response.end()
 }
 
+function claimsOf(token) {
+  try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')) || {} } catch { return {} }
+}
+
 // The caller must be the Admin, signed in properly (not as a guest).
 async function adminFrom(request, client) {
   const token = String(request.headers.authorization || '').replace(/^Bearer\s+/i, '')
@@ -56,6 +60,10 @@ async function adminFrom(request, client) {
   const { data, error } = await client.auth.getUser(token)
   const user = data?.user
   if (error || !user || user.is_anonymous) return null
+  // With two-step sign-in on, the password alone is not enough here either (ADR-131). The token was checked just above, so it can be read.
+  if ((user.factors || []).some(factor => factor.status === 'verified') && claimsOf(token).aal !== 'aal2') return null
+  // An assistant signed in as him (its token names it) is not the Admin (ADR-137).
+  if (claimsOf(token).client_id) return null
   const { data: row } = await client.from('admin_users').select('user_id').eq('user_id', user.id).maybeSingle()
   return row ? user : null
 }

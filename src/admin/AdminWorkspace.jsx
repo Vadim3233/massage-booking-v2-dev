@@ -32,6 +32,7 @@ const ReceiptSettings = lazy(() => import('./SettingsReceipts.jsx'))
 const RulesSettings = lazy(() => import('./SettingsRules.jsx'))
 const WelcomeSettings = lazy(() => import('./SettingsWelcome.jsx'))
 const WhatsAppSettings = lazy(() => import('./SettingsWhatsApp.jsx'))
+const TalkToClaudeSettings = lazy(() => import('./SettingsTalkToClaude.jsx'))
 const BookWithAiSettings = lazy(() => import('./SettingsBookWithAi.jsx'))
 const ShareLink = lazy(() => import('./ShareLink.jsx'))
 const Income = lazy(() => import('./Income.jsx'))
@@ -40,6 +41,7 @@ const ReviewSettings = lazy(() => import('./SettingsReviews.jsx'))
 const HelpPage = lazy(() => import('./HelpPage.jsx'))
 const GoogleCalendarSettings = lazy(() => import('./SettingsGoogleCalendar.jsx'))
 const FamilyAlertsSettings = lazy(() => import('./SettingsFamilyAlerts.jsx'))
+const SignInSettings = lazy(() => import('./SettingsSignIn.jsx'))
 const LookSettings = lazy(() => import('./SettingsLook.jsx'))
 const Waitlist = lazy(() => import('./Waitlist.jsx'))
 const Visitors = lazy(() => import('./Visitors.jsx'))
@@ -52,11 +54,12 @@ const GiftVouchers = lazy(() => import('./GiftVouchers.jsx'))
 
 // The More menu, grouped by what she is doing. Each pair is a route and the words on the link.
 const MORE_GROUPS = [
-  ['Every day', [['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts']]],
+  ['Every day', [['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts'], ['/admin/settings/talk-to-claude', 'Talk to Claude']]],
   ['Money', [['/admin/income', 'Income'], ['/admin/gifts', 'Gift vouchers']]],
   ['What you offer', [['/admin/settings/services', 'Services and prices'], ['/admin/settings/extras', 'Extras'], ['/admin/settings/areas', 'Areas and travel fees']]],
   ['Payments and rules', [['/admin/settings/bank', 'Bank transfer details'], ['/admin/settings/receipts', 'Receipt details'], ['/admin/settings/rules', 'Booking rules']]],
   ['What clients read', [['/admin/settings/welcome', 'Welcome message'], ['/admin/settings/whatsapp', 'WhatsApp button'], ['/admin/settings/book-with-ai', 'Book with AI'], ['/admin/settings/share-message', 'Share message'], ['/admin/settings/google-reviews', 'Google reviews']]],
+  ['Safety', [['/admin/settings/sign-in', 'Two-step sign-in']]],
   ['The app', [['/admin/settings/look', 'Light and dark']]],
   ['Help', [['/admin/help', 'Help: how the app works']]],
 ]
@@ -260,6 +263,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/rules' && <RulesSettings />}
       {surface === '/admin/settings/welcome' && <WelcomeSettings />}
       {surface === '/admin/settings/whatsapp' && <WhatsAppSettings />}
+      {surface === '/admin/settings/talk-to-claude' && <TalkToClaudeSettings openBooking={openBooking} />}
       {surface === '/admin/settings/book-with-ai' && <BookWithAiSettings />}
       {surface === '/admin/settings/link' && <ShareLink />}
       {surface === '/admin/income' && <Income openBooking={openBooking} openDay={day => navigate(`/admin?date=${day}`)} openHours={openDayHours} />}
@@ -267,6 +271,7 @@ export default function AdminWorkspace({ signOut, ownerId }) {
       {surface === '/admin/settings/share-message' && <ShareMessageSettings />}
       {surface === '/admin/settings/google-reviews' && <ReviewSettings />}
       {surface === '/admin/help' && <HelpPage />}
+      {surface === '/admin/settings/sign-in' && <SignInSettings />}
       {surface === '/admin/settings/google-calendar' && <GoogleCalendarSettings />}
       {surface === '/admin/settings/family-alerts' && <FamilyAlertsSettings />}
       {surface === '/admin/settings/look' && <LookSettings />}

@@ -1,4 +1,4 @@
-import { clock } from './scheduleApi.js'
+import { time as clock } from './calendarPresentation.js'
 
 // Quick hours (ADR-112): a day's hours changed with two drop-downs from Hours only, saved through the same command as the Edit hours grid
 // (admin_save_day_grid), so the database still refuses what a booking needs. The half hours the grid locks (a booking, its travel, named blocked

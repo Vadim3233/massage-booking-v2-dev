@@ -3,7 +3,7 @@ import { assistantDestination } from './aiConnector.js'
 
 describe('where an assistant sends the client back to', () => {
   it('knows Claude and ChatGPT by their own addresses', () => {
-    expect(assistantDestination('https://claude.ai/api/mcp/auth_callback')).toEqual({ host: 'claude.ai', known: true, label: 'Claude (claude.ai)' })
+    expect(assistantDestination('https://claude.ai/api/mcp/auth_callback')).toEqual({ host: 'claude.ai', known: true, name: 'Claude', label: 'Claude (claude.ai)' })
     expect(assistantDestination('https://chatgpt.com/connector_platform_oauth_redirect')).toMatchObject({ known: true, label: 'ChatGPT (chatgpt.com)' })
   })
   it('accepts an assistant on the client\'s own computer', () => {

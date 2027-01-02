@@ -134,3 +134,6 @@ dialog::backdrop { transition: background-color var(--dur) var(--ease), overlay 
   .skeleton { animation: none; }
   dialog, dialog::backdrop { transition: none; }
 }
+
+/* The test copy says so at the top of every page (ADR-131). Never built into the live app. */
+.test-copy-banner { margin: 0; padding: 8px 16px; background: var(--needs-badge); color: var(--on-action); font-weight: 700; font-size: 14px; text-align: center; }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import CodeStep from './CodeStep.jsx'
+import { ADMIN_PASSWORD_LENGTH, twoStep } from './twoStep.js'
 import './admin.css'
 import { recoverySession } from './recoverySession.js'
 
@@ -13,7 +15,9 @@ export default function ResetPassword({ linkError }) {
     async function check() {
       try {
         const valid = !linkError && await recoverySession()
-        if (live) setState(valid ? 'ready' : 'invalid')
+        // With two-step sign-in on, the emailed link alone cannot change the password: the code is asked for first.
+        const next = !valid ? 'invalid' : await twoStep.codeNeeded() ? 'code' : 'ready'
+        if (live) setState(next)
       } catch { if (live) setState('invalid') }
     }
     // Defer Auth calls until the SDK has released its auth-event lock.
@@ -36,7 +40,7 @@ export default function ResetPassword({ linkError }) {
     const values = new FormData(form)
     const password = values.get('password')
     if (password !== values.get('confirm')) { setError('Passwords do not match.'); return }
-    if (password.length < 6) { setError('Use at least 6 characters.'); return }
+    if (password.length < ADMIN_PASSWORD_LENGTH) { setError(`Use at least ${ADMIN_PASSWORD_LENGTH} characters.`); return }
     pending.current = true; setBusy(true); setError('')
     let changed = false
     try {
@@ -58,10 +62,11 @@ export default function ResetPassword({ linkError }) {
   return <main className="admin-shell"><section className="admin-login"><h1>Reset Admin password</h1>
     {state === 'checking' && <p role="status">Checking recovery link…</p>}
     {state === 'invalid' && <p role="alert">This reset link is invalid or expired. Please request a new one.</p>}
+    {state === 'code' && <CodeStep title="First, your code" onDone={() => setState('ready')} onCancel={() => { void finish().catch(() => setError('Could not sign out. Check your connection and try again.')) }} />}
     {state === 'ready' && <form onSubmit={submit}>
-      <label>New password<input name="password" type="password" autoComplete="new-password" minLength={6} required disabled={busy} /></label>
-      <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" minLength={6} required disabled={busy} /></label>
-      <p>Use at least 6 characters.</p><button disabled={busy}>{busy ? 'Changing password…' : 'Change password'}</button>
+      <label>New password<input name="password" type="password" autoComplete="new-password" minLength={ADMIN_PASSWORD_LENGTH} required disabled={busy} /></label>
+      <label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" minLength={ADMIN_PASSWORD_LENGTH} required disabled={busy} /></label>
+      <p>Use at least {ADMIN_PASSWORD_LENGTH} characters. Three or four random words are strong and easy to remember. Don&apos;t use a password you have anywhere else.</p><button disabled={busy}>{busy ? 'Changing password…' : 'Change password'}</button>
     </form>}
     {state === 'changed' && <><p role="status">Password changed. Sign out to continue to sign in.</p><button disabled={busy} onClick={retrySignOut}>Retry sign out</button></>}
     {error && <p role="alert">{error}</p>}

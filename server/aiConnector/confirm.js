@@ -93,3 +93,35 @@ export function cardAnswer(inputResponses) {
   if (!response) return null
   return response.action === 'accept' && response.content?.confirm === true ? 'yes' : 'no'
 }
+
+// A tool's answer that is a question for the person (a confirmation card), not a result: see answer() in mcp.js.
+export const INPUT_REQUIRED = Symbol('input required')
+
+// The yes before a change. Returns { go: true, code } when the person said yes, or { stop } with what to answer instead: a card for their app,
+// a preview with a confirmation code for the assistant, or "nothing changed" when they said no. `who` is how the assistant is told about them.
+export function createAsking({ confirmer, unavailable, problem: Problem = Error, who = 'the client', changed = 'The fee or price has changed' }) {
+  const They = who[0].toUpperCase() + who.slice(1)
+  return function confirmation(tool, details, amount, ctx, { message, yes, preview }) {
+    if (!confirmer.available) throw new Problem(unavailable)
+    const fresh = note => ({ stop: {
+      needs_confirmation: true, done: false, ...(note ? { note } : {}), preview,
+      confirmation_code: confirmer.sign(tool, details, amount), expires_in_minutes: CONFIRM_MINUTES,
+      next: `Nothing has changed yet. Show ${who} this preview in your own words and ask for a clear yes. Only then call ${tool} again with the same details and this confirmation_code.`,
+    } })
+    if (ctx.card) {
+      const answer = cardAnswer(ctx.inputResponses)
+      const saidNo = { stop: { done: false, note: `${They} said no on the card. Nothing was changed.` } }
+      // A no always stands. A yes counts only with the card's own state, for these exact details and amount; otherwise the card is shown again.
+      if (answer === 'no') return saidNo
+      if (answer === 'yes' && confirmer.check(ctx.requestState, tool, details, amount, 'card') === 'ok') return { go: true, code: ctx.requestState }
+      return { stop: { [INPUT_REQUIRED]: { inputRequests: cardRequest(message, yes), requestState: confirmer.sign(tool, details, amount, 'card') } } }
+    }
+    const code = details.confirmation_code
+    if (!code) return fresh()
+    const state = confirmer.check(code, tool, details, amount)
+    if (state === 'ok') return { go: true, code }
+    if (state === 'expired') return fresh(`That confirmation code has expired. Here is a fresh preview: show it to ${who} again.`)
+    if (state === 'changed') return fresh(`${changed} since the last preview. Show ${who} this new preview and ask again.`)
+    throw new Problem(`That confirmation code is not for this change. Call ${tool} again without a confirmation_code for a fresh preview.`)
+  }
+}

@@ -9,12 +9,14 @@ export const SORTS = [
 ]
 // Other words a page is found by, for when its name does not come to mind.
 const ALSO = {
+  '/admin/settings/talk-to-claude': 'ai assistant voice speak microphone connect disconnect',
   '/admin/visitors': 'statistics stats looked wanted times', '/admin/waitlist': 'waiting list', '/admin/schedule': 'holiday day off time away block time opening schedule',
   '/admin/settings/link': 'share website address', '/admin/settings/family-alerts': 'wife telegram', '/admin/income': 'money earnings paid overdue tax busiest',
   '/admin/gifts': 'gift card present', '/admin/settings/services': 'treatments massage cost lengths', '/admin/settings/areas': 'postcodes congestion charge minimum',
   '/admin/settings/bank': 'wise account payment sort code', '/admin/settings/receipts': 'insurance invoice pdf', '/admin/settings/rules': 'cancellation notice late fee',
   '/admin/settings/welcome': 'about me', '/admin/settings/whatsapp': 'whats app phone number message me', '/admin/settings/book-with-ai': 'claude chatgpt assistant', '/admin/settings/share-message': 'text wording whats app',
   '/admin/settings/google-reviews': 'stars rating', '/admin/help': 'questions faq how to',
+  '/admin/settings/sign-in': 'password security code 2fa login authenticator',
   '/admin/settings/look': 'night mode theme colours appearance phone',
 }
 const EMPTY = { sort: 'groups', own: [], opened: {} }

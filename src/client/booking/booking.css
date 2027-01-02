@@ -694,3 +694,9 @@
 @keyframes come-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes leave { to { opacity: 0; } }
 @keyframes nudge { 25% { transform: translateX(-6px); } 60% { transform: translateX(5px); } }
+
+/* The code from the phone, on the page that connects Claude to the Admin: the same small form as on the Admin's own sign-in. */
+.consent-code form { display: grid; gap: 14px; }
+.consent-code :is(h2, p) { margin: 0; }
+.consent-code form > button:last-of-type { order: 1; }
+.consent-code form > .admin-forgot { order: 2; border: 0; background: none; }

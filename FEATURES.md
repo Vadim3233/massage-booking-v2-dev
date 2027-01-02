@@ -695,6 +695,32 @@ These are the things that are written for Vadim today. In a general therapist ap
 - **Built in:** PR #37, PR #84 (scripts in `scripts/`).
 - **For a general app:** a managed backup instead of a PC script.
 
+### Alarms on Vadim's phone
+- **What it does:** Tells Vadim on Telegram (or by email if Telegram is down) when a page breaks on a client's phone, when a message is given up on after 5 tries, when Google Calendar disconnects, or when an automatic job keeps failing. A public health page (`/api/health`) lets a free outside checker ring him within minutes if the app, or its message sender, stops.
+- **Why:** The live audit of 27 Dec 2026 found all of these failed in silence.
+- **Built in:** PR #184, migration `20270109100000_alarms_and_two_step.sql`, ADR-131.
+- **For a general therapist app:** where alarms go (Telegram, email) becomes a setting; the health page works as it is.
+
+### Talk to Claude: the diary run by voice
+- **What it does:** Vadim connects his own Claude once and then says what he wants: "book Anna for 60 minutes on 12 January at 5", "off on Tuesday from 3", "who owes me?". It books (also new clients), changes and cancels, takes time off (hours, holidays, separate days), opens time again, changes one day's hours, makes special-price offers, and tells him his day, free times, income and who owes. It shows every change first and waits for his yes. What he leaves out comes from the client's last booking.
+- **Security:** two-step sign-in is required; only one Claude, which he allowed, gets in; it can do only a fixed list of things; 20 changes a day; ends after 30 days unused; everything it changed is listed in More › Talk to Claude, with Disconnect; Telegram warnings.
+- **Also:** time off and days off now go to his Google Calendar too, wherever they are made.
+- **Why:** clients text him while he works; telling Claude is quicker than filling in the booking form.
+- **Built in:** migration `20270110100000_talk_to_claude.sql`, `server/aiConnector/adminTools.js`, `src/admin/SettingsTalkToClaude.jsx`, ADR-137.
+- **For a general therapist app:** one connection per therapist, and the limits (20 a day, 30 days) as settings.
+
+### Two-step sign-in for the Admin
+- **What it does:** More › Two-step sign-in: as well as the password, signing in asks for a 6-digit code from a phone app. A spare phone can be added. New Admin passwords need 12 characters.
+- **Why:** A password alone opened every client's name, address and health answers.
+- **Built in:** PR #184, same migration, ADR-131. Checked in the database, not only on the screen.
+- **For a general therapist app:** required for every therapist, not a choice.
+
+### Test copy
+- **What it does:** Each update's preview link uses a separate database with made-up clients, with a yellow TEST COPY strip on every page.
+- **Why:** Previews used to share the live database, so a test booking was a real one.
+- **Built in:** PR #184, `docs/TEST_COPY.md`, ADR-131.
+- **For a general therapist app:** set this up on day one, before the first real client.
+
 ### Site check every half hour
 - **What it does:** A GitHub check confirms every half hour that the live site and database answer.
 - **Built in:** PR #38 (`.github/workflows/site-check.yml`).

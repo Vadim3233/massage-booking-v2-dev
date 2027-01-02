@@ -154,7 +154,7 @@ export function describeLine(row) {
   const amount = alert?.amount && row.event_type === 'alert' ? alert.amount : amountOf(row) || alert?.amount || ''
   return {
     what, kind, who, amount, changes, tags: tagsOf(row),
-    actor: row.actor, actorLabel: row.actor === 'client' && viaAi(row) ? 'Client · via AI' : WHO[row.actor] || 'Automatic',
+    actor: row.actor, actorLabel: viaAi(row) && row.actor === 'client' ? 'Client · via AI' : viaAi(row) && row.actor === 'admin' ? 'You · via Claude' : WHO[row.actor] || 'Automatic',
     note: row.note || (row.event_type === 'client.note_added' ? row.payload?.note : '') || '',
     before: row.event_type === 'booking.services_changed' && row.payload?.previous_sessions ? `Before: ${row.payload.previous_sessions}` : '',
     // Gold until read: something a client did that raised an alert. Quiet: what Vadim or the app did.
