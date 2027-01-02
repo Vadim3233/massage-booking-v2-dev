@@ -16,6 +16,9 @@
 
 :is(.booking-shell, .admin-shell) .btn--primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); box-shadow: var(--shadow-brand); }
 :is(.booking-shell, .admin-shell) .btn--primary:not(:disabled):hover { background: var(--primary-strong); border-color: var(--primary-strong); }
+.admin-shell .btn--primary { border-color: var(--action); background: var(--action); color: var(--on-action); box-shadow: none; }
+.admin-shell :is(.btn--primary, .admin-day-grid-save):disabled { border-color: var(--hold-bg); background: var(--hold-bg); color: var(--hold-ink); opacity: 1; }
+.admin-shell .btn--primary:not(:disabled):hover { border-color: var(--action-strong); background: var(--action-strong); }
 :is(.booking-shell, .admin-shell) .btn--lg { min-height: 56px; font-size: 17px; padding-inline: 22px; }
 :is(.booking-shell, .admin-shell) .btn--block { display: flex; width: 100%; }
 :is(.booking-shell, .admin-shell) .btn--quiet { border-color: transparent; background: transparent; padding-inline: 10px; }
@@ -56,6 +59,8 @@ input:where(:not([type=checkbox], [type=radio], [type=range], [type=file])), sel
 /* An example in an empty box must never look like something already filled in: lighter weight than typed text, and slanted on the client's pages. */
 :where(.booking-shell, .admin-shell) :where(input, select, textarea)::placeholder { color: var(--muted); opacity: 1; font-weight: 400; letter-spacing: normal; text-transform: none; }
 :where(.booking-shell) :where(input, textarea)::placeholder { font-style: italic; }
+/* The example goes away as soon as the box is tapped, not at the first letter (Vadim, 27 Dec 2026), and is back if the box is left empty. */
+:is(.booking-shell, .admin-shell) :is(input, textarea):focus::placeholder { color: transparent; }
 :where(.booking-shell, .admin-shell) :where(input[type=checkbox], input[type=radio]) { width: 24px; height: 24px; accent-color: var(--primary); flex-shrink: 0; }
 .admin-field, .field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); margin: 12px 0; }
 .field-hint, .admin-detail-hint { font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.45; }
@@ -131,4 +136,4 @@ dialog::backdrop { transition: background-color var(--dur) var(--ease), overlay 
 }
 
 /* The test copy says so at the top of every page (ADR-131). Never built into the live app. */
-.test-copy-banner { margin: 0; padding: 8px 16px; background: var(--needs-badge); color: var(--ink); font-weight: 700; font-size: 14px; text-align: center; }
+.test-copy-banner { margin: 0; padding: 8px 16px; background: var(--needs-badge); color: var(--on-action); font-weight: 700; font-size: 14px; text-align: center; }

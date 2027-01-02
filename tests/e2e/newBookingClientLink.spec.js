@@ -11,7 +11,7 @@ async function startWithClient(page) {
   await page.getByLabel('Email', { exact: true }).fill(f.email)
   await page.getByLabel('Password', { exact: true }).fill(f.password)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await page.getByRole('button', { name: '+ New booking', exact: true }).click()
+  await page.getByRole('button', { name: 'New booking', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'New booking', exact: true })).toBeVisible()
   await page.getByLabel('Find a client').fill(f.recipient.email)
   await page.getByRole('button', { name: new RegExp(f.recipient.first_name) }).click()

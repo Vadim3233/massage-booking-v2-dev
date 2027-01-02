@@ -51,7 +51,7 @@
 .admin-new-booking .anb-chip input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .anb-chip > span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 18px; border: 1.5px solid var(--tile-border); border-radius: var(--radius-pill); background: var(--surface); font-size: 15px; font-weight: 600; transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
 @media (hover: hover) { .anb-chip:hover > span { border-color: var(--primary); } }
-.anb-chip input:checked + span { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.anb-chip input:checked + span { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .anb-chip input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
 .anb-chip input:disabled + span { opacity: .45; }
 .anb-chip--length > span { flex-direction: column; gap: 0; min-width: 96px; min-height: 58px; padding: 6px 14px; border-radius: var(--radius); line-height: 1.25; }
@@ -70,7 +70,7 @@
 .anb-preferences summary span { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .anb-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
 .anb-chips button { min-height: 44px; border-radius: var(--radius-pill); font-size: 14px; }
-.anb-chips button[aria-pressed=true] { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.anb-chips button[aria-pressed=true] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .anb-repeat { margin-top: 18px; padding: 4px 14px 8px; border: 1.5px dashed var(--tile-border); border-radius: var(--radius); }
 .anb-repeat > legend { padding: 0 6px; }
 .anb-repeat .anb-radio { margin: 4px 0; border: 0; background: none; padding-inline: 0; }
@@ -118,7 +118,7 @@
 .anb-dates-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .anb-dates-dow { padding: 4px 0; color: var(--muted); font-size: 12px; font-weight: 600; text-align: center; }
 .admin-new-booking .anb-date { min-width: 0; min-height: 44px; padding: 0; border: 1.5px solid var(--tile-border); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 600 15px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
-.admin-new-booking .anb-date[aria-pressed=true] { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.admin-new-booking .anb-date[aria-pressed=true] { border-color: var(--action); background: var(--action); color: var(--on-action); }
 .admin-new-booking .anb-date:disabled { opacity: .35; }
 .admin-new-booking .anb-date--first:disabled { border-style: dashed; border-color: var(--primary); color: var(--primary); opacity: 1; }
 .admin-new-booking .anb-date:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

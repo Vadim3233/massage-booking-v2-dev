@@ -10,8 +10,13 @@ export async function chooseLength(page, minutes = 60, people = 1) {
   await length.click()
 }
 
-// The last page asks the one-tap health question before the appointment is reserved. Nothing applies here, so it is one tap on the button;
-// a client who answered before is asked only whether anything changed, and No is already chosen.
+// The last page asks the health question, then how to pay, before the appointment is reserved; nothing is chosen in advance. Nothing applies here, so
+// it is "None of these" (or No, for a client who answered before), then the bank transfer where there is a choice, then the button.
 export async function reserve(page) {
-  await page.getByRole('button', { name: /^(None of these apply, reserve|Reserve)$/ }).click()
+  await page.getByRole('button', { name: /^(None of these|No)$/ }).click()
+  const button = page.locator('.action-bar button')
+  await expect(button).toHaveText(/^(Choose how to pay|Reserve my appointment)$/)
+  const bank = page.getByRole('group', { name: 'How would you like to pay?' }).getByRole('button', { name: 'Bank transfer' })
+  if (await bank.isVisible()) await bank.click()
+  await page.getByRole('button', { name: 'Reserve my appointment', exact: true }).click()
 }

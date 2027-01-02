@@ -1,6 +1,6 @@
 # VadMassage booking app: lessons learned
 
-Last updated: 27 December 2026 (live audit: alarms, two-step sign-in, test copy).
+Last updated: 2 January 2027 (live audit: alarms, two-step sign-in, test copy).
 
 `FEATURES.md` says **what** the app does. This file says **what went wrong** while building it, **why**, and the **rule** that stops it happening again. It is written for Vadim's separate therapist app: before building a feature there, read the lessons for that area here, so the new app starts with the fix instead of the bug.
 
@@ -166,7 +166,8 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **What went wrong:** the same box repeated, more copies each time something on the page changed.
 - **Why:** three parts of the page shared the same internal name (React "key"), which confuses React.
 - **Rule:** parts side by side on a page each get their own key. An automatic test now checks every screen for this.
-- **Where:** PR #134.
+- **Seen again:** the booking page's times (27 Dec 2026, in the preview only): the second part with the same name was in another file, where the test does not look. So the times have a name of their own ("times-" and the date), and any part handed in from another file needs one too.
+- **Where:** PR #134, PR #182.
 
 ### Clients could not find the cash option
 - **What went wrong:** a client said there was no way to pay cash. There was, as a small link far below the bank details.
@@ -212,6 +213,12 @@ If you read nothing else, read these. Each one comes from a real bug below.
 - **Why:** names were only used when typed again on the preferences step.
 - **Rule:** never ask for, or hide, something the client has already told us.
 - **Where:** PR #179.
+
+### A full details page said "Please fill in everything"
+- **What went wrong:** on 28 December 2026 Vadim signed in on his phone with an account that had never booked. Every box on "Your details" was filled in, but Continue only said "Please fill in everything that is not marked optional". Also, a new client typing a phone number had the box locked after the first digit, until they pressed "Edit my details".
+- **Why:** the account had no name yet, so loading its saved details failed. The email on the screen came from the sign-in, but the booking's own copy of it was still empty, and that copy was the one checked. The lock looked at what was in the boxes, not at what was saved on the account.
+- **Rule:** check the same value the person sees. A message about something missing names the box. Lock a box only for what is really saved, never for what is being typed. A new account with nothing saved is normal, not an error. Test typing key by key, not only pasting.
+- **Where:** PR #185.
 
 ## 5. Database changes and going live
 

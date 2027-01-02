@@ -1,5 +1,5 @@
 import HealthCheck from '../booking/components/HealthCheck.jsx'
-import { HEALTH_WAIT, healthOutcome, healthPayload, healthProblem, newHealthAnswer } from '../booking/healthCheck.js'
+import { HEALTH_WAIT, healthPayload, healthProblem, newHealthAnswer } from '../booking/healthCheck.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { dayParts } from '../booking/dateStrip.js'
 import Icon from '../../ui/icons.jsx'
@@ -210,11 +210,10 @@ function HealthQuestion({ booking, api, id, done }) {
     try { await api.answerHealth(id, healthPayload(form, answer, names.length)); done() } catch (failure) { setError(failure.message) }
     setBusy(false)
   }
-  const outcome = healthOutcome(form, answer)
   return <section className="panel account-health">
-    <HealthCheck form={form} names={names} answer={answer} change={next => { setAnswer(next); setError('') }} hint="Tap only if one applies, then save." />
+    <HealthCheck form={form} names={names} answer={answer} change={next => { setAnswer(next); setError('') }} hint="Tap all that apply, or “None of these”, then save." />
     {error && <p role="alert" className="error">{error}</p>}
-    <button className="btn--primary btn--block" disabled={busy} onClick={save}>{busy ? 'Saving…' : outcome === 'none' ? 'None of these apply' : 'Save my answer'}</button>
+    <button className="btn--primary btn--block" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save my answer'}</button>
   </section>
 }
 

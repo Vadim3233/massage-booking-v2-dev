@@ -255,7 +255,7 @@ test('the details button is never greyed out: what is missing is said in words',
   for (const label of ['First name', 'Last name', 'Contact number', 'Address']) await page.getByLabel(label, { exact: true }).fill(' ')
   await page.getByLabel('Email address', { exact: true }).fill('spaces@example.test')
   await next.click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Please fill in everything that is not marked optional.' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Please fill in: first name, last name, contact number, address.' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Your details', exact: true })).toBeVisible()
   const draft = await readDraft(page)
   await fixture.trackUser(draft.ownerUserId)

@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book a massage · VadMassage</title>
     <meta name="description" content="Book a personal massage at your place with Vad. Choose your area, treatment and time online." />
-    <meta name="theme-color" content="#faf8f5" />
+    <meta name="theme-color" content="#fdfcfa" />
+    <meta name="theme-color" content="#22303f" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -17,6 +18,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet" />
     <script>
+      // Light or dark, set before the page is drawn so nothing flashes: class "dark" switches the night colours on (src/index.css). It follows the phone
+      // or computer, also while the page is open. The Admin can choose to stay light or dark on this device (src/admin/look.js, ADR-134).
+      (function () {
+        var root = document.documentElement, night = matchMedia('(prefers-color-scheme: dark)'), admin = /^\/admin(\/|$)/.test(location.pathname), look = null
+        function read() { try { look = localStorage.getItem('vad-admin-look') } catch { look = null } }
+        function paint() {
+          var dark = admin && (look === 'light' || look === 'dark') ? look === 'dark' : night.matches
+          root.classList.toggle('dark', dark)
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) { tag.content = dark ? '#22303f' : '#fdfcfa' })
+        }
+        read(); paint()
+        if (night.addEventListener) night.addEventListener('change', paint); else night.addListener(paint)
+        addEventListener('vad-look', function (event) { look = event.detail; paint() })
+        addEventListener('storage', function (event) { if (event.key === 'vad-admin-look' || event.key === null) { read(); paint() } })
+      })();
+      // The client pages move slower and softer than the Admin (src/index.css). Marked here, before the page is drawn. The colours are the same for both.
+      if (!/^\/admin(\/|$)/.test(location.pathname)) document.documentElement.classList.add('client');
       // A password reset email sent before the reset page existed opens the booking page or Your bookings, with the link's secret after the #.
       // Send it, unread, to the page that asks for the new password. The Admin has its own reset page and is left alone.
       (function () {

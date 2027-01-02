@@ -1,47 +1,60 @@
 /* The colours, type, shape and depth of the whole app, in one place. Every screen, the booking pages and the Admin alike, reads these, so a value
    changed here changes everywhere. src/theme.test.js checks that the text and interface colours below keep their contrast.
 
-   The look: warm ivory and white do most of the work, slate blue is the one interactive colour, midnight navy carries the headings, and sage,
-   powder blue and terracotta appear only where they mean something (settled, the brand's own tint, cancelled or to be careful with). */
+   The look (owner's choice, 27 and 28 December 2026): blue, one design in two lightings for the booking pages (ADR-129) and the Admin (ADR-132), following the
+   phone. Between day and night only the page, the words and the quiet greys change; the main button and what each colour means stay the same. Gold is
+   only for the signature, the gift card, the star and the congestion tag. Green, yellow and rose appear only where they mean something (settled,
+   waiting, overdue). No brown anywhere: Vadim does not like it. */
 :root {
-  /* Text. Navy for what matters, two quieter slates for the rest; each reads at 4.5:1 or better on ivory, white, cream and powder blue. */
-  --ink: #142f46;
-  --ink-soft: #435467;
-  --muted: #636d78;
+  /* Text. Navy for what matters, two quieter slates for the rest; each reads at 4.5:1 or better on every ground below. */
+  --ink: #16233a;
+  --ink-soft: #46526a;
+  --muted: #5f6b7d;
 
-  /* Page and surfaces. Ivory is the page, white the cards, cream the quiet areas, powder blue the brand's own tint. */
-  --paper: #faf8f5;
-  --paper-clear: rgb(250 248 245 / 0);
+  /* Page and surfaces. A warm white is the page, white the cards, --cream (now a pale blue-grey) the quiet areas, --primary-soft the brand's own tint. */
+  --paper: #fdfcfa;
+  --paper-clear: rgb(253 252 250 / 0);
+  --page-top: #fdfcfa;
   --surface: #ffffff;
-  --cream: #f4ede3;
+  --cream: #eef2f7;
 
-  /* Lines. Hairlines and tile borders are decoration; a field or anything tapped without another outline uses --control-border, 3:1 on ivory. */
-  --hairline: #e6e3df;
-  --line: #ddd8d1;
-  --line-strong: #c8c2b9;
-  --tile-border: #d3cec6;
-  --field-border: #7b8794;
-  --control-border: #7b8794;
+  /* Lines. Hairlines and tile borders are decoration; a field or anything tapped without another outline uses --control-border, 3:1 on the page. */
+  --hairline: #e2e6ec;
+  --line: #e2e6ec;
+  --line-strong: #c5ccd6;
+  --tile-border: #d3d9e1;
+  --field-border: #7f8a99;
+  --control-border: #7f8a99;
 
-  /* Brand: slate blue. White text on it is 7:1; --primary-strong is the pressed and hover colour. */
-  --primary: #345b73;
-  --primary-strong: #24465e;
-  --primary-soft: #e7f0f6;
-  --primary-line: #c3d5e1;
-  --primary-mid: #8aa5b8;
+  /* Brand: blue, for links, outlines and anything that can be tapped. --primary-strong is the pressed and hover colour. */
+  --primary: #1f69b8;
+  --primary-strong: #18528f;
+  --primary-soft: #eaf2fc;
+  --primary-line: #dceafa;
+  --primary-mid: #8fb8e3;
   --on-primary: #ffffff;
   --on-primary-soft: rgb(255 255 255 / .82);
 
-  /* Terracotta on peach: cancelled bookings and things to be careful with. --accent-ink is the shade that is safe for small text. */
-  --accent: #a66a4d;
-  --accent-ink: #915d43;
-  --accent-soft: #f8e7de;
+  /* Rose: money overdue and things to be careful with. --accent-ink is the shade that is safe for small text. */
+  --accent: #c2475a;
+  --accent-ink: #a1304a;
+  --accent-soft: #fce9ec;
 
-  /* The client's main button (Continue, Review booking, Confirm): terracotta, so the next step stands out from the navy around it (owner's decision,
-     2026-11-08). Only the client booking pages use it; the Admin's main button stays navy. White on it is 5.5:1, on the pressed shade 7:1. */
-  --action: #915d43;
-  --action-strong: #7a4b35;
-  --shadow-action: 0 6px 16px -8px rgb(145 93 67 / .7);
+  /* The main button and whatever is chosen (a tab, a day, the page you are on): one lighter blue, the same by day and by night. Its words are navy
+     (--on-action); white on it cannot be read. For backgrounds, never for text on a pale page. */
+  --action: #4c9af7;
+  --action-strong: #6babf9;
+  --on-action: #12283f;
+  --shadow-action: none;
+  /* The second colour for words: the slanted half of a heading, chevrons, a length. --pick-* is the shape round what is chosen. */
+  --mark: #1f69b8;
+  --pick-bg: #dcebfb; --pick-line: #1f69b8;
+  /* The main button while something above it is still to be answered: grey, and it says what is missing. */
+  --hold-bg: #ced5de; --hold-ink: #3a465a;
+  /* The congestion tag beside an area, the star beside the rating, and the light blue behind Vadim's cut-out photo. */
+  --tag-bg: #fdf1cf; --tag-ink: #5a4700; --star: #d9a62e; --photo-near: #dcebfb; --photo-far: #a9cdf5;
+  /* The gold signature is a picture; on a pale page it is drawn a little deeper. */
+  --signature-filter: brightness(.86) saturate(1.15);
   /* The thin diagonal lines across a full time, like a closed lane. Decoration only: the time's words keep --muted on the page. */
   --hatch-line: rgb(123 135 148 / .24);
 
@@ -52,34 +65,34 @@
   --danger-strong: #742621;
 
   /* Colour says whose turn it is: amber = you act, dashed = the client acts, sage = settled. Each status keeps its words, and its dot or shape, as well. */
-  --needs-ink: #6b4a12; --needs-bg: #faedcf; --needs-rail: #b8791a;
+  --needs-ink: #5a4700; --needs-bg: #fff0bf; --needs-rail: #b07f00;
   --wait-ink: #55606b; --wait-rail: #8591a0;
-  --ok-ink: #587336; --ok-bg: #eaf0e5; --ok-rail: #789d4a;
+  --ok-ink: #2a7043; --ok-bg: #dff3e6; --ok-rail: #789d4a;
   --done-ink: #3d4f5f; --done-bg: #e8edf1; --done-rail: #3d4f5f;
-  --cancel-ink: #915d43; --cancel-bg: #f8e7de; --cancel-rail: #a66a4d; --cancel-surface: #f6f4f1;
+  --cancel-ink: #59616d; --cancel-bg: #eceef1; --cancel-rail: #8790a0; --cancel-surface: #f6f7f8;
   --noshow-ink: #7a2740; --noshow-bg: #f7e1e7; --noshow-rail: #b04566;
-  --needs-tint: #fdf6e6; --needs-badge: #f2b84b; --needs-outline: rgb(184 121 26 / .3);
+  --needs-tint: #fff9e6; --needs-badge: #f6c445; --needs-outline: rgb(176 127 0 / .3);
   /* The Admin's booking boxes (cards, the To check list, a client's bookings). Two pale tints carry the meaning, each with a darker edge and rail, text darkened
-     to match, and a chip a little deeper than the tint: sage = settled (confirmed and paid, or cash approved); sand = still waiting on money, or on the
+     to match, and a chip a little deeper than the tint: sage = settled (confirmed and paid, or cash approved); yellow (the --sand names) = still waiting on money, or on the
      Admin's say. Completed, cancelled and no-show bookings keep their own colours above. */
   --sage-bg: #eaf3e6; --sage-hover: #e1eddb; --sage-line: #9cc092; --sage-rail: #66944d; --sage-chip: #d4e6c9; --sage-ink: #28461f; --sage-ink-soft: #46613f; --sage-hair: #cfe0c6;
-  --sand-bg: #fbf1df; --sand-hover: #f8e8c9; --sand-line: #e3be7c; --sand-rail: #b8791a; --sand-chip: #f4dca8; --sand-ink: #573b08; --sand-ink-soft: #6e5522; --sand-hair: #f0dcb6;
+  --sand-bg: #fff8e0; --sand-hover: #fff1c4; --sand-line: #ecd07a; --sand-rail: #b07f00; --sand-chip: #ffe39a; --sand-ink: #12283f; --sand-ink-soft: #415365; --sand-hair: #f3e3ac;
   --card-wash: rgb(255 255 255 / .7);
   --block-bg: #eaeef1; --block-ink: #3d4f5f; --block-rail: #7f8b96;
-  --free-bg: #f3f6ee; --buffer-bg: #f1eee9;
+  --free-bg: #f3f6ee; --buffer-bg: #eef2f7;
   /* Edit hours (ADR-080): a working half hour is a soft green with no words on it, a changed one has a dark green dashed edge, a booking is blue and its
      travel a pale blue. */
   --grid-open-bg: #cdebdd; --grid-open-line: #a6d6bf; --grid-open-ink: #0e3d32; --grid-changed: #1f6f5c; --grid-switch-on: #2f8a64;
-  --grid-booking-bg: #4a5c9e; --grid-booking-ink: #ffffff; --grid-travel-bg: #e6eaf7; --grid-travel-ink: #34437a;
-  --alert-dot: #a8321f;
+  --grid-booking-bg: #1f69b8; --grid-booking-ink: #ffffff; --grid-travel-bg: #e4eefb; --grid-travel-ink: #18528f;
+  --alert-dot: #a8321f; --on-alert: #ffffff;
   /* Day off in the Agenda: a sunrise. */
-  --sunrise-top: #ffe7b8; --sunrise-mid: #ffd5a3; --sunrise-low: #f9c1a0; --sunrise-ink: #5a3418; --sunrise-ink-soft: #6e4524; --sunrise-line: #efb98d;
-  --sun-face: #ffc857; --sun-ray: #ffb347; --sun-cheek: #f79a6b; --sun-features: #7a4a1c;
-  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep terracotta. No words sit on these. */
-  --heat-0: #f3f0ec; --heat-1: #f6dccd; --heat-2: #ebb89b; --heat-3: #d08b66; --heat-4: #a6603f;
+  --sunrise-top: #fff3c9; --sunrise-mid: #ffe9a3; --sunrise-low: #ffdb7a; --sunrise-ink: #12283f; --sunrise-ink-soft: #2e4256; --sunrise-line: #ecc95a;
+  --sun-face: #ffc857; --sun-ray: #f6b32e; --sun-cheek: #f79a6b; --sun-features: #12283f;
+  /* Visitors (ADR-095): times people wanted but could not get, from a pale to a deep blue. No words sit on these. */
+  --heat-0: #eef2f7; --heat-1: #d5e3f3; --heat-2: #a9c8ea; --heat-3: #6fa1d8; --heat-4: #1f69b8;
 
   /* Type. */
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-ui);
   --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 
@@ -90,7 +103,7 @@
   --shadow-ring: 0 0 0 1px var(--hairline);
   --shadow-card: var(--shadow-ring), var(--shadow-1);
   --shadow-card-raised: var(--shadow-ring), var(--shadow-2);
-  --shadow-brand: 0 6px 16px -8px rgb(52 91 115 / .6);
+  --shadow-brand: none;
   --shadow-up: 0 -6px 20px rgb(20 47 70 / .06);
   --scrim: rgb(20 47 70 / .46);
   --on-dark-wash: rgb(255 255 255 / .16);
@@ -105,14 +118,14 @@
   --wise: #9fe870; --wise-hover: #80e142; --wise-ink: #163300;
   /* Gift vouchers (ADR-101): the artwork's own colours (dark green, Christmas red, gold, cream). They stay the same in every theme, like a printed card. */
   --gift-0-0-0-35: rgba(0, 0, 0, .35); --gift-141414: #141414;
-  --gift-145-93-67-8: rgba(145, 93, 67, .8); --gift-1d3b2e: #1d3b2e; --gift-20-30-25-55: rgba(20, 30, 25, .55); --gift-217-178-92-55: rgba(217, 178, 92, .55);
+  --gift-1d3b2e: #1d3b2e; --gift-20-30-25-55: rgba(20, 30, 25, .55); --gift-217-178-92-55: rgba(217, 178, 92, .55);
   --gift-233a2d: #233a2d; --gift-243-217-164-35: rgba(243, 217, 164, .35); --gift-24324a: #24324a; --gift-251-243-228-75: rgba(251, 243, 228, .75);
   --gift-255-244-228-92: rgba(255, 244, 228, .92); --gift-255-251-247-94: rgba(255, 251, 247, .94); --gift-255-255-255-18: rgba(255, 255, 255, .18);
   --gift-2a1712: #2a1712; --gift-2f4a3a: #2f4a3a; --gift-3d5a73: #3d5a73; --gift-40-10-5-55: rgba(40, 10, 5, .55);
   --gift-4a4a42: #4a4a42; --gift-5a5160: #5a5160; --gift-5c3a30: #5c3a30; --gift-5c4210: #5c4210;
   --gift-5d6b62: #5d6b62; --gift-6a6470: #6a6470; --gift-7a2a24: #7a2a24; --gift-7b7466: #7b7466;
   --gift-7b8794: #7b8794; --gift-7f9e78: #7f9e78; --gift-7fb38a: #7fb38a; --gift-8a6a2c: #8a6a2c;
-  --gift-90-40-30-45: rgba(90, 40, 30, .45); --gift-9a8f78: #9a8f78; --gift-a06f22: #a06f22; --gift-a66a4d: #a66a4d;
+  --gift-90-40-30-45: rgba(90, 40, 30, .45); --gift-9a8f78: #9a8f78; --gift-a06f22: #a06f22; 
   --gift-a8782a: #a8782a; --gift-b23a33: #b23a33; --gift-b4593f: #b4593f;
   --gift-b8883a: #b8883a; --gift-b8913f: #b8913f; --gift-bfb39a: #bfb39a; --gift-c9302c: #c9302c;
   --gift-c9a052: #c9a052; --gift-c9a463: #c9a463; --gift-c9a95e: #c9a95e; --gift-c9b88e: #c9b88e;
@@ -132,10 +145,55 @@
   --gift-env-gold: #e3c47e; --gift-env-gold-hover: #ecd393; --gift-env-gold-ink: #2a2116;
   --gift-env-glass: rgb(255 255 255 / .42); --gift-env-glass-hover: rgb(255 255 255 / .6); --gift-env-lift: rgb(60 40 20 / .28);
 }
+/* Dark: index.html puts class "dark" on the page when the phone or computer asks for it, or when the Admin is set to stay dark. Paper stays white when
+   printing. */
+@media screen {
+  :root.dark {
+    color-scheme: dark;
+    --ink: #f0f4f8; --ink-soft: #b9c6d4; --muted: #9aabbd;
+    --paper: #141d28; --page-top: #22303f; --paper-clear: rgb(20 29 40 / 0); --surface: #1b2735; --cream: #263648;
+    --hairline: #2c3b4d; --line: #2c3b4d; --line-strong: #44566b; --tile-border: #35475b; --field-border: #75899f; --control-border: #75899f;
+    --primary: #6db0ff; --primary-strong: #8fc3ff; --primary-soft: #22354b; --primary-line: #29405c; --primary-mid: #4a7db5;
+    --on-primary: #0b1826; --on-primary-soft: rgb(11 24 38 / .86);
+    --mark: #6db0ff; --pick-bg: #1f4470; --pick-line: #6db0ff; --signature-filter: none;
+    --hold-bg: #44566b; --hold-ink: #dbe3ec; --tag-bg: #3a3524; --tag-ink: #f0cc77;
+    --accent: #f08a9b; --accent-ink: #ffa9b7; --accent-soft: #3a2230;
+    --danger: #ff9d92; --danger-line: #e0705f; --danger-soft: #3a2226; --danger-strong: #ffb8af;
+    --needs-ink: #ffdf8a; --needs-bg: #3b3420; --needs-rail: #d9a93a; --needs-tint: #2b2a22;
+    --wait-ink: #b9c3cf; --wait-rail: #8593a5;
+    --ok-ink: #5fd38a; --ok-bg: #1b3a33; --ok-rail: #7faa58;
+    --done-ink: #c5d1dc; --done-bg: #263447; --done-rail: #8fa3b8;
+    --cancel-ink: #b6bec9; --cancel-bg: #2a3444; --cancel-rail: #8a95a6; --cancel-surface: #1c2838;
+    --noshow-ink: #ffabc0; --noshow-bg: #3d2433; --noshow-rail: #d8708e;
+    --sage-bg: #20342b; --sage-hover: #284034; --sage-line: #55795f; --sage-rail: #7faa68; --sage-chip: #2f4a3a; --sage-ink: #cfe8c6; --sage-ink-soft: #b3ccab; --sage-hair: #34503f;
+    --sand-bg: #2f2c20; --sand-hover: #3a3625; --sand-line: #7a6530; --sand-rail: #d9a93a; --sand-chip: #4a3f1f; --sand-ink: #f8e8bd; --sand-ink-soft: #dccb9c; --sand-hair: #4a4128;
+    --card-wash: rgb(255 255 255 / .06); --hatch-line: rgb(163 175 191 / .2);
+    --shadow-1: 0 0 0 0 transparent; --shadow-2: 0 10px 26px rgb(0 0 0 / .4); --shadow-up: 0 -6px 20px rgb(0 0 0 / .3); --scrim: rgb(4 9 16 / .66);
+    --on-dark-wash: rgb(11 24 38 / .14); --on-dark-wash-strong: rgb(11 24 38 / .26);
+    /* The Admin's own: blocked and free time, Edit hours, the Visitors shades. */
+    --alert-dot: #cf4632; --block-bg: #2a3646; --block-ink: #c5d1dc; --block-rail: #8b98a6; --free-bg: #1d2b2a; --buffer-bg: #223043;
+    --grid-open-bg: #21483c; --grid-open-line: #356b58; --grid-open-ink: #d4f0e3; --grid-changed: #7fd6b8; --grid-switch-on: #3fa47a;
+    --grid-booking-bg: #2f6cb0; --grid-travel-bg: #22354b; --grid-travel-ink: #b9d6f7;
+    --heat-0: #263648; --heat-1: #2d4966; --heat-2: #386292; --heat-3: #4c86c6; --heat-4: #7db8ff;
+  }
+  /* In the Admin yellow marks whole cards and a day off whole columns. A dark yellow is brown, which Vadim does not like, so by night these are slate
+     blue and the yellow is kept for their edge, rail and words. */
+  :root.dark:not(.client) {
+    --needs-bg: #2b3d54; --needs-tint: #213145;
+    --sand-bg: #213145; --sand-hover: #293c53; --sand-line: #c9a43c; --sand-rail: #f0c24f; --sand-chip: #33475f; --sand-ink: #ffe9a8; --sand-ink-soft: #d3dce6; --sand-hair: #37495f;
+    --sunrise-top: #2f4a6b; --sunrise-mid: #29405d; --sunrise-low: #24374f; --sunrise-ink: #ffe9b0; --sunrise-ink-soft: #d9e2ec; --sunrise-line: #4d6b8c;
+    --primary-mid: #3f6c9e;
+  }
+  /* The client pages have rows, not cards, so by night their boxes have no edge line. */
+  :root.dark.client { --shadow-1: none; }
+}
+/* The client pages (index.html marks them, everything but /admin, with class "client" before anything is drawn) move slower and softer than the Admin:
+   a massage is a calm thing (Vadim, 27 Dec 2026). */
+:root.client { --ease: cubic-bezier(.3, .1, .2, 1); --dur-fast: 350ms; --dur: 550ms; }
 * { box-sizing: border-box; }
 /* Something focused or jumped to is never hidden behind a sticky bar. */
 html { scroll-padding-top: 76px; scroll-padding-bottom: 150px; }
-body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-ui); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { margin: 0; color: var(--ink); background: linear-gradient(var(--page-top), var(--paper) 640px) no-repeat var(--paper); font-family: var(--font-ui); line-height: 1.55; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 button, input, textarea, select { font: inherit; }
 button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
@@ -143,6 +201,7 @@ a { color: var(--primary); }
 ::selection { background: var(--primary-line); }
 /* Small, quiet feedback on anything pressable, switched off for people who ask for less motion. */
 button, a { transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+:where(:root.client) :where(button, a) { transition-duration: var(--dur-fast); }
 button:not(:disabled):active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }

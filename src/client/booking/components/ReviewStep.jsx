@@ -103,7 +103,7 @@ export default function ReviewStep({ draft, catalogue, quote, quoteError, edit, 
         {row('Length', draft.sessions.map((session) => `${session.duration_minutes} min`).join(' + '), fixed ? null : 2)}
         {row('Area', area, 0)}
       </dl>
-      <p className="ticket-with"><img src="/vadim-portrait.jpg" alt="" width="36" height="36" /><span>With <strong>Vadim</strong>, coming to you in {area}</span></p>
+      <p className="ticket-with"><img src="/vadim-cutout.webp" alt="" width="36" height="36" /><span>With <strong>Vadim</strong>, coming to you in {area}</span></p>
     </section>
     <details className="more">
       <summary><span className="more-title">Your preferences</span><span className="more-hint">{chosenCount ? `${chosenCount} chosen` : 'Optional'}</span></summary>

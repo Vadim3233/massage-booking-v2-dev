@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { chooseLength } from '../bookingSteps.js'
+import { chooseLength, reserve } from '../bookingSteps.js'
 import { localFixture } from '../localSupabase.js'
 import { unwrap } from '../../src/client/booking/bookingApi.js'
 
@@ -35,12 +35,17 @@ async function toQuestion(page, people = 1, time = '10:00', signIn = true) {
   await expect(page.getByRole('heading', { name: /Anything (I should know|changed)/ })).toBeVisible()
 }
 
-test('nothing applies: one tap reserves, and next time only "Anything changed?"', async ({ page }) => {
+test('nothing is chosen in advance; none of these, then reserve; and next time only "Anything changed?"', async ({ page }) => {
   const errors = []; page.on('pageerror', error => errors.push(error.message))
   await toQuestion(page)
   await shot(page, 'question')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  await tap(page, 'None of these apply, reserve')
+  // The grey button is a way to the question, not a way past it.
+  await expect(page.locator('.health-tile[data-picked], .health-tile[aria-pressed=true]')).toHaveCount(0)
+  await tap(page, 'Answer the question above')
+  await expect(page.getByRole('heading', { name: 'Anything I should know?' })).toBeFocused()
+  expect(await booked()).toEqual([])
+  await reserve(page)
   await expect(page.getByRole('button', { name: 'Copy payment reference' })).toBeVisible()
   expect(await booked()).toMatchObject([{ health_check: 'none' }])
   expect(errors).toEqual([])
@@ -51,13 +56,13 @@ test('an orange answer is a request: no bank details until Vadim says yes', asyn
   await tap(page, 'Pregnant')
   await tap(page, '15 weeks or more')
   await shot(page, 'orange')
-  await tap(page, 'Send my request')
+  await tap(page, 'Say who it is about')
   await expect(page.getByRole('alert')).toContainText('who it is about')
   // The first person is the client, by name: they have said who they are already.
   const who = page.getByRole('group', { name: /Who is it about/ }).getByRole('button')
   await expect(who).toHaveText([/^(?!Guest)\S+/, 'Guest 2'])
   await who.nth(1).click()
-  await tap(page, 'Send my request')
+  await tap(page, 'Tick the box above')
   await expect(page.getByRole('alert')).toContainText('tick the box')
   await page.getByLabel(/happy for Vadim to keep/).check()
   await tap(page, 'Send my request')
@@ -88,7 +93,7 @@ test('under 16: never without the parent’s tick', async ({ page }) => {
   await tap(page, 'Someone is under 18')
   await tap(page, 'Under 16')
   await page.getByLabel(/happy for Vadim to keep/).check()
-  await tap(page, 'Send my request')
+  await tap(page, 'Tick the box above')
   await expect(page.getByRole('alert')).toContainText('adult who will be there')
   await page.getByLabel(/I'm their parent or guardian/).check()
   await shot(page, 'under-18')
