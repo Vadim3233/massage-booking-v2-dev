@@ -56,11 +56,14 @@ export default function ConsentPage({ client = supabase }) {
         // The Admin's diary needs more than an old yes: a connection that is on now. Without it the old sign-ins are taken back, so that the
         // next try shows the Allow page.
         const { data: status } = await client.rpc('admin_assistant_status')
-        if (!status?.connected) {
+        if (!status?.connected && status?.two_step !== false) {
           await takeBackSignIns(client).catch(() => {})
           if (live) setError('This Claude was connected before, but not to your diary. Go back to Claude and press Connect once more: this page will then ask you to allow it.')
           return
         }
+        // Somebody else may have started this, so it never goes on without a tap.
+        setDetails({ redirect_uri: data.redirect_url, again: data.redirect_url })
+        return
       }
       if (live) window.location.assign(data.redirect_url)
     }
@@ -101,7 +104,7 @@ export default function ConsentPage({ client = supabase }) {
         <h1 tabIndex={-1} ref={heading}>This assistant <em>can't connect</em></h1>
         <p role="alert" className="lede">It would send your sign-in to {destination.host || 'an unknown address'}, which isn't an assistant VadMassage works with. To keep your account safe, nothing has been shared.</p>
         <p className="fine">VadMassage works with Claude and ChatGPT. If you expected this to work, please message Vadim. <a href="/book-with-ai">See how to connect</a>.</p>
-      </> : isAdmin ? <AdminAllow client={client} details={details} destination={destination} email={auth.session.user.email} heading={heading} busy={busy} error={error} onAllow={() => decide(true)} onRefuse={() => decide(false)} />
+      </> : isAdmin ? <AdminAllow again={details.again} client={client} details={details} destination={destination} email={auth.session.user.email} heading={heading} busy={busy} error={error} onAllow={() => decide(true)} onRefuse={() => decide(false)} />
         : <>
         <h1 tabIndex={-1} ref={heading}>Allow <em>{name}</em>?</h1>
         <p className="lede">{name} wants to book appointments for you, as {auth.session.user.email}. It will be able to:</p>

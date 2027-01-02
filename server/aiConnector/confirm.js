@@ -99,7 +99,7 @@ export const INPUT_REQUIRED = Symbol('input required')
 
 // The yes before a change. Returns { go: true, code } when the person said yes, or { stop } with what to answer instead: a card for their app,
 // a preview with a confirmation code for the assistant, or "nothing changed" when they said no. `who` is how the assistant is told about them.
-export function createAsking({ confirmer, unavailable, problem: Problem = Error, who = 'the client' }) {
+export function createAsking({ confirmer, unavailable, problem: Problem = Error, who = 'the client', changed = 'The fee or price has changed' }) {
   const They = who[0].toUpperCase() + who.slice(1)
   return function confirmation(tool, details, amount, ctx, { message, yes, preview }) {
     if (!confirmer.available) throw new Problem(unavailable)
@@ -121,7 +121,7 @@ export function createAsking({ confirmer, unavailable, problem: Problem = Error,
     const state = confirmer.check(code, tool, details, amount)
     if (state === 'ok') return { go: true, code }
     if (state === 'expired') return fresh(`That confirmation code has expired. Here is a fresh preview: show it to ${who} again.`)
-    if (state === 'changed') return fresh(`The fee or price has changed since the last preview. Show ${who} this new preview and ask again.`)
+    if (state === 'changed') return fresh(`${changed} since the last preview. Show ${who} this new preview and ask again.`)
     throw new Problem(`That confirmation code is not for this change. Call ${tool} again without a confirmation_code for a fresh preview.`)
   }
 }

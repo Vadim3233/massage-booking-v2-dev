@@ -6,7 +6,7 @@ import { localFixture } from '../tests/localSupabase.js'
 import { totp } from '../tests/totp.js'
 import { unwrap } from '../src/client/booking/bookingApi.js'
 import { shiftDate } from '../src/admin/calendarPresentation.js'
-import { takeBackSignIns } from '../src/client/ai/talkToClaude.js'
+import { endAssistants } from '../src/client/ai/talkToClaude.js'
 import { handleMcp } from './aiConnector/mcp.js'
 
 // Vadim's own Claude, end to end against local Supabase (ADR-137): it signs in the way Claude does, he allows it with his code, and it runs the
@@ -70,6 +70,7 @@ afterAll(async () => {
   for (const { id: clientId } of made) { await f.admin.from('bookings').delete().eq('client_id', clientId); await f.admin.from('clients').delete().eq('id', clientId) }
   await f.admin.from('working_hours_overrides').delete().in('date', [1, 2, 3].map(n => shiftDate(day, n)))
   await f.admin.from('ai_request_counts').delete().eq('user_id', userId)
+  await f.admin.from('command_requests').delete().in('scope', ['admin-booking', 'admin-client', 'admin-lifecycle'].map(name => `${name}:${userId}`))
   await f.cleanup()
 }, 60000)
 
@@ -209,6 +210,30 @@ describe('running the diary', () => {
     await agreed('stop_offer', { offer_id: offer.done.offer_id, date: next })
     expect((await call('my_diary', { from_date: next })).days[0].offers).toBeUndefined()
   }, 30000)
+  it('says what other hours do to time off: what goes, and what stays', async () => {
+    const next = shiftDate(day, 1)
+    const off = await agreed('take_time_off', { periods: [{ from_date: next, from_time: '15:00', to_time: '17:00' }] })
+    expect(off.preview.title).toBe('Time off')
+    const stays = await call('set_day_hours', { date: next, start_time: '11:00', end_time: '20:00' })
+    expect(stays.preview.warnings).toEqual(['You stay off in between: Time off 15:00 to 17:00. open_time takes that away.'])
+    // A gap made by hand in Edit hours has no name, and other hours do take it away.
+    await unwrap(f.admin.from('calendar_blocks').update({ title: null }).eq('date', next))
+    expect((await unwrap(f.admin.rpc('calendar_desired_events', { p_from: next, p_to: next }))).filter(row => row.kind === 'time_off')).toEqual([])
+    await agreed('open_time', { from_date: next })
+  }, 30000)
+  it('leaves his usual days off closed when a holiday is opened again', async () => {
+    const weekday = new Date(`${shiftDate(day, 2)}T12:00:00Z`).getUTCDay() || 7
+    const usual = await unwrap(f.admin.from('working_hours').select('*').eq('weekday', weekday).single())
+    await unwrap(f.admin.from('working_hours').update({ available: false, start_minutes: null, end_minutes: null }).eq('weekday', weekday))
+    await unwrap(f.admin.from('working_hours_overrides').delete().eq('date', shiftDate(day, 2)))
+    try {
+      await agreed('take_time_off', { periods: [{ from_date: shiftDate(day, 1), to_date: shiftDate(day, 3) }] })
+      const opened = await agreed('open_time', { from_date: shiftDate(day, 1), to_date: shiftDate(day, 3) })
+      expect(opened.preview.stays_closed).toContain('your usual day off')
+      expect(opened.done.days.map(line => line.endsWith('day off'))).toEqual([false, true, false])
+      await expect(call('open_time', { from_date: shiftDate(day, 2) })).rejects.toThrow('usual days off')
+    } finally { await unwrap(f.admin.from('working_hours').update(usual).eq('weekday', weekday)) }
+  }, 30000)
   it('cancels, and refuses to do it twice', async () => {
     await agreed('cancel_booking', { booking_reference: reference, asked_by: 'vadim' })
     expect((await stored(reference)).booking_status).toBe('cancelled')
@@ -226,9 +251,10 @@ describe('the brakes', () => {
   it('stops at twenty changes a day, and warns him', async () => {
     const used = (await unwrap(f.client.rpc('admin_assistant_status'))).changes_today
     await unwrap(f.admin.from('admin_assistant_changes').insert(Array.from({ length: 19 - used }, () => ({ user_id: userId, request_id: crypto.randomUUID(), action: 'x', summary: 'Filler' }))))
-    await agreed('open_time', { from_date: shiftDate(day, 2) })
-    const { confirmation_code: code } = await call('open_time', { from_date: shiftDate(day, 3) })
-    await expect(call('open_time', { from_date: shiftDate(day, 3), confirmation_code: code })).rejects.toThrow('20 changes today')
+    await agreed('take_time_off', { periods: [{ from_date: shiftDate(day, 2) }] })
+    const last = { periods: [{ from_date: shiftDate(day, 3) }] }
+    const { confirmation_code: code } = await call('take_time_off', last)
+    await expect(call('take_time_off', { ...last, confirmation_code: code })).rejects.toThrow('20 changes today')
     expect((await unwrap(f.admin.from('system_alerts').select('id').eq('title', 'Claude has reached its limit for today')))).toHaveLength(1)
   }, 30000)
   it('stops at 400 look-ups an hour, and warns him', async () => {
@@ -244,7 +270,10 @@ describe('the brakes', () => {
     expect(await unwrap(f.client.rpc('admin_assistant_status'))).toMatchObject({ connected: false, expired: true })
     await unwrap(f.client.rpc('admin_disconnect_assistant'))
     await expect(call('my_diary', { from_date: day })).rejects.toThrow('not connected to the Admin')
-    await takeBackSignIns(f.client)
+    expect((await f.client.rpc('admin_reconnect_assistant')).error.message).toBe('Claude is not connected')
+    // What turning two-step sign-in off does first: without it, a token like this one could set a new password.
+    await endAssistants(f.client)
+    expect((await fetch(`${auth}/user`, { headers: { apikey: f.config.ANON_KEY, Authorization: `Bearer ${token}` } })).ok).toBe(false)
     expect((await unwrap(f.client.auth.oauth.listGrants()))).toEqual([])
   })
 })

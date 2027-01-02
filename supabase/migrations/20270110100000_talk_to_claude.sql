@@ -112,6 +112,26 @@ begin
 end;
 $$;
 
+-- The Claude he allowed asks to sign in once more (he pressed Connect again). He confirms it on the page, and is told.
+create function public.admin_reconnect_assistant()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.require_admin_in_person();
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' or not public.admin_has_two_step(auth.uid()) then
+    raise exception 'Turn on two-step sign-in first' using errcode = '22023';
+  end if;
+  if not exists (select 1 from public.admin_assistant_connections where user_id = auth.uid() and ended_at is null and last_used_at > now() - interval '30 days') then
+    raise exception 'Claude is not connected' using errcode = '22023';
+  end if;
+  perform public.raise_system_alert('assistant', 'again:' || clock_timestamp()::text, 'Claude signed in to your Admin again',
+    'If this was you, there is nothing to do. If it was not, open More, Talk to Claude, press Disconnect, then change your password.', '/admin/settings/talk-to-claude');
+end;
+$$;
+
 create function public.admin_disconnect_assistant()
 returns void
 language plpgsql
@@ -281,7 +301,8 @@ set search_path = ''
 as $$
 begin
   if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 31 then raise exception 'Ask for up to a month at a time.' using errcode = '22023'; end if;
-  return (select jsonb_agg(jsonb_build_object('date', d.day, 'working', h.available, 'start', h.start_minutes, 'end', h.end_minutes,
+  return (select jsonb_agg(jsonb_build_object('date', d.day, 'working', h.available,
+      'usually_off', not exists (select 1 from public.working_hours w where w.weekday = extract(isodow from d.day)::smallint and w.available), 'start', h.start_minutes, 'end', h.end_minutes,
       'bookings', coalesce((select jsonb_agg(jsonb_build_object('reference', b.booking_reference, 'client', btrim(concat_ws(' ', c.first_name, c.last_name)), 'start', b.start_minutes,
           'minutes', b.treatment_duration_minutes, 'area', b.service_area_name_snapshot, 'address', b.address_snapshot, 'status', b.booking_status, 'payment', p.status, 'method', p.method, 'total_gbp', b.total_gbp) order by b.start_minutes)
         from public.bookings b join public.clients c on c.id = b.client_id left join public.booking_payments p on p.booking_id = b.id
@@ -426,6 +447,8 @@ begin
     if v_whole then
       if not v_hours.available then
         if not exists (select 1 from public.working_hours w where w.weekday = extract(isodow from v_day)::smallint and w.available) then
+          -- His usual day off inside a holiday stays a day off.
+          continue when v_from < v_to;
           raise exception '%', format('You do not usually work on %s. Say which hours you want to work.', public.assistant_day_words(v_day)) using errcode = '22023';
         end if;
         delete from public.working_hours_overrides o where o.date = v_day;
@@ -545,7 +568,7 @@ begin
   if octet_length(v_args::text) > 16000 then raise exception 'That is too much at once.' using errcode = '22023'; end if;
   select * into v_live from public.admin_assistant_connections x where x.user_id = v_user and x.client_id = v_client and x.ended_at is null;
   if v_live.id is null then
-    perform public.raise_system_alert('assistant', 'refused', 'An assistant tried to use your Admin and was stopped',
+    perform public.raise_system_alert('assistant', 'refused:' || v_client, 'An assistant tried to use your Admin and was stopped',
       'It was signed in as you, but it is not the Claude you connected. Nothing was shown or changed. If you have just disconnected or reconnected Claude, this is normal. If not, change your password.', '/admin/settings/talk-to-claude');
     return jsonb_build_object('refused', 'This Claude is not connected to the Admin. Vadim connects it again from More, Talk to Claude.');
   end if;
@@ -629,10 +652,12 @@ revoke all on function public.assistant_time_off_check(jsonb) from public, anon,
 revoke all on function public.assistant_open_time(jsonb) from public, anon, authenticated;
 revoke all on function public.assistant_change(text, jsonb, uuid) from public, anon, authenticated;
 revoke all on function public.admin_allow_assistant(uuid) from public, anon;
+revoke all on function public.admin_reconnect_assistant() from public, anon;
 revoke all on function public.admin_disconnect_assistant() from public, anon;
 revoke all on function public.admin_assistant_status() from public, anon;
 revoke all on function public.admin_assistant_call(text, jsonb, uuid) from public, anon;
 grant execute on function public.admin_allow_assistant(uuid) to authenticated;
+grant execute on function public.admin_reconnect_assistant() to authenticated;
 grant execute on function public.admin_disconnect_assistant() to authenticated;
 grant execute on function public.admin_assistant_status() to authenticated;
 grant execute on function public.admin_assistant_call(text, jsonb, uuid) to authenticated;
@@ -687,6 +712,8 @@ as $$
     from public.calendar_blocks k
     where k.kind in ('blocked', 'personal_event') and (p_booking_ids is null or k.group_id = any(p_booking_ids))
     group by k.group_id
+    -- A gap of some hours without a name is the shape of a working day (the Edit hours grid makes them), not time off.
+    having nullif(btrim(min(k.title)), '') is not null or max(k.date) > min(k.date) or sum(k.end_minutes - k.start_minutes) >= 1440
     union all
     select public.day_off_calendar_id(o.date), o.date, o.date, coalesce(nullif(btrim(o.note), ''), 'Day off'),
       o.date::timestamp at time zone 'Europe/London', (o.date + 1)::timestamp at time zone 'Europe/London'
@@ -721,6 +748,25 @@ begin
   perform public.queue_calendar_sync(v_ids, p_force);
   return coalesce(array_length(v_ids, 1), 0);
 end;
+$$;
+
+-- As before, with bookings ahead of time off: the first copy of his time off must not hold up a new booking.
+create or replace function public.claim_calendar_sync(p_limit integer default 20)
+returns table (booking_id uuid, queued_at timestamptz, attempt_count integer, force boolean)
+language sql
+security definer
+set search_path = ''
+as $$
+  with picked as (
+    select q.booking_id from public.calendar_sync_queue q
+    where q.failed_at is null and q.next_attempt_at <= clock_timestamp()
+    order by exists (select 1 from public.bookings b where b.id = q.booking_id) desc, q.queued_at
+    limit least(greatest(coalesce(p_limit, 20), 1), 100)
+    for update skip locked
+  )
+  update public.calendar_sync_queue q set attempt_count = q.attempt_count + 1, next_attempt_at = clock_timestamp() + interval '10 minutes'
+  from picked where q.booking_id = picked.booking_id
+  returning q.booking_id, q.queued_at, q.attempt_count, q.force;
 $$;
 
 create function public.calendar_queue_time_off()

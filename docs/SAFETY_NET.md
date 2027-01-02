@@ -82,9 +82,11 @@ Check it: `select jobname, schedule, active from cron.job order by jobname;` sho
 
 A stolen login is the one thing the free plans cannot fix for you. Turn on two-step sign-in (an authenticator app or a passkey, in each service's Security or Account settings) for: **Supabase**, **Vercel**, **GitHub**, the **Google account** you use to sign in to them, the **domain registrar** where vadmassage.com is registered, **Resend**, and the **Telegram** account that owns the alerts bot. Keep the recovery codes somewhere safe that is not this PC.
 
-**The Admin itself** has two-step sign-in too: More, Two-step sign-in. Add a spare on a second phone or tablet. If every phone with the code is lost, sign in to Supabase and run this in the SQL editor of the live project. It switches two-step sign-in off, and your password works alone until you set it up again:
+**The Admin itself** has two-step sign-in too: More, Two-step sign-in. Add a spare on a second phone or tablet. If every phone with the code is lost, sign in to Supabase and run this in the SQL editor of the live project. It switches two-step sign-in off, and your password works alone until you set it up again. It also signs you out everywhere and disconnects Claude, whose sign-in would not be safe without the code:
 
 ```sql
+update public.admin_assistant_connections set ended_at = now() where ended_at is null;
+delete from auth.sessions where user_id in (select user_id from public.admin_users);
 delete from auth.mfa_factors where user_id in (select user_id from public.admin_users);
 ```
 

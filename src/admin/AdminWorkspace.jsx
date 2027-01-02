@@ -54,7 +54,7 @@ const GiftVouchers = lazy(() => import('./GiftVouchers.jsx'))
 
 // The More menu, grouped by what she is doing. Each pair is a route and the words on the link.
 const MORE_GROUPS = [
-  ['Every day', [['/admin/settings/talk-to-claude', 'Talk to Claude'], ['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts']]],
+  ['Every day', [['/admin/visitors', 'Visitors'], ['/admin/waitlist', 'Waitlist'], ['/admin/schedule', 'Working hours and special days'], ['/admin/settings/link', 'Your booking link'], ['/admin/settings/google-calendar', 'Google Calendar'], ['/admin/settings/family-alerts', 'Family alerts'], ['/admin/settings/talk-to-claude', 'Talk to Claude']]],
   ['Money', [['/admin/income', 'Income'], ['/admin/gifts', 'Gift vouchers']]],
   ['What you offer', [['/admin/settings/services', 'Services and prices'], ['/admin/settings/extras', 'Extras'], ['/admin/settings/areas', 'Areas and travel fees']]],
   ['Payments and rules', [['/admin/settings/bank', 'Bank transfer details'], ['/admin/settings/receipts', 'Receipt details'], ['/admin/settings/rules', 'Booking rules']]],

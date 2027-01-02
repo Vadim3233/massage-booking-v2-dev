@@ -65,6 +65,10 @@ describe('starting the Google sign-in', () => {
       const ask = aal => call({ method, url: `/api/google-calendar?action=${action}`, headers: { authorization: `Bearer ${levelJwt(aal)}` } })
       expect((await ask('aal1')).statusCode).toBe(401)
       expect((await ask('aal2')).statusCode).toBe(200)
+      // An assistant signed in as him is not him.
+      const assistant = `x.${Buffer.from(JSON.stringify({ aal: 'aal2', client_id: 'claude' })).toString('base64url')}.y`
+      users[assistant] = { id: 'admin-1' }
+      expect((await call({ method, url: `/api/google-calendar?action=${action}`, headers: { authorization: `Bearer ${assistant}` } })).statusCode).toBe(401)
     }
   })
   it('sends the Admin to Google for a lasting sign-in to its own calendar only, with a signed state tied to a cookie', async () => {

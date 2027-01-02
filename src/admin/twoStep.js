@@ -1,5 +1,6 @@
 // Two-step sign-in for the Admin (ADR-131), on top of Supabase's authenticator-app codes.
 import { supabase } from '../lib/supabase.js'
+import { endAssistants } from '../client/ai/talkToClaude.js'
 
 export const ADMIN_PASSWORD_LENGTH = 12
 export const cleanCode = value => String(value ?? '').replace(/\D/g, '').slice(0, 6)
@@ -49,6 +50,10 @@ export function createTwoStep(client) {
       if (error) fail('That code did not work. Type the newest code from your app: it changes every 30 seconds.')
     },
     async remove(id) {
+      // Without two-step sign-in, a sign-in given to an assistant could change the password. So before the last app goes, they all end (ADR-137).
+      if (!(await verified()).some(factor => factor.id !== id)) {
+        try { await endAssistants(client) } catch { fail('Could not disconnect Claude first, so two-step sign-in stays on. Check your connection and try again.') }
+      }
       const { error } = await client.auth.mfa.unenroll({ factorId: id })
       if (error) fail('Could not remove it. Sign out, sign in again with your code, then try once more.')
       // The sign-in may have used the app just removed: it is renewed now, so the Admin asks for a code at once if one is needed.

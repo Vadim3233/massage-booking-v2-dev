@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import CodeStep from '../../admin/CodeStep.jsx'
 import { createTwoStep } from '../../admin/twoStep.js'
-import { ADMIN_CAN, ADMIN_CANNOT } from './talkToClaude.js'
+import { ADMIN_CAN, ADMIN_CANNOT, takeBackSignIns } from './talkToClaude.js'
 
 // Connecting Vadim's own Claude to his diary (ADR-137). Only Claude, only with two-step sign-in on, and only after the code from his phone;
 // the database checks all three again when Allow is pressed (admin_allow_assistant).
-export default function AdminAllow({ client, details, destination, email, heading, busy, error, onAllow, onRefuse }) {
+// `again` is the address to go back to when this Claude was allowed before.
+export default function AdminAllow({ again, client, details, destination, email, heading, busy, error, onAllow, onRefuse }) {
   const [step, setStep] = useState('checking')
   const [problem, setProblem] = useState('')
   const [allowing, setAllowing] = useState(false)
@@ -22,8 +23,13 @@ export default function AdminAllow({ client, details, destination, email, headin
   async function allow() {
     if (busy || allowing) return
     setAllowing(true); setProblem('')
-    const { error: failure } = await client.rpc('admin_allow_assistant', { p_client_id: details.client.id })
+    if (!again) {
+      // One Claude at a time, here and in the sign-in system.
+      try { await takeBackSignIns(client, { except: details.client.id }) } catch { setAllowing(false); setProblem('That did not work. Check your connection and try again.'); return }
+    }
+    const { error: failure } = again ? await client.rpc('admin_reconnect_assistant') : await client.rpc('admin_allow_assistant', { p_client_id: details.client.id })
     if (failure) { setAllowing(false); setProblem(failure.code === '22023' ? `${failure.message}.` : 'That did not work. Please go back to Claude and press Connect again.'); return }
+    if (again) { window.location.assign(again); return }
     await onAllow()
     setAllowing(false)
   }
@@ -45,6 +51,13 @@ export default function AdminAllow({ client, details, destination, email, headin
     {refuse}
   </>
   if (step === 'code') return <div className="consent-code"><CodeStep api={createTwoStep(client)} onDone={() => setStep('ready')} onCancel={() => client.auth.signOut()} /></div>
+  if (again) return <>
+    <h1 tabIndex={-1} ref={heading}>Connect <em>Claude</em> again?</h1>
+    <p className="lede"><strong>Only press Continue if you started this yourself, just now, in your own Claude.</strong></p>
+    <p className="fine">You allowed this Claude before. If you did not start this, close this page.</p>
+    {problem && <p role="alert" className="error">{problem}</p>}
+    <div className="action-bar"><button className="btn--primary btn--lg btn--block" disabled={allowing} onClick={allow}>{allowing ? 'Please wait…' : 'Continue'}</button></div>
+  </>
   return <>
     <h1 tabIndex={-1} ref={heading}>Let <em>Claude</em> run your diary?</h1>
     <p className="lede"><strong>Only press Allow if you started this yourself, just now, in your own Claude.</strong></p>

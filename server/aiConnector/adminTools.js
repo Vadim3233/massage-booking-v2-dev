@@ -44,7 +44,7 @@ const text = (value, most) => String(value ?? '').trim().slice(0, most)
 
 export function createAdminTools({ client, userId, origin = '', env = {}, now = () => new Date() }) {
   const confirmer = createConfirmer({ secret: confirmSecret(env), userId, now })
-  const ask = createAsking({ confirmer, problem: ToolProblem, who: 'Vadim', unavailable: 'Changes cannot be made through Claude just now. Please use the app.' })
+  const ask = createAsking({ confirmer, problem: ToolProblem, who: 'Vadim', changed: 'Something has changed', unavailable: 'Changes cannot be made through Claude just now. Please use the app.' })
   const today = () => londonToday(now())
 
   async function call(action, args = {}, requestId = null) {
@@ -57,15 +57,20 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
   // A change: made before (its answer got lost)? Then say so. Otherwise work it out, ask, and make it. `prepare` returns what to show
   // (preview, message, yes), what the yes is for (amount: anything that, if it moved meanwhile, needs a new yes) and how to do it (action, args).
   async function change(tool, input, ctx, prepare, finish) {
+    // From here it is done, whatever happens to the look-ups for the answer.
+    const finished = async (made, plan) => {
+      try { return await finish(made, plan) } catch { return { done: true, ...made, note: 'It is done. Only the details could not be read just now, so do not do it again: check in the app.' } }
+    }
     const code = ctx.card && confirmer.claim(ctx.requestState, tool, input, 'card') ? ctx.requestState : confirmer.claim(input.confirmation_code, tool, input) ? input.confirmation_code : null
     if (code) {
       const before = await call('done', {}, confirmer.requestId(code))
-      if (before) return finish(before)
+      if (before) return finished(before)
     }
     const plan = await prepare()
-    const asked = ask(tool, input, JSON.stringify(plan.amount ?? plan.args), ctx, plan)
+    // The yes is for everything he was shown, and for exactly what will be done.
+    const asked = ask(tool, input, JSON.stringify([plan.args, plan.amount, plan.message]), ctx, plan)
     if (!asked.go) return asked.stop
-    return finish(await call(plan.action, plan.args, confirmer.requestId(asked.code)), plan)
+    return finished(await call(plan.action, plan.args, confirmer.requestId(asked.code)), plan)
   }
 
   const catalogue = () => createBookingApi(client).catalogue()
@@ -338,13 +343,15 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
         const sessions = sessionsPayload(people)
         const plan = await call('change_plan', { booking_id: booking.id, sessions, lower_price: input.lower_price === true })
         if (!plan.changed && Number(plan.total_gbp) === Number(plan.previous_total_gbp)) throw new ToolProblem('That is how the booking already is. Nothing to change.')
-        const end = booking.start_minutes + plan.minutes, warnings = []
+        const warnings = []
         if (plan.minutes > booking.treatment_duration_minutes) {
           // Everything else that day, with this booking left out.
           const others = await call('day_times', { date: booking.date, minutes: plan.minutes, booking_id: booking.id })
           const clash = clashNote(booking.start_minutes, plan.minutes, others)
           if (clash) throw new ToolProblem(`Made longer, it does not fit. ${clash} Changing the time as well is done in the app.`)
-          if (others.booked.length || end > others.working.end) warnings.push(...unusualNotes(booking.start_minutes, plan.minutes, others).filter(note => /^(Only|Straight|Outside)/.test(note)))
+          // Only what is new because of the longer time.
+          const already = unusualNotes(booking.start_minutes, booking.treatment_duration_minutes, others)
+          warnings.push(...unusualNotes(booking.start_minutes, plan.minutes, others).filter(note => /^(Only|Straight|Outside|During)/.test(note) && !already.includes(note)))
         }
         const tell = input.tell_client !== false
         const now_ = people.map((person, index) => `${person.recipient_name || `Guest ${index + 1}`}: ${service?.name || person.name || before[0].name}, ${person.duration_minutes} min`)
@@ -391,7 +398,7 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
         title: { type: 'string', description: 'What it is, if he says: Holiday, Dentist. Only Vadim sees it.' }, confirmation_code: CODE }, ['periods']),
       run: (input, ctx) => change('take_time_off', input, ctx, async () => {
         const ranges = stretches(input.periods)
-        const title = text(input.title, 120) || (ranges.every(range => wholeDays(range)) ? ranges.some(range => range.from !== range.to) ? 'Holiday' : 'Day off' : null)
+        const title = text(input.title, 120) || (ranges.every(range => wholeDays(range)) ? ranges.some(range => range.from !== range.to) ? 'Holiday' : 'Day off' : 'Time off')
         const found = await call('time_off_check', { ranges })
         const bookings = found.bookings.map(item => `${item.client}, ${dayName(item.date)}, ${span(item.start, item.minutes)} (${item.reference})`)
         const offers = found.offers.map(item => `Offer on ${dayName(item.date)}, ${span(item.start, item.minutes)} (offer_id ${item.offer_id})`)
@@ -411,7 +418,7 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
     },
     {
       name: 'open_time', title: 'Open time again', annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
-      description: 'Takes time off away again, or opens extra hours: whole days (usual hours come back), or from one hour to another on each day. The rest of a longer holiday stays. The first call only returns a preview and a confirmation_code.',
+      description: 'Takes time off away again, or opens extra hours: whole days (the hours of the day come back; his usual days off inside a holiday stay closed), or from one hour to another on each day. The rest of a longer holiday stays. The first call only returns a preview and a confirmation_code.',
       inputSchema: list({ from_date: DAY, to_date: { ...DAY, description: 'Last day, included. Leave out for one day.' }, from_time: { ...TIME, description: 'With to_time, to open only these hours.' }, to_time: TIME, confirmation_code: CODE }, ['from_date']),
       run: (input, ctx) => change('open_time', input, ctx, async () => {
         const from = day(input.from_date), to = input.to_date ? day(input.to_date) : from
@@ -424,12 +431,14 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
         const rows = await call('diary', { from, to })
         const touched = rows.flatMap(row => row.time_off.filter(item => start == null || (item.start < end && item.end > start)).map(item => ({ date: row.date, ...item })))
         if (start == null && !touched.length && rows.every(row => row.working)) throw new ToolProblem('There is no time off on those days. They are open already.')
-        const what = `${dayName(from)}${to === from ? '' : ` to ${dayName(to)}`}, ${start == null ? 'your usual hours' : `${clock(start)} to ${end === 1440 ? '24:00' : clock(end)}`}`
+        const closed = start == null ? rows.filter(row => !row.working && row.usually_off) : []
+        if (closed.length === rows.length && from === to) throw new ToolProblem(`${dayName(from)} is one of his usual days off. Ask Vadim which hours he wants to work, then call again with from_time and to_time.`)
+        const what = `${dayName(from)}${to === from ? '' : ` to ${dayName(to)}`}, ${start == null ? 'with the hours you had' : `${clock(start)} to ${end === 1440 ? '24:00' : clock(end)}`}`
         const removed = [...new Set(touched.map(item => `${item.title || 'Time off'} on ${dayName(item.date)}${item.start === 0 && item.end === 1440 ? '' : `, ${clock(item.start)} to ${item.end === 1440 ? '24:00' : clock(item.end)}`}`))]
         return {
           action: 'open_time', args: { from, to, from_minutes: start, to_minutes: end }, amount: [from, to, start, end, removed],
-          preview: { open: what, takes_away: removed.length ? removed : 'Nothing: these hours are added', note: start == null ? undefined : 'Time off outside these hours stays.' },
-          message: [`Open this time again?`, what, ...(removed.length ? ['It takes away:', ...removed.slice(0, 8)] : [])].join('\n'), yes: 'Yes, open it',
+          preview: { open: what, takes_away: removed.length ? removed : 'Nothing: these hours are added', note: start == null ? undefined : 'Time off outside these hours stays.', ...(closed.length ? { stays_closed: `${closed.map(row => dayName(row.date)).join('; ')}: your usual day off` } : {}) },
+          message: [`Open this time again?`, what, ...(removed.length ? ['It takes away:', ...removed.slice(0, 8)] : []), ...(closed.length ? [`${closed.length === 1 ? 'One day stays' : `${closed.length} days stay`} closed, as your usual day off.`] : [])].join('\n'), yes: 'Yes, open it',
         }
       }, async made => {
         const from = input.from_date, rows = await call('diary', { from, to: input.to_date || from })
@@ -448,13 +457,16 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
         const plan = quickPlan(grid, start, end)
         if (plan.unchanged) throw new ToolProblem('Those are the hours of that day already, or it is all time off (open_time takes time off away).')
         const was = diary[0].working ? `${clock(diary[0].start)} to ${diary[0].end === 1440 ? '24:00' : clock(diary[0].end)}` : 'day off'
-        const off = diary[0].time_off.filter(item => item.start < end && item.end > start).map(item => `${item.title || 'Time off'} ${clock(item.start)} to ${item.end === 1440 ? '24:00' : clock(item.end)}`)
-        const warnings = [plan.note, off.length && grid.some(row => row.locked === 'block' && row.start_minutes >= start && row.start_minutes < end) ? `This time off stays: ${off.join(', ')}.` : ''].filter(Boolean)
+        const off = diary[0].time_off.filter(item => item.start < end && item.end > start)
+        const opened = item => plan.open.some(minutes => minutes >= item.start && minutes < item.end)
+        const named = list => list.map(item => `${item.title || 'Time off'} ${clock(item.start)} to ${item.end === 1440 ? '24:00' : clock(item.end)}`).join(', ')
+        const goes = off.filter(opened), stays = off.filter(item => !opened(item))
+        const warnings = [plan.note, goes.length ? `This takes away: ${named(goes)}.` : '', stays.length ? `You stay off in between: ${named(stays)}. open_time takes that away.` : ''].filter(Boolean)
         return {
           action: 'set_hours', args: { date, open: plan.open }, preview: { day: dayName(date), hours: `${clock(start)} to ${end === 1440 ? '24:00' : clock(end)}`, was, warnings },
           message: [`Change your hours on ${dayName(date)}?`, `${clock(start)} to ${end === 1440 ? '24:00' : clock(end)} (was ${was})`, ...warnings.map(line => `⚠ ${line}`)].join('\n'), yes: 'Yes, change them',
         }
-      }, made => ({ done: true, ...(made.already_done ? { already_done: true } : {}), day: dayName(input.date), hours: `${input.start_time} to ${input.end_time}` })),
+      }, (made, plan) => ({ done: true, ...(made.already_done ? { already_done: true } : {}), day: dayName(input.date), hours: `${input.start_time} to ${input.end_time}`, ...(plan?.preview.warnings.length ? { note: plan.preview.warnings.join(' ') } : {}) })),
     },
     {
       name: 'make_offer', title: 'Special-price offer', annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
@@ -505,7 +517,8 @@ export function createAdminTools({ client, userId, origin = '', env = {}, now = 
         if (result && result[INPUT_REQUIRED]) return { isError: false, inputRequired: result[INPUT_REQUIRED] }
         return { isError: false, data: result }
       } catch (error) {
-        return { isError: true, text: readable(error) }
+        if (error?.code === '22P02') return { isError: true, text: 'One of those ids is not right. Look it up again first.' }
+        return { isError: true, text: readable(error).replace('list_my_bookings', 'my_diary') }
       }
     },
   }

@@ -60,12 +60,22 @@ select is((select count(*) from d, public.calendar_desired_events(day, day + 4) 
 update public.working_hours_overrides set available = false, start_minutes = null, end_minutes = null from d where date = d.day + 4;
 select is((select array_agg(e.title) from d, public.calendar_desired_events(day, day + 4) e where e.kind = 'time_off'), array['Day off'], 'A day marked as a day off is there too');
 
+insert into public.calendar_blocks(group_id, date, start_minutes, end_minutes, kind) select gen_random_uuid(), day + 1, 780, 840, 'blocked' from d;
+select is((select count(*) from d, public.calendar_desired_events(day, day + 3) e where e.kind = 'time_off'), 0::bigint, 'A short gap without a name is not time off');
+delete from public.calendar_sync_queue;
+insert into public.calendar_sync_queue(booking_id, queued_at) values ('00000000-0000-4000-8000-00000000c301', now() - interval '2 hours');
+insert into public.clients(id, first_name) values ('00000000-0000-4000-8000-00000000c302', 'Queue');
+insert into public.bookings(id, booking_reference, client_id, service_area_id, date, start_minutes, treatment_duration_minutes, booking_status, source_channel, address_snapshot, service_area_name_snapshot, total_gbp)
+select '00000000-0000-4000-8000-00000000c303', 'TALK-1', '00000000-0000-4000-8000-00000000c302', a.id, d.day + 1, 600, 60, 'confirmed', 'test', '1 Test Street', a.name, 85 from d, public.service_areas a where a.slug = 'chelsea';
+update public.calendar_sync_queue set next_attempt_at = now() - interval '1 second', queued_at = case when booking_id = '00000000-0000-4000-8000-00000000c303' then now() else now() - interval '2 hours' end;
+select is((select booking_id from public.claim_calendar_sync(1)), '00000000-0000-4000-8000-00000000c303'::uuid, 'A booking goes to Google before time off that has waited longer');
+
 -- Names heard by a microphone
 select ok(public.assistant_alike('Katherine', 'Catherine') > 0.45 and public.assistant_alike('Katherine', 'Peter') < 0.45, 'Names that sound alike are told from those that do not');
 
 -- Nothing else is open
 select is((select array_agg(p.proname::text order by p.proname::text) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype and (p.proname like 'assistant\_%' or p.proname like '%\_assistant%' or p.proname in ('require_admin_in_person', 'admin_has_two_step'))
-  and has_function_privilege('authenticated', p.oid, 'execute')), array['admin_allow_assistant', 'admin_assistant_call', 'admin_assistant_status', 'admin_disconnect_assistant'], 'Signed-in people can call only these four');
+  and has_function_privilege('authenticated', p.oid, 'execute')), array['admin_allow_assistant', 'admin_assistant_call', 'admin_assistant_status', 'admin_disconnect_assistant', 'admin_reconnect_assistant'], 'Signed-in people can call only these five');
 select is((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype <> 'trigger'::regtype and (p.proname like 'assistant\_%' or p.proname like '%\_assistant%') and has_function_privilege('anon', p.oid, 'execute')), 0::bigint, 'And visitors none');
 select ok(not has_table_privilege('authenticated', 'public.admin_assistant_changes', 'select') and not has_table_privilege('anon', 'public.admin_assistant_connections', 'select'), 'The lists are not open to read');
 select * from finish();

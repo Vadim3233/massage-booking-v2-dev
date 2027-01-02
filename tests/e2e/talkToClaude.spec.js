@@ -55,9 +55,12 @@ test('the Admin connects Claude with the code, sees it in More, and disconnects 
     await expect(page.getByText('Connected', { exact: true })).toBeVisible()
     await expect(page.getByText('0 of 20 changes used today.')).toBeVisible()
     await shot('more-connected')
-    // Connected already: straight back to Claude, no second question.
+    // Connected already: he still has to say that it was him.
     sentBack = ''
     await page.goto((await consentPath(f.config, CLAUDE, first.id)).path)
+    await expect(page.getByRole('heading', { name: 'Connect Claude again?' })).toBeVisible()
+    expect(sentBack).toBe('')
+    await page.getByRole('button', { name: 'Continue' }).click()
     await expect.poll(() => sentBack).toContain('code=')
 
     await page.goto('/admin/settings/talk-to-claude')
